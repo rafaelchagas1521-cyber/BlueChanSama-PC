@@ -28,6 +28,18 @@ def materialize():
         p=tree.nodes.get('Principled BSDF')
         for k,val in [('Base Color',m.diffuse_color),('Roughness',meta['rough']),('Metallic',meta['metal']),('Emission Color',m.diffuse_color),('Emission Strength',meta['glow'])]:
             p.inputs[k].default_value=val
+        if name=='Prism':
+            coords=tree.nodes.new('ShaderNodeTexCoord')
+            axes=tree.nodes.new('ShaderNodeSeparateXYZ')
+            ramp=tree.nodes.new('ShaderNodeValToRGB')
+            ramp.color_ramp.elements[0].color=(.018,.68,1,1)
+            ramp.color_ramp.elements[1].color=(.003,.014,.41,1)
+            ramp.color_ramp.elements.new(.32).color=(.013,.24,1,1)
+            ramp.color_ramp.elements.new(.62).color=(.008,.032,.77,1)
+            tree.links.new(coords.outputs['UV'],axes.inputs[0])
+            tree.links.new(axes.outputs['Y'],ramp.inputs[0])
+            tree.links.new(ramp.outputs[0],p.inputs['Base Color'])
+            tree.links.new(ramp.outputs[0],p.inputs['Emission Color'])
         if meta['tex']:
             tex=tree.nodes.new('ShaderNodeTexImage')
             tex.image=b.data.images.load(str(root/'concepts'/meta['tex']),check_existing=True)
@@ -98,10 +110,13 @@ if 'body' in args:
     dress.create()
 materialize()
 objects=create()
+import portrait
+portrait.bake(objects['Visage'])
 studio()
 if 'portrait' in args:
     shot('face',0,True)
     shot('angle',.95,True)
+    shot('profile',pi/2,True)
 if 'render' in args:
     shot('front')
     shot('three',.46)
@@ -126,3 +141,11 @@ if 'export' in args:
 if 'pose' in args:
     import native
     native.generate(objects,sc)
+    if 'lids' in args:
+        sc.frame_set(1)
+        geom=objects['Visage'].data
+        keys=geom.shape_keys.key_blocks
+        animated=[keys[k+'_'+s] for s in ('L','R') for k in ('upLid_down','loLid_up')]
+        for k in animated:k.value=1
+        shot('blink',0,True)
+        for k in animated:k.value=0

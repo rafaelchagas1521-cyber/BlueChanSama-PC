@@ -20,7 +20,7 @@ def bind_weights(bind,p):
     if bind=='head':return {'Bip001-Head':1}
     if bind=='tail':return {'Bip001-Pelvis':1}
     if bind=='skirt':
-        a=clamp((98-z)*.03)*clamp((abs(x)-4)/7)
+        a=.86*smooth((99-z)/14)*smooth(abs(x)/5.65)
         return {'Bip001-Pelvis':1-a,'Bip001-'+('L' if x>0 else 'R')+'-Thigh':a}
     if bind=='torso':
         return distribution(z,'Bip001-Pelvis',[('Bip001-Spine',109.5,5),('Bip001-Spine1',119,5),('Bip001-Spine2',128.5,5),('Bip001-Neck',146,4),('Bip001-Head',152,3)])
@@ -33,19 +33,46 @@ def bind_weights(bind,p):
         return distribution(z,bind+'2',[(bind+'1',pos[bind+'2'].z,.92),(bind,pos[bind+'1'].z,.83),(prefix+'Hand',pos[bind].z,.7)])
     return {bind:1.}
 
+def eyelid(p,kind):
+    # Arc around the orbit while keeping the lashes on the lid surface.
+    from head import depth
+    x,y,z=p
+    a=abs(x)
+    if y>-4.2 or not (1.36<a<6.85 and 159.4<z<165.42):return
+    t=clamp((a-1.91)/4.38)
+    edge=smooth((a-1.37)/1.08)*smooth((6.79-a)/1.18)
+    mid=161.54+.875*t
+    top=mid+.53+.92*sin(pi*t)
+    bottom=mid-.16-.59*sin(pi*t)
+    gap=top-bottom
+    f=clamp((z-bottom)/gap)
+    upper=f*smooth((165.42-z)/(165.42-top))
+    lower=(1-f)*smooth((z-159.4)/(bottom-159.4))
+    dz={'upliddown':-.91*gap*upper,'lolidup':.09*gap*lower,'eyeblink':gap*(.09-f)*min(1,upper+lower),
+        'squint':gap*(.28*lower-.13*upper),'eyesquint':gap*(.28*lower-.13*upper),
+        'uplidup':.32*upper,'loliddown':-.22*lower,'eyewide':.32*upper-.19*lower}[kind]*edge
+    p.y+=depth(x,z+dz)-depth(x,z)
+    p.z+=dz
+
 def morphs(obj,meta):
     # Approximate a subset of movement names over the newly sculpted face.
     obj.shape_key_add(name='Basis')
     for target in meta['morphs']:
         name=target.split(':')[-1][:-1]
-        low=name.lower().replace('_','')
+        low=name.lower()
+        if low.endswith(('_l','_r')):low=low[:-2]+('left' if low.endswith('_l') else 'right')
+        low=low.replace('_','')
         side=1 if low.endswith('left') else -1 if low.endswith('right') else 0
         base=low.replace('left','').replace('right','')
-        if base not in ('jawopen','browup','browouterup','browdown','mouthsmile','lipcornerpull','lipcornerdown','mouthfrown','mouthpucker','lippucker','jawthrust','jawforward'):continue
+        lid=base in ('upliddown','uplidup','loliddown','lolidup','eyeblink','squint','eyesquint','eyewide')
+        if not lid and base not in ('jawopen','browup','browouterup','browdown','mouthsmile','lipcornerpull','lipcornerdown','mouthfrown','mouthpucker','lippucker','jawthrust','jawforward'):continue
         sk=obj.shape_key_add(name=name,from_mix=False)
         sk.value=0.0
         for vert in sk.data:
             x,y,z=vert.co
+            if lid:
+                if side*x>=0:eyelid(vert.co,base)
+                continue
             sideweight=1 if not side else smooth(.5+side*x*.55)
             w=sideweight*smooth((-y-3)*.23)
             if not w:continue

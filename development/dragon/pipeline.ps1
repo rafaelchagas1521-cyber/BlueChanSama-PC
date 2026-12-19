@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Fit','Export','Check','All')][string]$Step='Check',
+    [ValidateSet('Fit','Export','Check','All','Studio')][string]$Step='Check',
     [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe',
     [string]$Engine='C:\GameDev\Unreal\UE_4.26',
     [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade'
@@ -22,9 +22,10 @@ function Invoke-ModelBlender([string]$Script,[string[]]$Options){
     & $Blender -b --factory-startup -t 8 --python-exit-code 1 -P "$PSScriptRoot\$Script.py" -- @Options
     if ($LASTEXITCODE) {throw "Failed at $Script"}
 }
+if($Step -eq 'Studio'){ Invoke-ModelBlender studio @() }
 if($Step -in 'Fit','All','Export'){
     Read-ModelData source
-    $options=@('body','render','portrait','pose')
+    $options=@('body','render','portrait','pose','lids')
     if($Step -ne 'Fit'){$options+='export'}
     Invoke-ModelBlender make $options
 }
@@ -34,5 +35,6 @@ if($Step -in 'All','Check'){
     & python "$PSScriptRoot\verify.py"
     if($LASTEXITCODE){throw 'Invalid references'}
     Invoke-ModelBlender check_geometry @()
+    Invoke-ModelBlender check_fit @()
     & "$PSScriptRoot\release.ps1" Prepare
 }

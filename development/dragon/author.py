@@ -81,7 +81,7 @@ def proxy(path,values):
 def make_material(name,data):
     pc='/Game/Art/Character/PC/'
     tint=(1.,1.,1.,1.)
-    base='D_Face' if data['tex'] else 'T_'+name+'_A'
+    base='D_Portrait' if data['tex'] else 'T_'+name+'_A'
     normal='T_'+name+'_N'
     if not (work/'surfaces'/(normal+'.tga')).exists():normal='T_Flat_N'
     if name in ('Porcelain','Blush','Portrait'):
@@ -154,8 +154,8 @@ def label(chunk,name,assets):
     setprops(item,rules=rules,explicit_assets=assets,label_assets_in_my_directory=False)
     save(item)
     u.log('D_LABEL '+str(chunk)+' '+str(len(assets)))
-tex=load(dst+'/D_Face') or import_file(dst+'/D_Face',root/'concepts/D-face.png')
-textures['D_Face']=tex
+tex=import_file(dst+'/D_Portrait',work/'D_Portrait.png')
+textures['D_Portrait']=tex
 mats={k:make_material(k,v) for k,v in spec['materials'].items() if k!='Magenta'}
 objects=[model(part) for part in spec['parts']]
 label(8240,'EditorReferences',list(parents.values()))

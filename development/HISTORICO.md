@@ -24,11 +24,22 @@ O traje, as botas, a cauda, os chifres e as orelhas apareceram no jogo. Seis cap
 - O pacote comum passou a usar instâncias de pele, tecido e brilho com texturas privadas do projeto. O pacote 8240 contém referências temporárias para o editor e fica sempre fora do ZIP.
 - O método de atribuição de textura da Unreal 4.26 pode devolver falso mesmo após gravar. Verificar o conteúdo serializado da instância em vez de usar o retorno como prova de falha.
 - O teste verificou 18 instâncias, 40 texturas, cinco malhas e 316.018 posições. Nenhuma ultrapassou 0,01 cm até o vértice mais próximo da malha de origem. Esse limite mede o processo de exportação. Ele não mede semelhança com a arte nem garante o encaixe durante a animação.
-- A instalação foi atualizada com backup e verificação dos 12 arquivos. O jogo reabriu pela Steam. A avaliação visual da V2 está pendente.
+- A instalação foi atualizada com backup e verificação dos 12 arquivos. O jogo reabriu pela Steam. Cinco capturas em `tests/local/V2` confirmaram que o jogo exibiu a roupa, a textura do rosto, os coques e o cabelo longo na orientação correta.
+- O perfil revelou projeção da textura perto das orelhas e um nariz mais pontudo que o conceito. A vista lateral mostrou a perna passando pela saia. O acessório da arma e alguns fios originais ainda aparecem atrás da cabeça.
+
+## V3 · personagem, sem mudanças na cauda
+
+- Suavizar o nariz, o queixo e a mandíbula. Ajustar as orelhas, a franja e os coques. Usar uma textura própria dos chifres com transição de cor e reflexos menores.
+- A primeira correção da projeção eliminou as listras perto da orelha, mas deixou uma linha na mandíbula. Para evitar esse corte, o Blender agora gera uma textura de 1024 × 1024 a partir de 8.284 faces, com transição gradual para o tom da pele.
+- Adicionar pálpebras e cílios móveis às duas malhas faciais. Verificar a expressão neutra, a deformação e a presença dos nomes no pacote. Os conjuntos Jali3 e 003 têm 28 e 17 movimentos parciais, respectivamente.
+- Alinhar as palmas aos punhos e à base dos dedos. Refazer renda, bordados, amarrações e ferragens. Usar duas camadas principais na saia com forro próprio.
+- O primeiro teste de passada de 38° mostrou interseções da perna com a saia. Depois do primeiro ajuste, o teste arredondado parecia limpo, mas a precisão dos pesos de exportação ainda deixava dois contatos no forro. A revisão final considera a quantização dos pesos. As dez poses locais passaram sem interseções entre a pele da coxa e as superfícies de tecido verificadas. Testes extras a 41° ainda mostraram contato no forro. Validar as animações reais.
+- A compilação validou 19 instâncias e 43 texturas. Os 12 arquivos instalados conferem com o ZIP, e a V2 foi guardada. A cena de estúdio foi reaberta com 40 mapas incorporados. Faltam os registros em jogo da V3 para avaliar a fidelidade.
+- A revisão usa o mesmo traje e penteado da V2. O jogador inicia o jogo pela Steam e envia os registros. O processo de instalação não abre o jogo.
 
 ## Para repetir o teste
 
-1. Comparar o traje Planet Diving Suit (7th) original e o primeiro penteado no mesmo local. Fazer um registro frontal e um close no menu de equipamento.
+1. Usar o Planet Diving Suit (7th) original e o primeiro penteado. Registrar em luz clara o rosto de frente e a 45°, o vestido de frente com as mãos visíveis e uma passada de perfil. Manter a cauda para a última etapa.
 2. Conferir cor da pele, leitura dos olhos, posição da franja, brilho dos chifres e orientação do penteado. Usar vista traseira e perfil se houver interseções.
 3. Testar caminhada, corrida, esquiva e transição de traje. Observar mãos, saia, cabelo, cauda, arma e emendas do pescoço.
 4. Manter a última versão testada com as capturas e registrar apenas o sintoma, a alteração e o resultado da próxima tentativa.

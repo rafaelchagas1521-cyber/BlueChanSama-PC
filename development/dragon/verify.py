@@ -10,7 +10,7 @@ compiled=json.loads((folder/'cooked-materials.json').read_text())
 files={k.lower():int(v[8:]) for k,v in compiled['files'].items()}
 def chunk(path):
     return files[path.lower().replace('/game/','sb/content/')+'.uasset']
-assert compiled['instances'].keys()==links.keys() and len(links)==18
+assert compiled['instances'].keys()==links.keys() and set(links)=={'MI_'+m for m in manifest['materials'] if m!='Magenta'}
 shared=set()
 for name,spec in links.items():
     asset=compiled['instances'][name]
@@ -48,7 +48,10 @@ for part in manifest['parts']:
     assert new['materials'] and all(m and m.startswith("MaterialInstanceConstant'/Game/DragonD/MI_") for m in new['materials'])
     assert new['path']==old['path']
     assert set(new['morphs']).issubset(old['morphs'])
-    if 'Face' in item.name:assert new['morphs']
+    if 'Face' in item.name:
+        names={m.split(':')[-1].strip("'") for m in new['morphs']}
+        expected={'eyeBlinkRight','eyeBlinkLeft'} if '003' in item.name else {'upLid_down_L','loLid_up_L','upLid_down_R','loLid_up_R'}
+        assert expected <= names,expected-names
     orig={b['name']:b for b in old['bones']}
     diffs=[]
     for b in new['bones']:

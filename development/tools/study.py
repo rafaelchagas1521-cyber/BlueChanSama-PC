@@ -1,6 +1,6 @@
 """Build the D fitting study. All measurements are provisional centimeters."""
 import bpy as b
-from math import sin, cos, pi, exp
+from math import sin, cos, pi, exp, sqrt
 from mathutils import Vector
 from pathlib import Path
 import sys
@@ -107,7 +107,8 @@ def tube(name,points,radii,m,n=12):
 
 group('00_Fit_Dummy')
 lathe('Form',[(85,16,10),(98,17,12),(113,11,8),(136,16,11),(144,18,9),(148,6,5),(157,5,5)],proxy)
-ball('Head form',(0,0,164),(9,9,12),proxy)
+# Narrow the jaw and slope the forehead on the neutral fitting form.
+lathe('Head form',[(152.6,1.5,3),(154,4.3,6.5),(156,6,7.6),(160,8,8.7),(164,8.9,9),(169,9.2,9.2),(173,7,7),(175,3,3)],proxy)
 for s in [-1,1]:
     tube('Thigh',[(s*9,0,91),(s*9,0,83),(s*10,0,69)], [9,9.3,8],proxy,32)
     tube('Arm',[(s*16,0,142),(s*22,0,135),(s*30,0,120),(s*42,-1,100)], [5,5.4,4,2.4],proxy)
@@ -120,12 +121,13 @@ group('01_Face')
 ball('Nose guide',(0,-8.74,162),(.85,.86,1.28),proxy)
 for s in [-1,1]:
     tube('Ear',[(s*7,0,163),(s*10,0,164),(s*14,1,166)],[2.5,1.8,.08],proxy)
-    ball('Eye guide',(s*3.7,-8.15,164),(1.9,.54,.87),black)
-    ball('Iris',(s*3.6,-8.6,164),(.75,.23,.74),pink)
+    ball('Eye guide',(s*3.7,-8.15,164),(1.9,.54,.87),black).rotation_euler.z=s*.38
+    tube('Lid',[(s*1.95,-8.96,164),(s*3.7,-8.5,164.85),(s*5.3,-7.35,164.65),(s*6,-7.1,165.2)],[.1,.23,.24,.015],black)
+    ball('Iris',(s*3.6,-8.6,164),(.7,.23,.7),pink)
     ball("Pupil",(s*3.6,-8.81,164),(.34,.16,.53),black)
     for j in range(4):
         ball('Cheek scale',(s*(5.8-.48*j),-6.85-.31*j,162-.63*j),(.48,.36,.55),edge if j%2 else ice)
-ball('Lip guide',(0,-7.8,158.5),(1.63,.46,.47),edge)
+ball('Lip guide',(0,-8.4,158.5),(1.63,.46,.47),edge)
 
 group('02_Hair')
 ball('Crown',(0,2,167),(10.3,9.7,11),hair)
@@ -155,6 +157,12 @@ for z,w,d in [(80,25,21),(89,22,18)]:
     lathe('Hem',[(z,w+.18,d+.18),(z+1.1,w-.2,d-.18)],edge,fold=.075)
 for s in [-1,1]:
     ball('Bodice',(s*7.3,-7,130),(8.9,7,7.4),black)
+    for j in range(11):
+        a=(j/10-.5)*2.55
+        ball('Scallop',(s*(7.3+8.7*sin(a)),-8.3,130+7.3*cos(a)),(1.31,1.45,.98),blue)
+    for j in range(2):
+        z=148+j*2.4
+        tube('Clasp',[(0,-6.5,z),(s*1.65,-6.3,z)],.18,gold)
     tube('Halter',[(s*5,-4,149),(-s*2,-9,144),(-s*11,-11,136)],.6,black)
     tube("Piping",[(s*11,-10,104),(s*8,-7.6,113),(s*10,-9.3,124)],.31,gold)
     for j in range(6):
@@ -162,10 +170,17 @@ for s in [-1,1]:
         y=lambda h:-10-.021*(h-113)**2
         tube('Lace',[(s*2.4,y(z),z),(-s*2.4,y(z+3.5),z+3.5)],.19,gold)
         ball('Grommet',(s*2.4,y(z),z),(.46,.37,.46),gold)
+    x=s*10
     tube('Sleeve',[(s*22,0,135),(s*30,0,120),(s*39,0,106),(s*42,-1,100)], [6,5,5,3],mesh,24)
     tube('Ruffle',[(s*21,0,136),(s*24,0,131)],[6,8],blue)
+    for j in range(12):
+        a=pi*j/6
+        ball('Ruffle trim',(s*(24+6.3*cos(a)),7.4*sin(a),131+3.8*cos(a)),(1.65,1.8,1.25),edge)
+        ball('Lace band',(x+8.1*cos(a),8.13*sin(a),71),(1.9,1.8,1.36),black)
     tube('Cuff',[(s*41,-1,102),(s*43,-1,99)],[3.6,3.8],black)
-    x=s*10
+    for j in range(3):
+        z=73+3*j
+        ball('Buckle',(s*10,-9.7-(z-73)*.33,z),(.91,.3,.4),gold)
     tube('Garter',[(s*10,-8,68),(s*11,-13,83)],.58,black)
     lathe('Stocking',[(17,4.3,5),(30,6,6.6),(39,5.5,6),(49,5,5.5),(59,6.7,7.2),(70,8.2,8.3)],mesh,x)
     lathe('Band',[(67,8,8.2),(71,8.6,8.7)],black,x)
@@ -217,6 +232,11 @@ for i in range(3,32):
         u=(normal*s+Vector((0,-.55,0))).normalized()
         scale=tube('Keel',[p+u*r*.75,p+u*r+d*2,p+u*(r+2+6*t**8)+d*6],[r*.5,r*.44,.05],horn if t>.87 else blue,6)
         bind(scale,[t]*len(scale.data.vertices))
+for s in [-1,1]:
+    for i in range(3):
+        p=pts[-1]-d*(i*4)
+        fin=tube('Crystal barb',[p,p+4*d+s*3*normal,p+9*d+s*(6-i)*normal],[1.7,2,.05],edge if i==2 else horn,8)
+        bind(fin,[1-i*.016]*len(fin.data.vertices))
 tip=tube('Fin',[pts[-1],pts[-1]+d*6,pts[-1]+d*15+normal*3],[2,3,.05],horn,8)
 bind(tip,[1]*len(tip.data.vertices))
 
@@ -249,6 +269,8 @@ scene.render.filepath='//study.png'
 b.context.preferences.filepaths.save_version=0
 b.ops.object.select_all(action='DESELECT')
 b.ops.wm.save_as_mainfile(filepath=str(root/'models'/'D-study.blend'))
+# UE 4.26 ignores the Blender container only when it is named Armature.
+rig.name='Armature'
 for key,c in groups.items():
     if key.startswith(('00','06')):continue
     b.ops.object.select_all(action='DESELECT')

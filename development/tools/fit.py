@@ -20,7 +20,7 @@ for bone,p in zip(info,poses,strict=True):
     pos[bone['Name']]=Vector((-y,x,z))
 print('BONES',len(world))
 for key,p in pos.items():
-    if key.startswith('Bip001') and not any(t in key for t in ['Finger','Toe','-R-']):
+    if key in ["Bip001-Pelvis","Bip001-Head"] and not any(t in key for t in ['Finger','Toe','-R-']):
         print(key,tuple(round(c,2) for c in p))
 
 # Convert the reference's landmarks to the study's front (-Y).
@@ -67,8 +67,8 @@ for obj in list(b.context.scene.objects):
     side='L' if mid.x>0 else 'R'
     prefix='Bip001-'+side+'-'
     inv=obj.matrix_world.inverted()
-    arm=part in ('Arm','Sleeve','Cuff','Ruffle','Palm','Thumb','Finger')
-    leg=part in ('Thigh','Stocking','Boot','Band','Platform','Toe','Boot lace','Garter')
+    arm=part in ('Arm','Sleeve','Cuff','Ruffle','Palm','Thumb','Finger','Ruffle trim')
+    leg=part in ('Thigh','Stocking','Boot','Band','Platform','Toe','Boot lace','Garter','Lace band','Buckle')
     head=obj.users_collection[0].name in ('01_Face','02_Hair','03_Horns') or part=='Head form'
     for v,p in zip(obj.data.vertices,verts):
         z=p.z

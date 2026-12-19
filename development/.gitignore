@@ -12,3 +12,6 @@ SB/*
 *.key
 .env*
 __pycache__/
+dragon/Reader/bin/
+dragon/Reader/obj/
+tests/local/

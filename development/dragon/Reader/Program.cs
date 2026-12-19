@@ -1,0 +1,80 @@
+using CUE4Parse.UE4.IO.Objects;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using CUE4Parse.FileProvider;
+using CUE4Parse.UE4.Versions;
+using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
+using CUE4Parse.MappingsProvider.Usmap;
+
+if (args.Length != 3 || args[0] is not ("source" or "build" or "maps"))
+    throw new ArgumentException("Expected source|build|maps, project directory and game path");
+var build = args[0] == "build";
+var root = Path.GetFullPath(args[1]);
+if (args[0]=="maps") { Surfaces.Build(root); return; }
+var local = Path.Combine(root, ".local");
+var paks = Path.Combine(build ? Path.Combine(root, "build/DragonStage/WindowsNoEditor") : args[2],
+                        "SB/Content/Paks");
+var map = Directory.GetFiles(Path.Combine(local, "Stellar-Blade-Modding-Guide"),
+                             "*.usmap", SearchOption.AllDirectories).Single();
+var provider = new DefaultFileProvider(paks, SearchOption.TopDirectoryOnly,
+    new VersionContainer(EGame.GAME_UE4_26), StringComparer.OrdinalIgnoreCase);
+provider.Initialize();
+provider.Mount();
+provider.MappingsContainer = new FileUsmapTypeMappingsProvider(map);
+
+if(build)
+{
+    var files = provider.Files.Values.OfType<FIoStoreEntry>()
+        .Where(file => file.IsUePackage && file.Vfs.Name.StartsWith("pakchunk824"))
+        .ToDictionary(file => file.Path, file => file.Vfs.Name.Split('-')[0], StringComparer.OrdinalIgnoreCase);
+    var instances = new Dictionary<string,JToken>();
+    foreach(var file in files.Where(x => x.Key.Contains("/DragonD/MI_")))
+    {
+        var obj = provider.LoadPackage(file.Key).GetExports().Single(x => x.GetType().Name=="UMaterialInstanceConstant");
+        instances.Add(obj.Name, JToken.Parse(JsonConvert.SerializeObject(obj))["Properties"]!);
+    }
+    File.WriteAllText(Path.Combine(local,"cooked-materials.json"),JsonConvert.SerializeObject(new{files,instances}));
+    Console.WriteLine($"Read {instances.Count} material instances, {files.Count} cooked assets including authoring proxies");
+}
+
+string[] targets = [
+    "CH_P_EVE_09/CH_P_EVE_09", "CH_P_EVE_09/CH_P_EVE_09_NoHair",
+    "CH_P_EVE_Head/CH_P_EVE_Face_Jali3", "CH_P_EVE_Head/CH_P_EVE_Face_003",
+    "00_HR/EVE_HR_01/EVE_HR_01"
+];
+foreach (var target in targets)
+{
+    var path = $"SB/Content/Art/Character/PC/{target}.uasset";
+    var mesh = provider.LoadPackage(path).GetExports().OfType<USkeletalMesh>().Single();
+    string id = Path.GetFileName(target);
+    if (mesh.Name != id) throw new InvalidDataException(path);
+
+    // Only test the vertices in our own newly cooked D files.
+    if (build)
+    {
+        var lod = mesh.LODModels![0].VertexBufferGPUSkin;
+        var vertices = lod.bUseFullPrecisionUVs
+            ? lod.VertsFloat.Select(v => v.Pos)
+            : lod.VertsHalf.Select(v => v.Pos);
+        using var writer = new BinaryWriter(File.Create(Path.Combine(local, $"positions-{id}.bin")));
+        foreach (var v in vertices) { writer.Write(v.X); writer.Write(v.Y); writer.Write(v.Z); }
+    }
+
+    var s = mesh.ReferenceSkeleton;
+    var data = new {
+        path,
+        bounds = mesh.ImportedBounds,
+        skeleton = mesh.Skeleton?.ToString(),
+        materials = mesh.SkeletalMaterials.Select(m => m.MaterialInterface?.ToString()),
+        morphs = mesh.MorphTargets?.Select(p => p.ToString()) ?? [],
+        bones = s.FinalRefBoneInfo.Select((b,i) => new {
+            name = b.Name.ToString(), parent = b.ParentIndex,
+            pos = s.FinalRefBonePose[i].Translation,
+            rot = s.FinalRefBonePose[i].Rotation,
+            scale = s.FinalRefBonePose[i].Scale3D
+        })
+    };
+    var dest = (build ? "export-" : "") + id + ".json";
+    File.WriteAllText(Path.Combine(local, dest), Newtonsoft.Json.JsonConvert.SerializeObject(data));
+    Console.WriteLine($"{id}: {s.FinalRefBoneInfo.Length} bones, {mesh.SkeletalMaterials.Length} slots");
+}

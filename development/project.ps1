@@ -1,7 +1,7 @@
 param(
     [ValidateSet('Study','Compare','Open','Check','Package')] [string]$Task='Check',
     [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe',
-    [string]$Engine="$env:USERPROFILE\Epic Games\UE_4.26",
+    [string]$Engine="C:\GameDev\Unreal\UE_4.26",
     [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade'
 )
 $ErrorActionPreference='Stop'
@@ -32,4 +32,3 @@ try {
         }
     }
 } finally { Pop-Location }
-

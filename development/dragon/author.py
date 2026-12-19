@@ -1,0 +1,167 @@
+"""Build a private mod workspace from only the original D geometry and references."""
+from pathlib import Path
+import unreal as u
+import json
+root=Path(__file__).resolve().parents[1]
+work=root/'build'/'dragon'
+spec=json.loads((work/'exports.json').read_text())
+lib=u.EditorAssetLibrary
+tools=u.AssetToolsHelpers.get_asset_tools()
+ed=u.MaterialEditingLibrary
+mp=u.MaterialProperty
+dst='/Game/DragonD'
+def load(path):
+    if lib.does_asset_exist(path):return lib.load_asset(path)
+def save(asset):
+    if not lib.save_loaded_asset(asset,False):raise RuntimeError(asset.get_name())
+def setprops(item,**props):
+    for k,v in props.items():item.set_editor_property(k,v)
+def asset(path,cls,factory):
+    folder,name=path.rsplit('/',1)
+    return load(path) or tools.create_asset(name,folder,cls,factory)
+def import_file(path,file,options=None):
+    folder,name=path.rsplit('/',1)
+    task=u.AssetImportTask()
+    setprops(task,automated=True,replace_existing=True,save=True,filename=str(file),destination_name=name,destination_path=folder)
+    if options:task.set_editor_property('options',options)
+    tools.import_asset_tasks([task])
+    u.log('D_IMPORT '+str(task.get_editor_property('imported_object_paths')))
+    result=load(path)
+    if not result:raise RuntimeError(path)
+    return result
+
+# Use game-provided permutations through MI parent references. The proxy parents
+# only exist in the editor and are isolated in 8240, which is never deployed.
+parents={}
+textures={}
+links={}
+def texture(key):
+    if key in textures:return textures[key]
+    t=import_file(dst+'/'+key,work/'surfaces'/(key+'.tga'))
+    if key.endswith('_N'):
+        setprops(t,compression_settings=u.TextureCompressionSettings.TC_NORMALMAP,srgb=False)
+    elif key.endswith('_M') or key=='T_Zero':
+        setprops(t,compression_settings=u.TextureCompressionSettings.TC_MASKS,srgb=False)
+    else:
+        setprops(t,compression_settings=u.TextureCompressionSettings.TC_DEFAULT,srgb=True)
+    save(t)
+    textures[key]=t
+    return t
+
+def proxy(path,values):
+    if path in parents:return parents[path]
+    proxy=asset(path,u.Material,u.MaterialFactoryNew())
+    ed.delete_all_material_expressions(proxy)
+    setprops(proxy,used_with_skeletal_mesh=True,used_with_morph_targets=True)
+    current=None
+    for i,(name,value) in enumerate(values.items()):
+        if isinstance(value,str):
+            param=ed.create_material_expression(proxy,u.MaterialExpressionTextureSampleParameter2D,-1450,310*i)
+            sample=u.MaterialSamplerType
+            st=sample.SAMPLERTYPE_NORMAL if value.endswith('_N') else sample.SAMPLERTYPE_MASKS if value.endswith('_M') or value=='T_Zero' else sample.SAMPLERTYPE_COLOR
+            setprops(param,parameter_name=name,texture=texture(value),sampler_type=st)
+        elif isinstance(value,tuple):
+            param=ed.create_material_expression(proxy,u.MaterialExpressionVectorParameter,-1450,310*i)
+            setprops(param,parameter_name=name,default_value=u.LinearColor(1,1,1,1))
+        else:
+            param=ed.create_material_expression(proxy,u.MaterialExpressionScalarParameter,-1450,310*i)
+            setprops(param,parameter_name=name,default_value=0.)
+        if current:
+            add=ed.create_material_expression(proxy,u.MaterialExpressionAdd,-1250+i*125,180*i)
+            if not ed.connect_material_expressions(current,'',add,'A'):raise RuntimeError('A '+name)
+            if not ed.connect_material_expressions(param,'',add,'B'):raise RuntimeError('B '+name)
+            current=add
+        else:current=param
+    if not ed.connect_material_property(current,'',mp.MP_BASE_COLOR):raise RuntimeError('Unconnected '+path)
+    ed.recompile_material(proxy)
+    save(proxy)
+    parents[path]=proxy
+    return proxy
+
+def make_material(name,data):
+    pc='/Game/Art/Character/PC/'
+    tint=(1.,1.,1.,1.)
+    base='D_Face' if data['tex'] else 'T_'+name+'_A'
+    normal='T_'+name+'_N'
+    if not (work/'surfaces'/(normal+'.tga')).exists():normal='T_Flat_N'
+    if name in ('Porcelain','Blush','Portrait'):
+        path=pc+'CH_P_EVE_09/Materials/MI_P_EVE_09_Skin'
+        values={'BaseColor':base,'BaseNormal':normal,'BaseTint':tint,'ORSS Mask':'T_Skin_M',
+                'NC_E Mask':'T_Zero','GlobalRoughness':.9,'NormalStrength':.65}
+    elif name in ('Glacier','Iridescence'):
+        path=pc+'CH_P_EVE_30/Materials/MI_CH_EVE_30_GlowEmissive'
+        values={'Eye Core HDR Tint':tuple(c*3.1 for c in data['color'])+(1.,),
+                'Boost':.5,'EmissiveBrightScale':float(data['glow'])*1.12,'Mult':1.15}
+    else:
+        path=pc+'CH_P_EVE_09/Materials/MI_CH_P_EVE_09_Suit'
+        values={'Basecolor':base,'ORM':'T_'+name+'_M','Baked NormalMap':normal,'Mask':'T_Zero',
+                'Pattern01_NormalIntensity':0.,'Pattern01_BasecolorIntensity':0.,'HDR_Intensity':.25}
+    ref=proxy(path,values)
+    mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
+    ed.set_material_instance_parent(mi,ref)
+    ed.clear_all_material_instance_parameters(mi)
+    for param,value in values.items():
+        if isinstance(value,str):
+            ed.set_material_instance_texture_parameter_value(mi,param,texture(value))
+        elif isinstance(value,tuple):
+            ed.set_material_instance_vector_parameter_value(mi,param,u.LinearColor(*value))
+        else:
+            ed.set_material_instance_scalar_parameter_value(mi,param,value)
+    # UE 4.26 can return False on successful assignment. verify.py checks the cooked values.
+    ed.update_material_instance(mi)
+    save(mi)
+    links[mi.get_name()]={'parent':path,'values':values}
+    return mi
+
+def model(part):
+    path=part['path']
+    skpath=part['skeleton']
+    sk=load(skpath)
+    ui=u.FbxImportUI()
+    setprops(ui,automated_import_should_detect_type=False,import_mesh=True,import_as_skeletal=True,
+             import_materials=False,import_textures=False,import_animations=False,create_physics_asset=False,
+             mesh_type_to_import=u.FBXImportType.FBXIT_SKELETAL_MESH)
+    if sk:ui.set_editor_property('skeleton',sk)
+    options=ui.get_editor_property('skeletal_mesh_import_data')
+    setprops(options,import_morph_targets='Face' in path)
+    ob=import_file(path,work/(part['name']+'.fbx'),ui)
+    if not isinstance(ob,u.SkeletalMesh):raise RuntimeError(path)
+    skeleton=ob.get_editor_property('skeleton')
+    if not skeleton:raise RuntimeError('Missing skeleton '+path)
+    if skeleton.get_path_name().split('.')[0]!=skpath:
+        save(skeleton)
+        if not lib.rename_loaded_asset(skeleton,skpath):raise RuntimeError('Skeleton '+skpath)
+    save(skeleton)
+    slots=list(ob.get_editor_property('materials'))
+    names=[]
+    for index,slot in enumerate(slots):
+        name=str(slot.get_editor_property('material_slot_name')).split('.')[0]
+        names.append(name)
+        slot.set_editor_property('material_interface',mats[name])
+        slots[index]=slot
+    setprops(ob,materials=slots)
+    for slot in ob.get_editor_property('materials'):
+        if not slot.get_editor_property('material_interface'):raise RuntimeError('Unbound '+path)
+    save(ob)
+    u.log('D_MESH '+path+' '+str(names))
+    return ob
+def label(chunk,name,assets):
+    f=u.DataAssetFactory()
+    setprops(f,data_asset_class=u.PrimaryAssetLabel)
+    item=asset('/Game/DLabels/PAL_'+name,u.PrimaryAssetLabel,f)
+    rules=u.PrimaryAssetRules()
+    setprops(rules,priority=10,chunk_id=chunk,apply_recursively=False,cook_rule=u.PrimaryAssetCookRule.ALWAYS_COOK)
+    setprops(item,rules=rules,explicit_assets=assets,label_assets_in_my_directory=False)
+    save(item)
+    u.log('D_LABEL '+str(chunk)+' '+str(len(assets)))
+tex=load(dst+'/D_Face') or import_file(dst+'/D_Face',root/'concepts/D-face.png')
+textures['D_Face']=tex
+mats={k:make_material(k,v) for k,v in spec['materials'].items() if k!='Magenta'}
+objects=[model(part) for part in spec['parts']]
+label(8240,'EditorReferences',list(parents.values()))
+label(8241,'Shared',list(mats.values())+list(textures.values()))
+(work/'instances.json').write_text(json.dumps(links,indent=2))
+label(8242,'Outfit',objects[:2])
+label(8243,'Face',objects[2:4])
+label(8244,'Hair',objects[4:])
+u.log('D_ASSETS_OK')

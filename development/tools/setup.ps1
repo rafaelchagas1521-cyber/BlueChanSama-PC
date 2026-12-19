@@ -1,8 +1,17 @@
 # Restore the exact tool versions used by this study outside the Git index.
+param([switch]$PortableSdk)
 $ErrorActionPreference='Stop'
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
     New-Item -Type Directory -Force .local,SB/Content,build | Out-Null
+    if ($PortableSdk -and !(Test-Path .local/sdk/dotnet.exe)) {
+        $sdkArchive='.local/dotnet.zip'
+        if (!(Test-Path -LiteralPath $sdkArchive)) {
+            Invoke-WebRequest 'https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip' -OutFile $sdkArchive
+        }
+        if ((Get-FileHash -LiteralPath $sdkArchive -Algorithm SHA512).Hash -ne '0F6F74B00A3A610520F722AE54EF00FDD5039DF797EAE23F42ED705A0D7D156759CA4AEDBF888F5039D60D75E9A547E330E03E3F73A567A06C519FB09237C282') {throw 'Unexpected SDK archive'}
+        Expand-Archive -LiteralPath $sdkArchive -DestinationPath .local/sdk
+    }
     function Install-LocalArchive($Url,$Hash,$Target,$File) {
         $zip=".local/$File"
         if (!(Test-Path $zip)) { Invoke-WebRequest "https://github.com/$Url" -OutFile $zip }

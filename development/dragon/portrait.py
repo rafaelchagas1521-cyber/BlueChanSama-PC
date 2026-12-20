@@ -4,7 +4,7 @@ from geometry import *
 def bake(ob):
     source=ob.data
     original=source.uv_layers.active
-    faces=[p for p in source.polygons if source.materials[p.material_index].name==face and len(p.vertices)==4]
+    faces=[p for p in source.polygons if source.materials[p.material_index].name==face and len(p.vertices)==4 and p.vertices[0]<143*152]
     assert faces
     # Only the front facial surface uses this island. Keep eyelids, ears and hair separate.
     ids=sorted({v for poly in faces for v in poly.vertices})
@@ -21,6 +21,10 @@ def bake(ob):
         fade=smooth((36-angle)/11.0)*smooth((166.1-z)/1.38)*smooth((z-151.65)/1.39)
         temple=smooth((z-159.4)/1.8)*smooth((165.8-z)/1.3)
         fade*=1-temple*smooth((angle-21.5)/6.5)
+        # The original planar image contains painted scales. Hand this region
+        # over to the enamel geometry, particularly on near-profile views.
+        fade*=1-smooth((abs(x)-3.75)/.96)*smooth((160.98-z)/.55)*smooth((z-155.6)/1.42)
+        fade*=1-smooth((angle-20)/8)*smooth((161.36-z)/1.52)
         coverage.data[i].value=fade
     mesh.uv_layers.new(name='Projection')
     mesh.uv_layers.new(name='Baked')

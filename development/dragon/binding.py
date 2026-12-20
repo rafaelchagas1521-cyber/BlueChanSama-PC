@@ -15,8 +15,44 @@ def distribution(z,first,steps):
         w[name]=t
     return w
 
+digits={}
+for side in ('L','R'):
+    prefix='Bip001-'+side+'-'
+    digits[side]=[]
+    for i in range(5):
+        key=prefix+'Finger'+str(i)
+        from dress import finger_path
+        a,bp,c=finger_path(key,1 if side=='L' else -1)
+        d=c+(c-bp).normalized()*(2.7 if i<3 else 2.33)
+        digits[side].extend((key,x,y-x) for x,y in ((a,bp),(bp,c),(c,d)))
+
+def nearest_digit(side,p):
+    def distance(segment):
+        name,a,t=segment
+        q=p-a
+        return (q-t*clamp(q.dot(t)/t.length_squared)).length_squared
+    return min(digits[side],key=distance)[0]
+
+def mix(a,b,t):
+    result={k:v*(1-t) for k,v in a.items()}
+    for k,v in b.items():result[k]=result.get(k,0)+t*v
+    return {k:v for k,v in result.items() if v>.002}
+
 def bind_weights(bind,p):
     x,y,z=p
+    if bind in ('palm','upper'):
+        side='L' if x>0 else 'R'
+        prefix='Bip001-'+side+'-'
+        if bind=='palm':
+            finger=nearest_digit(side,p)
+            base=pos[finger]
+            weight=smooth((base.z+1.65-z)/2.14)
+            if finger.endswith('0'):
+                weight*=smooth((-y-2.82)/1.16)
+            return mix({prefix+'Hand':1},bind_weights(finger,p),weight)
+        shoulder=smooth((abs(x)-8.92)/6.93)*smooth((y+8.93)/6.51)
+        arm=smooth((abs(x)-12.83)/5.7)*smooth((136.86-z)/5.2)
+        return mix(bind_weights('torso',p),bind_weights(prefix+'Arm',p),max(shoulder,arm))
     if bind=='head':return {'Bip001-Head':1}
     if bind=='tail':return {'Bip001-Pelvis':1}
     if bind=='skirt':
@@ -33,26 +69,7 @@ def bind_weights(bind,p):
         return distribution(z,bind+'2',[(bind+'1',pos[bind+'2'].z,.92),(bind,pos[bind+'1'].z,.83),(prefix+'Hand',pos[bind].z,.7)])
     return {bind:1.}
 
-def eyelid(p,kind):
-    # Arc around the orbit while keeping the lashes on the lid surface.
-    from head import depth
-    x,y,z=p
-    a=abs(x)
-    if y>-4.2 or not (1.36<a<6.85 and 159.4<z<165.42):return
-    t=clamp((a-1.91)/4.38)
-    edge=smooth((a-1.37)/1.08)*smooth((6.79-a)/1.18)
-    mid=161.54+.875*t
-    top=mid+.53+.92*sin(pi*t)
-    bottom=mid-.16-.59*sin(pi*t)
-    gap=top-bottom
-    f=clamp((z-bottom)/gap)
-    upper=f*smooth((165.42-z)/(165.42-top))
-    lower=(1-f)*smooth((z-159.4)/(bottom-159.4))
-    dz={'upliddown':-.91*gap*upper,'lolidup':.09*gap*lower,'eyeblink':gap*(.09-f)*min(1,upper+lower),
-        'squint':gap*(.28*lower-.13*upper),'eyesquint':gap*(.28*lower-.13*upper),
-        'uplidup':.32*upper,'loliddown':-.22*lower,'eyewide':.32*upper-.19*lower}[kind]*edge
-    p.y+=depth(x,z+dz)-depth(x,z)
-    p.z+=dz
+import ocular
 
 def morphs(obj,meta):
     # Approximate a subset of movement names over the newly sculpted face.
@@ -68,11 +85,12 @@ def morphs(obj,meta):
         if not lid and base not in ('jawopen','browup','browouterup','browdown','mouthsmile','lipcornerpull','lipcornerdown','mouthfrown','mouthpucker','lippucker','jawthrust','jawforward'):continue
         sk=obj.shape_key_add(name=name,from_mix=False)
         sk.value=0.0
-        for vert in sk.data:
+        for idx,vert in enumerate(sk.data):
             x,y,z=vert.co
             if lid:
-                if side*x>=0:eyelid(vert.co,base)
+                ocular.move(idx,vert.co,base,side)
                 continue
+            if idx in ocular.motion or any(a<=idx<c for a,c in ocular.caps):continue
             sideweight=1 if not side else smooth(.5+side*x*.55)
             w=sideweight*smooth((-y-3)*.23)
             if not w:continue
@@ -82,13 +100,22 @@ def morphs(obj,meta):
             elif base.startswith('jaw'):
                 vert.co.y-=.57*w*smooth((157-z)*.55)
             elif 'brow' in base:
-                vert.co.z+=w*.7*bell(z-164.3,1.04)*bell(abs(x)-3.8,2.56)*(-1 if 'down' in base else 1)
+                vert.co.z+=w*.49*bell(z-164.3,.76)*bell(abs(x)-3.8,2.56)*(-1 if 'down' in base else 1)
             elif 'pucker' in base:
                 a=w*bell(z-155.55,.89)*bell(x,1.45)
                 vert.co+=V((-.22*x*a,-.62*a,0))
             else:
                 a=w*bell(z-155.52,1.02)*bell(abs(x)-1.84,.98)
                 vert.co+=V((.164*x*a,0,.68*a*(-1 if base in ('lipcornerdown','mouthfrown') else 1)))
+
+def material_counts(objects,names):
+    triangles=defaultdict(int)
+    for name in names:
+        mesh=objects[name].data
+        slots=[mat.name for mat in mesh.materials]
+        for p in mesh.polygons:
+            triangles[slots[p.material_index]]+=len(p.vertices)-2
+    return dict(triangles)
 
 def export(objects,target,names):
     meta=json.loads((local/(target+'.json')).read_text())
@@ -119,6 +146,20 @@ def export(objects,target,names):
         b.context.scene.collection.objects.link(ob)
         ob.name='D_'+name
         exports.append(ob)
+        if is_hair:
+            # The FBX importer can drop one half of a twisted braid quad.
+            # Freeze the diagonal on the export copy, before assigning weights.
+            import bmesh
+            mesh=ob.data
+            face_count=sum(p.loop_total-2 for p in mesh.polygons)
+            bm=bmesh.new()
+            try:
+                bm.from_mesh(mesh)
+                bmesh.ops.triangulate(bm,faces=list(bm.faces),quad_method='BEAUTY',ngon_method='EAR_CLIP')
+                bm.to_mesh(mesh)
+            finally:bm.free()
+            mesh.update()
+            assert len(mesh.polygons)==face_count and len(mesh.vertices)==len(src.data.vertices)
         if name=='Visage':morphs(ob,meta)
         refs={i['name']:ob.vertex_groups.new(name=i['name']) for i in info}
         buckets=defaultdict(list)
@@ -147,7 +188,8 @@ def export(objects,target,names):
     for ob in exports:b.data.objects.remove(ob,do_unlink=True)
     b.data.objects.remove(rig,do_unlink=True)
     return dict(name=target,path=meta['path'].replace('SB/Content/','/Game/').split('.uasset')[0],
-                skeleton=meta['skeleton'].split("'")[1].split('.')[0],bones=len(info))
+                skeleton=meta['skeleton'].split("'")[1].split('.')[0],bones=len(info),
+                triangles=material_counts(objects,names))
 
 def run(objects):
     parts=[]

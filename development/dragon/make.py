@@ -40,6 +40,12 @@ def materialize():
             tree.links.new(axes.outputs['Y'],ramp.inputs[0])
             tree.links.new(ramp.outputs[0],p.inputs['Base Color'])
             tree.links.new(ramp.outputs[0],p.inputs['Emission Color'])
+        if name=='Magenta':
+            tex=tree.nodes.new('ShaderNodeTexImage')
+            tex.image=b.data.images.load(str(out/'surfaces/T_Magenta_A.tga'),check_existing=True)
+            tex.image.pack()
+            tex.location=(-440,260)
+            tree.links.new(tex.outputs[0],p.inputs[0])
         if meta['tex']:
             tex=tree.nodes.new('ShaderNodeTexImage')
             tex.image=b.data.images.load(str(root/'concepts'/meta['tex']),check_existing=True)
@@ -110,6 +116,9 @@ if 'body' in args:
     dress.create()
 materialize()
 objects=create()
+if 'body' in args:
+    import anatomy
+    anatomy.finish(objects)
 import portrait
 portrait.bake(objects['Visage'])
 studio()

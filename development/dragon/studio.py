@@ -10,11 +10,12 @@ scene.frame_set(2)
 b.context.preferences.filepaths.save_version=0
 for m in b.data.materials:
     tree=m.node_tree
-    if not tree or m.name in ('Portrait','Glacier','Iridescence'):continue
+    if not tree or m.name in ('Glacier','Iridescence'):continue
     p=tree.nodes.get('Principled BSDF')
     if not p:continue
     link=tree.links.new
     for channel,y in [('A',170),('N',-320),('M',-780)]:
+        if channel=='A' and m.name in ('Magenta','Portrait'):continue
         path=out/'surfaces'/('T_'+m.name+'_'+channel+'.tga')
         if not path.is_file():continue
         node=tree.nodes.new('ShaderNodeTexImage')
@@ -52,8 +53,8 @@ def render(name,azimuth,z,width,height,scale,tilt):
     scene.render.resolution_x,scene.render.resolution_y=width,height
     scene.render.filepath=str(out/(name+'.png'))
     b.ops.render.render(write_still=True)
-render('studio-face',.16,159.8,900,1000,50,5)
-render('studio-dress',.25,117.5,850,1050,97,12)
+render('studio-face',.17,158.3,960,1080,52.5,5)
+render('studio-dress',.145,113,920,1120,99,11)
 render('studio',.125,91,1024,1536,194,8)
 scene.render.filepath='//D-studio.png'
 b.ops.wm.save_as_mainfile(filepath=str(out/'D-studio.blend'))

@@ -1,7 +1,21 @@
 param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$dir="$root\build\DragonProject\SB"
+# UE 4.26 reimport can reuse an old slot when the FBX material list changes.
+# Give each import its own empty editor project. Keep previous projects for diagnosis.
+$work="$root\build\DragonProject"
+$lastImport=Join-Path $work 'LastImport.txt'
+if ($Mode -ne 'Cook') {
+    $run=Get-Date -Format 'yyyyMMdd-HHmmss-fff'
+    $dir=Join-Path $work "$run\SB"
+    if(Test-Path -LiteralPath $dir){throw 'Expected an empty editor project'}
+} else {
+    $run=(Get-Content -LiteralPath $lastImport -Raw).Trim()
+    if($run -notmatch '^\d{8}-\d{6}-\d{3}$'){throw 'Invalid editor project'}
+    $dir=Join-Path $work "$run\SB"
+    if(!(Test-Path -LiteralPath "$dir\SB.uproject")){throw 'No valid import to cook'}
+}
+Write-Output "Using generated project $dir"
 $proj="$dir\SB.uproject"
 New-Item -ItemType Directory -Force -Path "$dir/Content","$dir/Config" | Out-Null
 Copy-Item "$root/SB/Config/DefaultGame.ini" "$dir/Config/DefaultGame.ini"
@@ -23,7 +37,8 @@ function Write-SBProject([bool]$Editing) {
 if($Mode -ne 'Cook'){
     Write-SBProject $true
     & "$Engine/Engine/Binaries/Win64/UE4Editor-Cmd.exe" $proj -run=pythonscript "-script=$PSScriptRoot/author.py" -unattended -nop4 -nosplash -AllowCommandletRendering -d3d11 -nosound -NoPause -stdout
-    if ($LASTEXITCODE -or !(Select-String -Path "$dir/Saved/Logs/SB.log" -SimpleMatch 'D_ASSETS_OK' -Quiet)) {throw 'Import failed, see SB.log'}
+    if ($LASTEXITCODE -or !(Select-String -Path "$dir/Saved/Logs/SB.log" -SimpleMatch 'D_ASSETS_OK' -Quiet)) {throw "Import failed, see $dir/Saved/Logs/SB.log"}
+    Set-Content -LiteralPath $lastImport -Value $run -Encoding ascii
 }
 if($Mode -ne 'Import'){
     Write-SBProject $false

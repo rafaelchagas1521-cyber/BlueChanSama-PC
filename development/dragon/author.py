@@ -139,6 +139,8 @@ def model(part):
         names.append(name)
         slot.set_editor_property('material_interface',mats[name])
         slots[index]=slot
+    if set(names)!=set(part['triangles']):
+        raise RuntimeError('FBX slot mismatch on '+path+' '+str(names)+' expected '+str(list(part['triangles'])))
     setprops(ob,materials=slots)
     for slot in ob.get_editor_property('materials'):
         if not slot.get_editor_property('material_interface'):raise RuntimeError('Unbound '+path)
@@ -156,7 +158,7 @@ def label(chunk,name,assets):
     u.log('D_LABEL '+str(chunk)+' '+str(len(assets)))
 tex=import_file(dst+'/D_Portrait',work/'D_Portrait.png')
 textures['D_Portrait']=tex
-mats={k:make_material(k,v) for k,v in spec['materials'].items() if k!='Magenta'}
+mats={k:make_material(k,v) for k,v in spec['materials'].items()}
 objects=[model(part) for part in spec['parts']]
 label(8240,'EditorReferences',list(parents.values()))
 label(8241,'Shared',list(mats.values())+list(textures.values()))

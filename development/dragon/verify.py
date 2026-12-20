@@ -10,7 +10,7 @@ compiled=json.loads((folder/'cooked-materials.json').read_text())
 files={k.lower():int(v[8:]) for k,v in compiled['files'].items()}
 def chunk(path):
     return files[path.lower().replace('/game/','sb/content/')+'.uasset']
-assert compiled['instances'].keys()==links.keys() and set(links)=={'MI_'+m for m in manifest['materials'] if m!='Magenta'}
+assert compiled['instances'].keys()==links.keys() and set(links)=={'MI_'+m for m in manifest['materials']}
 shared=set()
 for name,spec in links.items():
     asset=compiled['instances'][name]
@@ -46,6 +46,26 @@ for part in manifest['parts']:
     assert hierarchy(old)==hierarchy(new)
     assert old['skeleton']==new['skeleton'] and new['skeleton'].startswith("Skeleton'")
     assert new['materials'] and all(m and m.startswith("MaterialInstanceConstant'/Game/DragonD/MI_") for m in new['materials'])
+    # Check sections that actually draw, including both iris caps. An entry
+    # in the shared chunk alone does not prove that a mesh uses the material.
+    active={}
+    for sec in json.loads((folder/('sections-'+part['name']+'.json')).read_text()):
+        assert 0<=sec['slot']<len(new['materials'])
+        slot=new['materials'][sec['slot']].split('.')[-1].rstrip("'")
+        assert slot in links
+        key=slot[3:]
+        active[key]=active.get(key,0)+sec['triangles']
+    expected=part['triangles']
+    assert set(active)==set(expected),(part['name'],set(expected)-set(active),set(active)-set(expected))
+    for key,n in expected.items():
+        # UE can cull subpixel caps on tube ends. Bound the loss, check all
+        # vertices per material in both directions in check_geometry.py and
+        # require every triangle in the eyes, cheek patches and hair.
+        tolerance=0 if part['name']=='EVE_HR_01' or key in ('Magenta','Opal','Lilac') else int(.01*n)
+        assert 0<=n-active[key]<=tolerance,(part['name'],key,n,active[key])
+    if 'Face' in item.name:
+        assert active['Magenta']>0 and links['MI_Magenta']['values']['Basecolor']=='T_Magenta_A'
+    print('Sections PASS',part['name'],len(active),'materials, iris triangles',active.get('Magenta',0))
     assert new['path']==old['path']
     assert set(new['morphs']).issubset(old['morphs'])
     if 'Face' in item.name:

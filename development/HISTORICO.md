@@ -34,8 +34,20 @@ O traje, as botas, a cauda, os chifres e as orelhas apareceram no jogo. Seis cap
 - Adicionar pálpebras e cílios móveis às duas malhas faciais. Verificar a expressão neutra, a deformação e a presença dos nomes no pacote. Os conjuntos Jali3 e 003 têm 28 e 17 movimentos parciais, respectivamente.
 - Alinhar as palmas aos punhos e à base dos dedos. Refazer renda, bordados, amarrações e ferragens. Usar duas camadas principais na saia com forro próprio.
 - O primeiro teste de passada de 38° mostrou interseções da perna com a saia. Depois do primeiro ajuste, o teste arredondado parecia limpo, mas a precisão dos pesos de exportação ainda deixava dois contatos no forro. A revisão final considera a quantização dos pesos. As dez poses locais passaram sem interseções entre a pele da coxa e as superfícies de tecido verificadas. Testes extras a 41° ainda mostraram contato no forro. Validar as animações reais.
-- A compilação validou 19 instâncias e 43 texturas. Os 12 arquivos instalados conferem com o ZIP, e a V2 foi guardada. A cena de estúdio foi reaberta com 40 mapas incorporados. Faltam os registros em jogo da V3 para avaliar a fidelidade.
+- A compilação validou 19 instâncias e 43 texturas. Os 12 arquivos instalados conferem com o ZIP, e a V2 foi guardada. A cena de estúdio foi reaberta com 40 mapas incorporados. Quatro capturas recebidas em `tests/local/V3` mostraram olhos muito estreitos, franja em blocos, mãos pouco visíveis junto à saia e o acessório original atrás da cabeça.
 - A revisão usa o mesmo traje e penteado da V2. O jogador inicia o jogo pela Steam e envia os registros. O processo de instalação não abre o jogo.
+
+## V4 · comparação com o conceito D
+
+- Separar a superfície dos olhos das pálpebras. Usar textura própria nas íris, cílios que acompanham as pálpebras e escamas em relevo. Afinar a franja e separar mechas laterais. Modelar o fecho da gola, a renda, os ramos bordados e o solado das botas.
+- Unir a pele na transição entre pescoço e ombros e refazer as mãos. Os polegares atravessavam as pregas laterais em uma versão intermediária. Ajustar a folga e verificar o contato com saia, pernas, corpete e cabelo.
+- A reimportação do FBX manteve cetim nos 3.360 triângulos das íris de cada rosto, mesmo com o material correto no pacote comum. Importar em projeto vazio e testar a seção realmente desenhada. O teste rejeitou o pacote antigo.
+- O corte das pontas das escamas passou despercebido quando a comparação ia apenas do pacote para o Blender. A verificação inversa mostrou perda de até 0,48 mm. Afunilar a inclinação junto com a largura e conferir cada material nos dois sentidos.
+- A importação perdeu 612 triângulos de Raven e 682 de Nightfall em mechas e tranças. Triangular somente a cópia do cabelo para FBX preservou os 287.434 triângulos do cabelo sem alterar a malha editável. Verificar também se cada índice aponta para a seção correta.
+- A validação da compilação final conferiu 27 instâncias, 66 texturas e 808.218 posições das cinco malhas. A maior diferença entre pontos correspondentes por material foi inferior a 0,00003 cm em repouso. A conferência da cauda encontrou os mesmos vértices, pesos, UVs, controles e 11 mapas da V3.
+- As dez poses locais até 38° passaram no teste da saia. As mãos ficaram livres de contatos nas duas poses verificadas. Cada olho expôs 187, 77 e 0 amostras antes, no meio e no fim da piscada. O olhar tem direção fixa. A Unreal recriou a pose de importação. Confirmar o comportamento dentro do jogo.
+- O ZIP da V4 confere com os 12 arquivos instalados. A V3 foi guardada em `build/history/installed-20261220-013024-724`. O ZIP, os relatórios e os hashes da V4 ficaram em `build/history/v4`. O instalador preservou os outros 156 arquivos de mods. O jogo ficou fechado durante a instalação.
+- [Comparação local](models/comparar.html) com o conceito, as capturas originais e os renders. O jogador abre a Steam e envia novas capturas. A cauda permanece para a última etapa.
 
 ## Para repetir o teste
 

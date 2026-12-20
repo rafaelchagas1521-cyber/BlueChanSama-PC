@@ -11,6 +11,7 @@ if (args.Length != 3 || args[0] is not ("source" or "build" or "maps"))
 var build = args[0] == "build";
 var root = Path.GetFullPath(args[1]);
 if (args[0]=="maps") { Surfaces.Build(root); return; }
+if (!build) Surfaces.Eyes(root);
 var local = Path.Combine(root, ".local");
 var paks = Path.Combine(build ? Path.Combine(root, "build/DragonStage/WindowsNoEditor") : args[2],
                         "SB/Content/Paks");
@@ -52,6 +53,18 @@ foreach (var target in targets)
     // Only test the vertices in our own newly cooked D files.
     if (build)
     {
+        // Count only rendered sections. Old FBX slots can remain in the table without any faces.
+        var sections = mesh.LODModels![0].Sections.Select(section => new {
+            slot = section.MaterialIndex,
+            triangles = section.NumTriangles,
+            index = section.BaseIndex,
+            first = section.BaseVertexIndex,
+            vertices = section.NumVertices
+        });
+        File.WriteAllText(Path.Combine(local,$"sections-{id}.json"),JsonConvert.SerializeObject(sections));
+        var indices = mesh.LODModels![0].Indices?.Buffer ?? throw new InvalidDataException(id + " has no indices");
+        using (var stream = File.Create(Path.Combine(local, $"indices-{id}.bin")))
+            stream.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(indices.AsSpan()));
         var lod = mesh.LODModels![0].VertexBufferGPUSkin;
         var vertices = lod.bUseFullPrecisionUVs
             ? lod.VertsFloat.Select(v => v.Pos)

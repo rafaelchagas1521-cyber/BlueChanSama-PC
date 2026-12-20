@@ -3,7 +3,8 @@ from pathlib import Path
 import unreal as u
 import json
 root=Path(__file__).resolve().parents[1]
-work=root/'build'/'dragon'
+native_face='NativeFace' in Path(u.Paths.project_dir()).resolve().parts
+work=root/'build'/('face6' if native_face else 'dragon')
 spec=json.loads((work/'exports.json').read_text())
 lib=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
@@ -106,8 +107,20 @@ def make_material(name,data):
         path=pc+'CH_P_EVE_09/Materials/MI_CH_P_EVE_09_Suit'
         values={'Basecolor':base,'ORM':'T_'+name+'_M','Baked NormalMap':normal,'Mask':'T_Zero',
                 'Pattern01_NormalIntensity':0.,'Pattern01_BasecolorIntensity':0.,'HDR_Intensity':.25}
-    ref=proxy(path,values)
-    mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
+    return material_instance(dst+'/MI_'+name,path,values)
+
+def material_instance(target,path,values):
+    if native_face:
+        # Use the same import class that will be present at runtime.
+        ref=asset(path,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
+        stub=proxy('/Game/DLabels/M_'+target.rsplit('/',1)[1],values)
+        ed.set_material_instance_parent(ref,stub)
+        ed.update_material_instance(ref)
+        save(ref)
+        parents[path]=ref
+    else:
+        ref=proxy(path,values)
+    mi=asset(target,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
     ed.set_material_instance_parent(mi,ref)
     ed.clear_all_material_instance_parameters(mi)
     for param,value in values.items():
@@ -166,14 +179,45 @@ def label(chunk,name,assets):
     setprops(item,rules=rules,explicit_assets=assets,label_assets_in_my_directory=False)
     save(item)
     u.log('D_LABEL '+str(chunk)+' '+str(len(assets)))
-tex=import_file(dst+'/D_Portrait',work/'D_Portrait.png')
-textures['D_Portrait']=tex
-mats={k:make_material(k,v) for k,v in spec['materials'].items()}
-objects=[model(part) for part in spec['parts']]
-label(8240,'EditorReferences',list(parents.values()))
-label(8241,'Shared',list(mats.values())+list(textures.values()))
-(work/'instances.json').write_text(json.dumps(links,indent=2))
-label(8242,'Outfit',objects[:2])
-label(8243,'Face',objects[2:4])
-label(8244,'Hair',objects[4:])
+if native_face:
+    # Reuse the V5 shared chunk byte-for-byte. Only the slot paths are
+    # needed by the importer. Place all editor stand-ins in the excluded 8240.
+    dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
+    mats={}
+    for name in sorted({m for part in spec['parts'] for m in part['triangles']} - {'Nacre'}):
+        mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
+        ed.set_material_instance_parent(mi,dummy)
+        ed.update_material_instance(mi)
+        save(mi)
+        mats[name]=mi
+    shared_proxies=list(mats.values())
+    pc='/Game/Art/Character/PC/'
+    eye=pc+'CH_P_EVE_Head/Materials/MI_EyeRefractive1'
+    # Both stock instances use the same iris, normals, optics and pupil.
+    # The sibling has its own precompiled eye shader, so no parent cycle.
+    eyes=material_instance(eye,eye+'_Cin',{
+        'IrisHueShift':.84,'IrisHueTint':(1.08,.22,.98,1.),
+        'SecondaryEnvBalance':(.126,.126,.13,1.),'EyeGlowColor':(0.,0.,0.,1.),
+        'SpecularityIris':0.,'SpecularityScelera':0.,'ShadowRadius':.23})
+    mats['Nacre']=material_instance(dst+'/MI_Nacre',pc+'CH_P_EVE_09/Materials/MI_CH_P_EVE_09_Suit',{
+        'Basecolor':'T_Nacre_A','Baked NormalMap':'T_Nacre_N','ORM':'T_Nacre_M','Mask':'T_Clear_M',
+        'Pattern01_NormalIntensity':0.,'Pattern01_BasecolorIntensity':0.,'HDR_Intensity':0.})
+    objects=[model(part) for part in spec['parts']]
+    assert len(objects)==3
+    label(8240,'EditorReferences',list(parents.values())+shared_proxies)
+    label(8242,'Outfit',objects[:2])
+    label(8243,'Face',[eyes,mats['Nacre']]+list(textures.values()))
+    label(8244,'Hair',objects[2:])
+    (work/'instances.json').write_text(json.dumps(links,indent=2))
+else:
+    tex=import_file(dst+'/D_Portrait',work/'D_Portrait.png')
+    textures['D_Portrait']=tex
+    mats={k:make_material(k,v) for k,v in spec['materials'].items()}
+    objects=[model(part) for part in spec['parts']]
+    label(8240,'EditorReferences',list(parents.values()))
+    label(8241,'Shared',list(mats.values())+list(textures.values()))
+    (work/'instances.json').write_text(json.dumps(links,indent=2))
+    label(8242,'Outfit',objects[:2])
+    label(8243,'Face',objects[2:4])
+    label(8244,'Hair',objects[4:])
 u.log('D_ASSETS_OK')

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Fit','Export','Check','All','Studio')][string]$Step='Check',
+    [ValidateSet('Fit','Export','Check','All','Studio','Face','CheckFace')][string]$Step='Check',
     [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe',
     [string]$Engine='C:\GameDev\Unreal\UE_4.26',
     [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade'
@@ -21,6 +21,22 @@ function Read-ModelData([string]$Mode){
 function Invoke-ModelBlender([string]$Script,[string[]]$Options){
     & $Blender -b --factory-startup -t 8 --python-exit-code 1 -P "$PSScriptRoot\$Script.py" -- @Options
     if ($LASTEXITCODE) {throw "Failed at $Script"}
+}
+if($Step -in 'Face','CheckFace'){
+    if($Step -eq 'Face'){
+        Invoke-ModelBlender face6 @('contact')
+        Read-ModelData 'fit-face'
+        Invoke-ModelBlender face6 @('assemble')
+        Read-ModelData 'test-fit'
+        & "$PSScriptRoot\build.ps1" All -NativeFace -Engine $Engine
+    }
+    Read-ModelData native
+    & python "$PSScriptRoot\verify_face.py"
+    if($LASTEXITCODE){throw 'Invalid native face release'}
+    Invoke-ModelBlender check_geometry @('--native')
+    Read-ModelData 'test-face'
+    & "$PSScriptRoot\release.ps1" Prepare -NativeFace
+    return
 }
 if($Step -eq 'Studio'){ Invoke-ModelBlender studio @() }
 if($Step -in 'Fit','All','Export'){

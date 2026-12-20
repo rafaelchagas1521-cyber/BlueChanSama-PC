@@ -6,14 +6,16 @@ using CUE4Parse.UE4.Versions;
 using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.MappingsProvider.Usmap;
 
-if (args.Length != 3 || args[0] is not ("source" or "build" or "maps"))
-    throw new ArgumentException("Expected source|build|maps, project directory and game path");
-var build = args[0] == "build";
+if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "test-face" or "test-fit" or "native"))
+    throw new ArgumentException("Expected source|build|maps|fit-face|test-fit|test-face|native, project directory and game path");
+var native = args[0]=="native";
+var build = args[0]=="build" || native;
 var root = Path.GetFullPath(args[1]);
 if (args[0]=="maps") { Surfaces.Build(root); return; }
-if (!build) Surfaces.PreviewMaps(root);
+if (args[0]=="source") Surfaces.PreviewMaps(root);
 var local = Path.Combine(root, ".local");
-var paks = Path.Combine(build ? Path.Combine(root, "build/DragonStage/WindowsNoEditor") : args[2],
+var work = Path.Combine(root,"build/face6");
+var paks = Path.Combine(build ? Path.Combine(root, native ? "build/FaceStage/WindowsNoEditor" : "build/DragonStage/WindowsNoEditor") : args[2],
                         "SB/Content/Paks");
 var map = Directory.GetFiles(Path.Combine(local, "Stellar-Blade-Modding-Guide"),
                              "*.usmap", SearchOption.AllDirectories).Single();
@@ -23,13 +25,16 @@ provider.Initialize();
 provider.Mount();
 provider.MappingsContainer = new FileUsmapTypeMappingsProvider(map);
 
+if(args[0]=="fit-face"){Face.Fit(provider,work);return;}
+if(args[0] is "test-face" or "test-fit"){Face.Test(provider,work,args[0]=="test-face");return;}
+if(native)local=work;
 if(build)
 {
     var files = provider.Files.Values.OfType<FIoStoreEntry>()
         .Where(file => file.IsUePackage && file.Vfs.Name.StartsWith("pakchunk824"))
         .ToDictionary(file => file.Path, file => file.Vfs.Name.Split('-')[0], StringComparer.OrdinalIgnoreCase);
     var instances = new Dictionary<string,JToken>();
-    foreach(var file in files.Where(x => x.Key.Contains("/DragonD/MI_")))
+    foreach(var file in files.Where(x => x.Key.Contains("/DragonD/MI_") || (native && x.Key.EndsWith("/MI_EyeRefractive1.uasset"))))
     {
         var obj = provider.LoadPackage(file.Key).GetExports().Single(x => x.GetType().Name=="UMaterialInstanceConstant");
         instances.Add(obj.Name, JToken.Parse(JsonConvert.SerializeObject(obj))["Properties"]!);
@@ -45,6 +50,7 @@ string[] targets = [
 ];
 foreach (var target in targets)
 {
+    if(native && target.Contains("CH_P_EVE_Head/")) continue;
     var path = $"SB/Content/Art/Character/PC/{target}.uasset";
     var mesh = provider.LoadPackage(path).GetExports().OfType<USkeletalMesh>().Single();
     string id = Path.GetFileName(target);
@@ -59,7 +65,8 @@ foreach (var target in targets)
             triangles = section.NumTriangles,
             index = section.BaseIndex,
             first = section.BaseVertexIndex,
-            vertices = section.NumVertices
+            vertices = section.NumVertices,
+            bones = native ? section.BoneMap.Select(i=>mesh.ReferenceSkeleton.FinalRefBoneInfo[i].Name.ToString()).ToArray() : null
         });
         File.WriteAllText(Path.Combine(local,$"sections-{id}.json"),JsonConvert.SerializeObject(sections));
         var indices = mesh.LODModels![0].Indices?.Buffer ?? throw new InvalidDataException(id + " has no indices");

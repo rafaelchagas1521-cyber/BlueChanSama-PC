@@ -118,7 +118,7 @@ def material_counts(objects,names):
             triangles[slots[p.material_index]]+=len(p.vertices)-2
     return dict(triangles)
 
-def export(objects,target,names):
+def export(objects,target,names,hair_space=None):
     meta=json.loads((local/(target+'.json')).read_text())
     info,world,_=skeleton(target)
     reflect=Matrix.Diagonal((1,-1,1,1))
@@ -147,7 +147,7 @@ def export(objects,target,names):
         b.context.scene.collection.objects.link(ob)
         ob.name='D_'+name
         exports.append(ob)
-        if is_hair or name in ('Visage','Arms'):
+        if is_hair or name in ('Visage','Arms','Cheek'):
             # The FBX importer can drop part of a curved braid, eyelid or leaf quad.
             # Freeze the diagonal on the export copy, before assigning weights.
             import bmesh
@@ -176,6 +176,8 @@ def export(objects,target,names):
         assert all(abs(sum(g.weight for g in v.groups)-1)<.001 for v in ob.data.vertices)
         # The first hairstyle attaches in head-local coordinates, facing -X in UE.
         mat=Matrix.Rotation(-pi/2,4,'Z')@Matrix.Translation((0,0,-151.77)) if is_hair else orient
+        if is_hair and hair_space is not None:mat=hair_space
+        if name=='Cheek':mat=mat@accessory_space(target)
         ob.data.transform(mat,shape_keys=True)
         ob.parent=rig
         ob.modifiers.new('Bind','ARMATURE').object=rig

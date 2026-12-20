@@ -127,6 +127,9 @@ def portrait():
         ocular.build(s,depth)
         ear(s)
         scales(s)
+    horns()
+
+def horns():
     group('Crystal','head')
     for s in (-1,1):
         points=[(s*x,y,z) for x,y,z in [(6.67,-4.67,166.75),(8.91,-4.41,169.3),(9.56,-4.28,171.8),(8.64,-3.63,174.47),(7.83,-3.2,177.45),(7.91,-2.49,179.55),(8.95,-1.61,182.55)]]

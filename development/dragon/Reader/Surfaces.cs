@@ -9,7 +9,7 @@ static class Surfaces
     static double Clamp01(double x) => Clamp(x,0,1);
     static byte Pack(double x) => (byte)Round(Clamp01(x)*255);
     static double ToSRgb(double x) => x<=.0031308 ? 12.92*x : 1.055*Pow(x,1.0/2.4)-.055;
-    static void Tga(string path, int w, int h, Func<int,int,(double,double,double,double)> sample)
+    internal static void Tga(string path, int w, int h, Func<int,int,(double,double,double,double)> sample)
     {
         using var stream=new BinaryWriter(File.Create(path));
         stream.Write(new byte[]{0,0,2,0,0,0,0,0,0,0,0,0});

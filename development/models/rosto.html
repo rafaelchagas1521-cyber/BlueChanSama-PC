@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personagem D · Revisão do rosto</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1018;color:#eef1fa;font:16px/1.48 "Segoe UI",sans-serif}
+main{max-width:1600px;padding:clamp(18px,3.5vw,50px);margin:auto}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+h1{font-size:clamp(26px,2.45vw,40px);letter-spacing:-.03em;margin:4px 0}
+small{color:#b7b6ee;letter-spacing:.12em;font-size:.75rem}
+button,label{color:inherit;font:inherit;border:1px solid #434960;border-radius:7px;padding:.42em .83em;background:#191e30;cursor:pointer}
+button[aria-pressed=true]{background:#afe3ff;color:#121727;border-color:#afe3ff}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+figure{margin:0;min-width:0}
+figcaption{font-weight:600;padding-bottom:12px}
+.square{position:relative;display:block;overflow:hidden;aspect-ratio:1;background:#191d2a;border-radius:10px}
+img{position:absolute;max-width:none}
+p,footer{color:#bfcae2}
+#bench{margin:18px 0 28px;color:#b4c7eb}
+footer{margin-top:22px;border-top:1px solid #293346;padding-top:18px;font-size:.92rem}
+a{color:#abe7ff}
+#sample{object-fit:contain;width:100%;height:100%}
+#new{width:100%;height:100%;object-fit:contain}
+label:focus-within,:focus-visible{outline:2px solid #baf1ff}
+input{position:absolute;width:1px;height:1px;opacity:0}
+@media(max-width:880px){section{grid-template-columns:repeat(2,minmax(0,1fr))}figure:last-child{grid-column:1/-1;max-width:390px;width:100%;justify-self:center}}
+</style>
+<main>
+<header><div><small>STELLAR BLADE &nbsp; / &nbsp; PERSONAGEM D</small><h1>Revisão do rosto</h1></div>
+<nav aria-label="Ângulo"><button>Frente</button><button>Três quartos</button><button>Perfil</button></nav></header>
+<p id="bench" aria-live="polite"></p>
+<section>
+<figure><figcaption>Conceito aprovado</figcaption><a class="square" id="ref" href="../concepts/D-face.png" target="_blank"><img alt="Estudo de rosto D"></a></figure>
+<figure><figcaption id="before">V5 · captura do jogo</figcaption><a class="square" id="shot" target="_blank"><img alt="Captura da V5"></a></figure>
+<figure><figcaption id="after">V6.1 · escamas isoladas no Blender</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Escamas no Blender"></a></figure>
+</section>
+<footer><div>Abra as imagens para ver os originais. A captura da V5 em três quartos aparece espelhada.<br>
+A luz do Blender difere da luz do jogo. As capturas selecionadas ficam no seu navegador.</div>
+<label>Comparar uma captura da V6.1<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label></footer>
+</main>
+<script>
+const id=k=>document.getElementById(k);
+const tabs=Array.from(document.querySelectorAll('button'));
+const angles=[
+  ['rosto-frente',724,70,1370,'Compare a largura da mandíbula e a abertura das pálpebras. Observe se as pupilas acompanham o olhar.'],
+  ['rosto-angulo',850,190,1250,'Observe a transição das escamas para a pele e a sombra logo abaixo dos olhos.'],
+  ['perfil',654,142,1130,'Confira a linha do queixo até o pescoço, a ponta da orelha e as mechas da têmpora.']
+];
+const uploads=[];
+let selected=0;
+function crop(link,url,x,y,w,flip){
+  const pic=link.firstElementChild;
+  pic.style.transform=flip?'scaleX(-1)':'none';
+  pic.onload=()=>{
+    pic.style.width=(100*pic.naturalWidth/w)+'%';
+    pic.style.left=(-100*(flip?pic.naturalWidth-w-x:x)/w)+'%';
+    pic.style.top=(-100*y/w)+'%';
+  };
+  link.href=pic.src=url;
+}
+function select(i){
+  selected=i;
+  tabs.forEach((t,k)=>t.setAttribute('aria-pressed',String(i===k)));
+  const [name,x,y,w,tip]=angles[i];
+  id('bench').textContent=tip;
+  crop(id('ref'),'../concepts/D-face.png',i*724,0,724,false);
+  id('before').textContent='V5 · captura do jogo';
+  id('shot').firstElementChild.onerror=()=>id('before').textContent='V5 · captura disponível no PC de teste';
+  crop(id('shot'),'../tests/local/V5/'+name+'.jpg',x,y,w,i===1);
+  const preview=uploads[i]||'previews/nacre.png';
+  const pic=id('detail').firstElementChild;
+  pic.id=uploads[i]?'new':'sample';
+  pic.alt=id('after').textContent=uploads[i]?'V6.1 · captura selecionada':'V6.1 · escamas isoladas no Blender';
+  id('detail').href=pic.src=preview;
+}
+tabs.forEach((t,i)=>t.onclick=()=>select(i));
+id('file').onchange=event=>{
+  const file=event.target.files[0];
+  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))return;
+  if(uploads[selected])URL.revokeObjectURL(uploads[selected]);
+  uploads[selected]=URL.createObjectURL(file);
+  event.target.value='';
+  select(selected);
+};
+select(0);
+</script>
+</html>

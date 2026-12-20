@@ -111,53 +111,54 @@ def shot(name,angle=0,portrait=False):
     sc.render.resolution_x,sc.render.resolution_y=(640,720) if portrait else (720,1080)
     sc.render.filepath=str(out/(name+'.png'))
     b.ops.render.render(write_still=True)
-args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-head.portrait()
-head.locks()
-if 'body' in args:
-    import dress
-    dress.create()
-materialize()
-objects=create()
-if 'body' in args:
-    import anatomy
-    anatomy.finish(objects)
-import portrait
-portrait.bake(objects['Visage'])
-studio()
-if 'portrait' in args:
-    shot('face',0,True)
-    shot('angle',.95,True)
-    shot('profile',pi/2,True)
-if 'render' in args:
-    shot('front')
-    shot('three',.46)
-    shot('back',3.07)
-b.ops.object.select_all(action='DESELECT')
-for area in b.context.screen.areas:
-    if area.type=='VIEW_3D':
-        area.spaces.active.region_3d.view_perspective='CAMERA'
-        area.spaces.active.overlay.show_overlays=False
-        area.spaces.active.shading.color_type='TEXTURE'
-sc.camera.location=(135,-510,113)
-sc.camera.data.ortho_scale=193
-sc.camera.rotation_euler=(V((0,0,92))-sc.camera.location).to_track_quat('-Z','Y').to_euler()
-sc.render.resolution_x,sc.render.resolution_y=840,1260
-sc.render.filepath='//D-preview.png'
-b.ops.wm.save_as_mainfile(filepath=str(out/'D-sculpt.blend'))
+if __name__=='__main__':
+    args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+    head.portrait()
+    head.locks()
+    if 'body' in args:
+        import dress
+        dress.create()
+    materialize()
+    objects=create()
+    if 'body' in args:
+        import anatomy
+        anatomy.finish(objects)
+    import portrait
+    portrait.bake(objects['Visage'])
+    studio()
+    if 'portrait' in args:
+        shot('face',0,True)
+        shot('angle',.95,True)
+        shot('profile',pi/2,True)
+    if 'render' in args:
+        shot('front')
+        shot('three',.46)
+        shot('back',3.07)
+    b.ops.object.select_all(action='DESELECT')
+    for area in b.context.screen.areas:
+        if area.type=='VIEW_3D':
+            area.spaces.active.region_3d.view_perspective='CAMERA'
+            area.spaces.active.overlay.show_overlays=False
+            area.spaces.active.shading.color_type='TEXTURE'
+    sc.camera.location=(135,-510,113)
+    sc.camera.data.ortho_scale=193
+    sc.camera.rotation_euler=(V((0,0,92))-sc.camera.location).to_track_quat('-Z','Y').to_euler()
+    sc.render.resolution_x,sc.render.resolution_y=840,1260
+    sc.render.filepath='//D-preview.png'
+    b.ops.wm.save_as_mainfile(filepath=str(out/'D-sculpt.blend'))
 
-if 'export' in args:
-    import binding
-    binding.run(objects)
+    if 'export' in args:
+        import binding
+        binding.run(objects)
 
-if 'pose' in args:
-    import native
-    native.generate(objects,sc)
-    if 'lids' in args:
-        sc.frame_set(1)
-        geom=objects['Visage'].data
-        keys=geom.shape_keys.key_blocks
-        animated=[keys[k+'_'+s] for s in ('L','R') for k in ('upLid_down','loLid_up')]
-        for k in animated:k.value=1
-        shot('blink',0,True)
-        for k in animated:k.value=0
+    if 'pose' in args:
+        import native
+        native.generate(objects,sc)
+        if 'lids' in args:
+            sc.frame_set(1)
+            geom=objects['Visage'].data
+            keys=geom.shape_keys.key_blocks
+            animated=[keys[k+'_'+s] for s in ('L','R') for k in ('upLid_down','loLid_up')]
+            for k in animated:k.value=1
+            shot('blink',0,True)
+            for k in animated:k.value=0

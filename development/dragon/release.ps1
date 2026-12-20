@@ -1,6 +1,7 @@
 param(
     [ValidateSet('Prepare','Install','Update','Disable','Enable')][string]$Action='Prepare',
-    [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade'
+    [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade',
+    [switch]$NativeFace
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
@@ -12,8 +13,18 @@ if($Action -ne 'Prepare' -and (Get-Process -Name 'SB-Win64-Shipping','StellarBla
 $parts=@{8241='01_Materials';8242='02_Outfit';8243='03_Face';8244='04_Hair'}
 $names=foreach ($chunk in 8241..8244) {
     foreach ($ext in 'pak','ucas','utoc') {
-        $src=Join-Path $origin "pakchunk$chunk-WindowsNoEditor.$ext"
+        $from=$origin
+        if($NativeFace -and $chunk -gt 8241){
+            $from=Join-Path $root 'build\FaceStage\WindowsNoEditor\SB\Content\Paks'
+        }
+        $src=Join-Path $from "pakchunk$chunk-WindowsNoEditor.$ext"
         $name="DragonD_$($parts[$chunk])_P.$ext"
+        if($NativeFace -and $Action -eq 'Update'){
+            $ready=Join-Path $release $name
+            if((Get-FileHash -LiteralPath $ready).Hash -ne (Get-FileHash -LiteralPath $src).Hash){
+                throw "Unexpected build for $name. Run pipeline.ps1 CheckFace before updating."
+            }
+        }
         if($Action -in 'Prepare','Install'){
             New-Item -ItemType Directory -Path $release -Force | Out-Null
             $target=Join-Path $release $name

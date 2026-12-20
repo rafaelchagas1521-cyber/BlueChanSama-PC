@@ -4,7 +4,13 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
-## Modelo e prévias
+## V6.1 · rosto nativo
+
+[Revisão de rosto](models/rosto.html) com o conceito aprovado, os registros da V5 e uma prévia isolada das escamas. O botão de captura permite abrir o resultado do jogo localmente para cada ângulo. A versão atual mantém as malhas de cabeça, mandíbula, olhos, pele e expressões da instalação do jogador. A cor das íris usa uma instância do material de olhos do jogo. As escamas novas seguem o osso da cabeça. O cabelo, as pontas das orelhas e os chifres foram ajustados para as dimensões da cabeça nativa.
+
+**Teste desta etapa** · Use Planet Diving Suit (7th) original e o primeiro penteado. Inicie pela Steam, abra o modo foto e oculte a interface com H. Priorize frente em repouso, rosto a 45° e perfil na altura dos olhos, em luz difusa. Um sorriso leve no lugar de uma quarta pose serve para conferir a borda das escamas. A validação visual no jogo está pendente.
+
+## Arquivo da V5
 
 [Comparar o conceito aprovado, os registros da V4 e a prévia da V5](models/comparar.html). Abra o HTML localmente para alternar entre rosto, três quartos, perfil, traje, manga, corpo inteiro e piscada. As cinco primeiras vistas incluem as capturas da V4 quando disponíveis no computador de teste. As imagens se abrem na íntegra com um clique.
 
@@ -16,25 +22,23 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 As prévias mostram a geometria em estúdio no Blender. As imagens de conceito e as capturas de jogo são referências de comparação separadas. A cena editável inclui roupa, rosto, cabelo, cauda, materiais, luzes e câmera. A pele do rosto usa a referência D. As íris, pálpebras, cílios e escamas têm geometria própria. O arquivo editável inclui as texturas do rosto, dos olhos e do tule. As mangas usam uma camada externa de tecido com bordados e um braço de pele por dentro. O estúdio aproxima a transparência com um canal alfa. No jogo, o material nativo usa opacidade conforme o ângulo de visão e um mapa de normais para o relevo da trama. Os desenhos de referência foram mantidos em [references](references).
 
-## Testar no PC
+## Instalação da V6.1
 
-A versão experimental usa o traje **Planet Diving Suit (7th)** original e o **primeiro penteado**. Escolha os dois para comparar a silhueta inteira. O rosto afeta outros trajes que usam as mesmas malhas. Acessórios e a arma podem continuar aparecendo.
-
-Para testar a V5, deixe o rabo de cavalo original desligado, se a opção estiver disponível. A captura da V4 em corrida mostrou uma mecha extra saindo do acessório. A opção ajuda a isolar essa mecha e independe da cauda de dragão. Inicie o jogo manualmente pela Steam. No modo foto, oculte a interface com **H**. Envie a frente e três quartos do rosto na altura dos olhos, o braço inteiro de lado com o cotovelo dobrado e o perfil durante uma passada.
+O tom da íris pode aparecer em outros trajes que usam o mesmo material. O traje controla as escamas e o penteado controla os chifres e as extensões das orelhas.
 
 | Módulo | Conteúdo |
 | --- | --- |
-| 01 Materials | Instâncias e texturas comuns. Mantenha este módulo junto com as partes escolhidas. |
-| 02 Outfit | Corpo, vestido, meias, botas e cauda, incluindo a variante NoHair. |
-| 03 Face | Duas malhas de rosto com orelhas, chifres e expressões parciais. |
-| 04 Hair | Primeiro penteado, com franja, coques e mechas longas. |
+| 01 Materials | Instâncias e texturas comuns preservadas da V5. |
+| 02 Outfit | Duas variantes do traje com escamas ligadas à cabeça e o topo interno do pescoço recolhido sob a gola. |
+| 03 Face | Cor dos olhos, material e mapas das escamas. |
+| 04 Hair | Penteado, chifres e pontas das orelhas. |
 
-Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. A montagem parcial exige selecionar os trios manualmente. Preserve o módulo 01 e mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
+Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. O módulo 02 precisa de 01 e 03. Mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
 
 | Objetivo | Comando no PowerShell, na raiz do projeto |
 | --- | --- |
-| Instalar pela primeira vez | `./dragon/release.ps1 Install` |
-| Atualizar a instalação completa e guardar a anterior | `./dragon/release.ps1 Update` |
+| Instalar pela primeira vez | `./dragon/release.ps1 Install -NativeFace` |
+| Atualizar a instalação completa e guardar a anterior | `./dragon/release.ps1 Update -NativeFace` |
 | Desativar o conjunto completo | `./dragon/release.ps1 Disable` |
 | Restaurar o conjunto desativado | `./dragon/release.ps1 Enable` |
 
@@ -48,9 +52,16 @@ Ambiente usado no Windows com PowerShell 7, Python 3, Blender 5.2, Unreal Engine
 ./tools/setup.ps1 -PortableSdk
 ./project.ps1 Check
 ./dragon/pipeline.ps1 All
+./dragon/pipeline.ps1 Face
 ```
 
 Omitir `-PortableSdk` usa um SDK já disponível. A primeira compilação restaura CUE4Parse via NuGet. A compatibilidade depende do mapeamento da versão instalada. Guarde alterações manuais fora de `build`, pois a geração substitui as saídas anteriores.
+
+A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.1. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
+
+A cena local `build/face6/D-attachments.blend` contém as peças próprias e deixa livre a área da cabeça. A face original aparece no jogo. A compilação usa os diretórios `build/NativeFace` e `build/FaceStage`. O instalador anterior permanece compatível com a estrutura de 12 arquivos.
+
+### Etapas de base da V5
 
 1. `Fit` lê metadados da instalação local, cria as malhas em centímetros e renderiza a cena. A cena com controles fica em `build/dragon/D-rig.blend`. O quadro 1 é a pose de ajuste e o quadro 2 mostra a silhueta.
 2. `Export` acrescenta a exportação dos cinco FBX. O script utiliza o exportador com os complementos carregados somente durante a sessão.
@@ -62,7 +73,7 @@ Os comandos de estudo em `project.ps1` e `tools/test_ue.ps1` pertencem à etapa 
 
 ## Limites atuais
 
-O olhar ainda tem direção fixa. A boca, as pálpebras e as sobrancelhas têm movimentos parciais. A cauda foi mantida desde a V3. Tem 16 controles locais no Blender e segue a pelve no jogo. A franja e os coques ficam em `dragon/hair.py`. O penteado acompanha a cabeça. A saia acompanha a pelve e as coxas. Movimento independente, colisões e expressões completas continuam pendentes. A Unreal recriou a pose de importação de algumas peças. Os testes geométricos verificam posições em repouso e deixam a aparência em movimento para validação visual.
+A cor final dos olhos depende do material, da iluminação e da cena. As escamas acompanham a rotação da cabeça. Um sorriso pode mover a pele por baixo, pois as peças ainda não seguem a deformação individual das bochechas. A verificação de encaixe usa a expressão neutra. O corpo abaixo do pescoço, o vestido e a cauda permanecem como na V5. Busto e coxas serão revistos separadamente após a aprovação da face.
 
 A instalação do jogo, as cópias de testes, os arquivos de compatibilidade, a cena com esqueleto, as capturas, as ferramentas externas e os pacotes compilados permanecem locais. Antes de qualquer distribuição, confirme as permissões aplicáveis às referências e aos arquivos.
 

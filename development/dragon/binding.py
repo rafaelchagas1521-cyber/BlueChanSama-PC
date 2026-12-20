@@ -64,7 +64,8 @@ def bind_weights(bind,p):
     if bind.endswith('Leg') or bind.endswith('Foot'):
         return distribution(z,prefix+'Foot',[(prefix+'Calf',17,5),(prefix+'Thigh',54,6)])
     if bind.endswith('Arm'):
-        return distribution(z,prefix+'Hand',[(prefix+'Forearm',98,4),(prefix+'UpperArm',119,5),(prefix+'Clavicle',143,4)])
+        # The skin and both layers of the sleeve need the same, broad elbow falloff.
+        return distribution(z,prefix+'Hand',[(prefix+'Forearm',98,4),(prefix+'UpperArm',119,8.5),(prefix+'Clavicle',143,4)])
     if 'Finger' in bind:
         return distribution(z,bind+'2',[(bind+'1',pos[bind+'2'].z,.92),(bind,pos[bind+'1'].z,.83),(prefix+'Hand',pos[bind].z,.7)])
     return {bind:1.}
@@ -146,8 +147,8 @@ def export(objects,target,names):
         b.context.scene.collection.objects.link(ob)
         ob.name='D_'+name
         exports.append(ob)
-        if is_hair:
-            # The FBX importer can drop one half of a twisted braid quad.
+        if is_hair or name in ('Visage','Arms'):
+            # The FBX importer can drop part of a curved braid, eyelid or leaf quad.
             # Freeze the diagonal on the export copy, before assigning weights.
             import bmesh
             mesh=ob.data
@@ -160,6 +161,7 @@ def export(objects,target,names):
             finally:bm.free()
             mesh.update()
             assert len(mesh.polygons)==face_count and len(mesh.vertices)==len(src.data.vertices)
+            assert all((p.co-ref.co).length<.00001 for p,ref in zip(mesh.vertices,src.data.vertices))
         if name=='Visage':morphs(ob,meta)
         refs={i['name']:ob.vertex_groups.new(name=i['name']) for i in info}
         buckets=defaultdict(list)

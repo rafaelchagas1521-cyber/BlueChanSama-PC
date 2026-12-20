@@ -11,7 +11,7 @@ if (args.Length != 3 || args[0] is not ("source" or "build" or "maps"))
 var build = args[0] == "build";
 var root = Path.GetFullPath(args[1]);
 if (args[0]=="maps") { Surfaces.Build(root); return; }
-if (!build) Surfaces.Eyes(root);
+if (!build) Surfaces.PreviewMaps(root);
 var local = Path.Combine(root, ".local");
 var paks = Path.Combine(build ? Path.Combine(root, "build/DragonStage/WindowsNoEditor") : args[2],
                         "SB/Content/Paks");

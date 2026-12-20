@@ -35,6 +35,12 @@ for name,spec in links.items():
 assert {p for p,n in files.items() if n==8241}=={'sb/content/dragond/'+k+'.uasset' for k in shared}
 for n,partlist in [(8242,manifest['parts'][:2]),(8243,manifest['parts'][2:4]),(8244,manifest['parts'][4:])]:
     assert {p for p,c in files.items() if c==n}=={part['path'].lower().replace('/game/','sb/content/')+'.uasset' for part in partlist},n
+veil=links['MI_Veil']
+assert veil['parent']=='/Game/Art/Character/PC/CH_P_EVE_08/Materials/MI_EVE_Cos_08_Vinyl'
+assert veil['parent']!=links['MI_Tulle']['parent']
+params=veil['values']
+assert 0<params['Opacity Inner']<params['Opacity Out']<1 and params['Baked NormalMap']=='T_Veil_N'
+print('Separate angular sleeve opacity and normal PASS')
 print('Parent isolation, texture paths and material parameters PASS',len(links),'instances',len(shared)-len(links),'textures')
 for part in manifest['parts']:
     item=folder/('export-'+part['name']+'.json')
@@ -61,10 +67,12 @@ for part in manifest['parts']:
         # UE can cull subpixel caps on tube ends. Bound the loss, check all
         # vertices per material in both directions in check_geometry.py and
         # require every triangle in the eyes, cheek patches and hair.
-        tolerance=0 if part['name']=='EVE_HR_01' or key in ('Magenta','Opal','Lilac') else int(.01*n)
+        tolerance=0 if part['name']=='EVE_HR_01' or key in ('Magenta','Opal','Lilac','Moonstone','Veil') else int(.01*n)
         assert 0<=n-active[key]<=tolerance,(part['name'],key,n,active[key])
     if 'Face' in item.name:
+        assert active['Kohl']>0 and active['Moonstone']>0
         assert active['Magenta']>0 and links['MI_Magenta']['values']['Basecolor']=='T_Magenta_A'
+    if part in manifest['parts'][:2]:assert active['Veil']>0 and active['Porcelain']>0
     print('Sections PASS',part['name'],len(active),'materials, iris triangles',active.get('Magenta',0))
     assert new['path']==old['path']
     assert set(new['morphs']).issubset(old['morphs'])

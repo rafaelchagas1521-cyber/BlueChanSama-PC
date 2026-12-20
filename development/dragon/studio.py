@@ -2,7 +2,7 @@
 import bpy as b
 from pathlib import Path
 from mathutils import Vector
-from math import sin,cos
+from math import sin,cos,radians
 out=Path(__file__).resolve().parents[1]/'build/dragon'
 b.ops.wm.open_mainfile(filepath=str(out/'D-rig.blend'))
 scene=b.context.scene
@@ -15,7 +15,7 @@ for m in b.data.materials:
     if not p:continue
     link=tree.links.new
     for channel,y in [('A',170),('N',-320),('M',-780)]:
-        if channel=='A' and m.name in ('Magenta','Portrait'):continue
+        if channel=='A' and m.name in ('Magenta','Portrait','Veil'):continue
         path=out/'surfaces'/('T_'+m.name+'_'+channel+'.tga')
         if not path.is_file():continue
         node=tree.nodes.new('ShaderNodeTexImage')
@@ -45,16 +45,21 @@ for l in scene.objects:
         l.data.energy*=.8 if l.location.y>0 else .83
 scene.cycles.samples=20
 cam=scene.camera
-def render(name,azimuth,z,width,height,scale,tilt):
-    cam.location=(480*sin(azimuth),-480*cos(azimuth),z+tilt)
-    target=Vector((0,0,z))
+def render(name,azimuth,z,width,height,scale,tilt,x=0):
+    cam.location=(x+480*sin(azimuth),-480*cos(azimuth),z+tilt)
+    target=Vector((x,0,z))
     cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.ortho_scale=scale
     scene.render.resolution_x,scene.render.resolution_y=width,height
     scene.render.filepath=str(out/(name+'.png'))
     b.ops.render.render(write_still=True)
-render('studio-face',.17,158.3,960,1080,52.5,5)
+# Frame 2 already rotates the head by six degrees. Keep the comparison
+# cameras aligned to the face rather than the sternum.
+render('studio-face',radians(-6),161.0,960,1080,45,5)
+render('studio-angle',radians(36),160.7,960,1080,44.9,4)
+render('studio-profile',radians(84),160.7,960,1080,44.9,4)
 render('studio-dress',.145,113,920,1120,99,11)
+render('studio-sleeve',.42,112.5,768,1152,64,5,24)
 render('studio',.125,91,1024,1536,194,8)
 scene.render.filepath='//D-studio.png'
 b.ops.wm.save_as_mainfile(filepath=str(out/'D-studio.blend'))

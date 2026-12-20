@@ -35,10 +35,16 @@ white=material('Pearl',(.84,.82,.8),.25,.16)
 raven=material('Raven',(.006,.009,.032),.475,.065)
 indigo=material('Nightfall',(.014,.021,.072),.451,.075)
 filament=material('Filament',(.039,.049,.142),.43,.09)
-opal=material('Opal',(.106,.38,.84),.27,.38)
-lilac=material('Lilac',(.287,.152,.478),.285,.32)
+opal=material('Opal',(.096,.363,.714),.265,.35)
+lilac=material('Lilac',(.355,.134,.412),.285,.34)
 damask=material('Damask',(.013,.012,.029),.498,.125)
 guipure=material('Guipure',(.031,.026,.062),.54,.115)
+# Keep this separate from the opaque stocking weave. Append new slots to
+# preserve the deterministic order of V3 tail channels.
+veil=material('Veil',(.027,.024,.059),.61,.025)
+kohl=material('Kohl',(.008,.004,.014),.72,.015)
+pearlgrey=material('Moonstone',(.243,.246,.331),.368,.23)
+auricle=material('Auricle',(.646,.335,.27),.515)
 def clamp(x):return min(1,max(0,x))
 def smooth(x):
     t=clamp(x)

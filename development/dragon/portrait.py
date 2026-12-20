@@ -1,5 +1,6 @@
 """Bake the 3D facial material onto a continuous UV island for the game."""
 from geometry import *
+from ocular import aperture
 
 def bake(ob):
     source=ob.data
@@ -15,6 +16,7 @@ def bake(ob):
     obj=b.data.objects.new('Face material bake',mesh)
     b.context.scene.collection.objects.link(obj)
     coverage=mesh.attributes.new(name='Coverage',type='FLOAT',domain='POINT')
+    base=mesh.color_attributes.new(name='Undertone',type='FLOAT_COLOR',domain='POINT')
     for i,old in enumerate(ids):
         x,y,z=source.vertices[old].co
         angle=abs((old%152+76)%152-76)
@@ -25,6 +27,13 @@ def bake(ob):
         # over to the enamel geometry, particularly on near-profile views.
         fade*=1-smooth((abs(x)-3.75)/.96)*smooth((160.98-z)/.55)*smooth((z-155.6)/1.42)
         fade*=1-smooth((angle-20)/8)*smooth((161.36-z)/1.52)
+        # Avoid painting the reference fringe onto the animated forehead.
+        # Give the lids a clean plum wash that can stretch during a blink.
+        t=clamp((abs(x)-1.816)/3.898)
+        ridge=aperture(t)[1]
+        fade*=1-smooth((z-ridge+.42)/.50)
+        shade=bell(abs(x)-4.17,2.134)*bell(z-ridge,.744)
+        base.data[i].color=tuple(c*(1-k*shade) for c,k in zip(materials[skin]['color'],(.867,.887,.661)))+(1.,)
         coverage.data[i].value=fade
     mesh.uv_layers.new(name='Projection')
     mesh.uv_layers.new(name='Baked')
@@ -55,7 +64,9 @@ def bake(ob):
     mask=node('ShaderNodeAttribute')
     mask.attribute_name='Coverage'
     mix=node('ShaderNodeMixRGB')
-    mix.inputs[1].default_value=(*materials[skin]['color'],1)
+    wash=node('ShaderNodeAttribute')
+    wash.attribute_name='Undertone'
+    link(wash.outputs['Color'],mix.inputs[1])
     link(mask.outputs['Fac'],mix.inputs[0])
     link(projected.outputs[0],mix.inputs[2])
     emit=node('ShaderNodeEmission')

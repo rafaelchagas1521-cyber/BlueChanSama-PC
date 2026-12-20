@@ -40,9 +40,12 @@ def materialize():
             tree.links.new(axes.outputs['Y'],ramp.inputs[0])
             tree.links.new(ramp.outputs[0],p.inputs['Base Color'])
             tree.links.new(ramp.outputs[0],p.inputs['Emission Color'])
-        if name=='Magenta':
+        if name in ('Veil','Magenta'):
             tex=tree.nodes.new('ShaderNodeTexImage')
-            tex.image=b.data.images.load(str(out/'surfaces/T_Magenta_A.tga'),check_existing=True)
+            tex.image=b.data.images.load(str(out/'surfaces'/('T_'+name+'_A.tga')),check_existing=True)
+            if name=='Veil':
+                tex.image.alpha_mode='CHANNEL_PACKED'
+                tree.links.new(tex.outputs['Alpha'],p.inputs['Alpha'])
             tex.image.pack()
             tex.location=(-440,260)
             tree.links.new(tex.outputs[0],p.inputs[0])

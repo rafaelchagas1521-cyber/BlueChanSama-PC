@@ -102,5 +102,36 @@ def check_blink():
     for a,m,c in zip(*steps):assert a>m>c and c==0,(a,m,c)
     print('Static cornea and lid coverage PASS')
 
+def check_sleeves():
+    # Evaluate the deformed surfaces, including the voxel-fused upper arm.
+    # Require a clear gap above skin on both forearms, even during flexion.
+    for frame,angle in ((1,0),(2,0),(2,35),(2,65),(2,80),(2,90)):
+        sc.frame_set(1)
+        sc.frame_set(frame)
+        if angle:
+            for side in ('R','L'):turn('Bip001-'+side+'-Forearm','X',-angle)
+        shell=evaluate('Arms','Veil')
+        arm=evaluate('Torso','Porcelain')
+        overlap=shell.overlap(arm)
+        print('SLEEVE pose',frame,'bend',angle,'contacts',len(overlap))
+        assert not overlap,(frame,angle,len(overlap))
+        obj=b.data.objects['Arms'].evaluated_get(b.context.evaluated_depsgraph_get())
+        me=obj.data
+        samples={-1:[],1:[]}
+        for p in me.polygons:
+            if me.materials[p.material_index].name!='Veil':continue
+            uv=me.uv_layers.active.data[p.loop_start].uv
+            if not .61<uv.y<.78:continue
+            hit,n,idx,d=arm.find_nearest(p.center)
+            side=1 if p.center.x>0 else -1
+            samples[side].append(d if (p.center-hit).dot(n)>0 else -d)
+        for side,distances in samples.items():
+            assert len(distances)>60
+            print('SLEEVE side',side,'forearm spacing cm',round(min(distances),3),round(max(distances),3))
+            assert min(distances)>.05 and max(distances)<4.5
+    sc.frame_set(1)
+    print('Two separate sleeves over skin PASS')
+
 contacts()
 check_blink()
+check_sleeves()

@@ -84,10 +84,20 @@ def make_material(name,data):
     base='D_Portrait' if data['tex'] else 'T_'+name+'_A'
     normal='T_'+name+'_N'
     if not (work/'surfaces'/(normal+'.tga')).exists():normal='T_Flat_N'
-    if name in ('Porcelain','Blush','Portrait'):
+    if name in ('Porcelain','Blush','Portrait','Auricle'):
         path=pc+'CH_P_EVE_09/Materials/MI_P_EVE_09_Skin'
         values={'BaseColor':base,'BaseNormal':normal,'BaseTint':tint,'ORSS Mask':'T_Skin_M',
                 'NC_E Mask':'T_Zero','GlobalRoughness':.9,'NormalStrength':.65}
+    elif name=='Veil':
+        # This two-sided permutation uses angle-dependent opacity. It reads
+        # the woven normal directly, without a cutout or a textured skin arm.
+        assert normal=='T_Veil_N'
+        path=pc+'CH_P_EVE_08/Materials/MI_EVE_Cos_08_Vinyl'
+        values={'Baked NormalMap':normal,'GlassColor In':(.023,.018,.041,1.),
+                'GlassColor Out':(.009,.006,.021,1.),'GlassColor Fresnel':1.17,
+                'Opacity Inner':.518,'Opacity Out':.814,'Opacity Fresnel':1.85,
+                'RoughnessMin':.527,'RoughnessMax':.731,'HDR_Intensity':.008,
+                'Fresnel_Pow':1.43,'RefractionDepthBias':0.}
     elif name in ('Glacier','Iridescence'):
         path=pc+'CH_P_EVE_30/Materials/MI_CH_EVE_30_GlowEmissive'
         values={'Eye Core HDR Tint':tuple(c*3.1 for c in data['color'])+(1.,),

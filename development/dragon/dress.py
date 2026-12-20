@@ -19,14 +19,17 @@ def upper():
         wire([(side*.16,-5.59,148.21),(side*.74,-5.55,148.21),
               (side*1.185,-5.494,148.38)],.129,gold,7)
         ball((side*1.185,-5.494,148.38),(.186,.149,.192),gold,9,6)
-    wire([(0,-5.7,147.52),(0,-6.11,146.3),(0,-7.36,145.37),(0,-8.42,144.62)],.107,gold)
-    cross(0,-8.35,144.4,.9)
-    for a,rad,mat in [(-8.47,.64,gold),(-8.62,.486,satin)]:
+    wire([(0,-5.7,147.52),(0,-6.11,146.3),(0,-6.7,145.37),(0,-7.07,144.62)],.107,gold)
+    cross(0,-7.06,144.4,.9)
+    for a,rad,mat in [(-7.16,.64,gold),(-7.36,.486,satin)]:
         wire([(dx*rad,a,144.61+dz*rad) for dx,dz in [(0,1.3),(1,0),(0,-1.3),(-1,0),(0,1.3)]],.119,mat,6)
-    ball((0,-8.75,144.58),(.318,.177,.42),satin,11,7)
+    ball((0,-7.54,144.58),(.318,.177,.42),satin,11,7)
     for s in (-1,1):
-        tube([(s*3.76,-3.8,147.92),(s*1,-6.48,145.54),(-s*5.6,-7.26,142.91),(-s*9.1,-7.6,141.16),(-s*11.17,-10.92,139.44),(-s*12,-12.04,137.67)],.63,onyx,10,22,.27)
-        tube([(s*4.1,-3.13,147.71),(s*7.5,-5.61,145.15),(s*9.73,-7.2,141.08),(s*11.41,-10.71,139.34),(s*12.67,-11.69,137.17)],.53,onyx,9,17,.24)
+        tube([(s*3.9,-3.94,147.86),(s*1,-6.32,145.54),(-s*1.1,-6.76,144.21),
+              (-s*5.6,-6.91,142.91),(-s*9.1,-6.74,141.16),(-s*10.03,-8.91,140.36),
+              (-s*11.17,-10.92,139.44),(-s*12,-12.04,137.67)],.58,onyx,12,36,.265)
+        tube([(s*4.16,-3.39,147.66),(s*7.5,-5.43,145.15),(s*9.73,-6.55,141.08),
+              (s*11.41,-10.71,139.34),(s*12.67,-11.69,137.17)],.51,onyx,10,26,.24)
     # Fitted upper panels with a curved seam between the cup and the skin.
     for s in [-1,1]:
         rows=[]
@@ -45,8 +48,8 @@ def upper():
         group('Torso','torso')
         inside=[]
         for k,row in enumerate(rows):
-            w=.952+.048*smooth((k-13)/6)
-            inside.append([(7.52*s+(x-7.52*s)*w,-8.36+(y+8.36)*w,z) for x,y,z in row])
+            w=.89+.11*smooth((k-10)/8)
+            inside.append([(7.52*s+(x-7.52*s)*w,-8.36+(y+8.36)*w,z+.67*(1-smooth((k-6)/9))) for x,y,z in row])
         grid(inside,skin,reverse=s<0,caps=True)
         group('Corsetry','torso')
         grid(rows[:19],damask,reverse=s<0)
@@ -156,25 +159,101 @@ def skirt():
     for z in (101,102):
         wire([(6.36*sin(j*TAU/32),14,z+5*cos(j*TAU/32)) for j in range(33)],.22,gold)
 
-def sleeve_sprig(vine,angle):
-    # Paired leaves with center veins follow the local sleeve surface.
-    def stem(t):return angle+.126*sin(t*15)
-    wire([vine(t/100,stem(t/100)) for t in range(11,87)],.073,lace,5)
+def sleeve_sprig(vine,angle,s):
+    # Raised embroidery follows the same pleats as the tulle beneath it.
+    def stem(t):return angle+.131*sin(t*15+.3)
+    wire([vine(t/100,stem(t/100)) for t in range(8,94)],.089,lace,6)
     for i in range(7):
-        t=.135+.09*i
+        t=.146+.088*i
         for side in (-1,1):
-            m=t+.022*(side>0)
+            m=t+.024*(side>0)
             leaf=[]
-            for j in range(9):
-                u=j/8
-                a=stem(m)+side*(.328*sin(u*1.55)+.024*sin(u*pi))
-                w=.009+.083*sin(u*pi)**.72
-                leaf.append([vine(m+.067*u,a+w*v) for v in (-1,-.4,0,.4,1)])
-            grid(leaf,guipure,loop=False,reverse=angle<0)
-            wire([row[0] for row in leaf],.034,woven,4)
-            wire([row[-1] for row in leaf],.034,woven,4)
-            wire([row[2] for row in leaf],.037,woven,4)
-        ball(vine(t,stem(t)),(.142,.12,.179),woven,7,4)
+            for j in range(12):
+                u=j/11
+                a=stem(m)+side*((.378+.032*sin(4*i))*sin(u*1.57)+.019*sin(u*pi))
+                w=.014+.082*sin(u*pi)**.8
+                leaf.append([vine(m+.081*u,a+w*v,.085+.071*(1-abs(v))*sin(pi*u))
+                             for v in (-1,-.48,0,.48,1)])
+            grid(leaf,guipure,loop=False,reverse=s<0)
+            wire([row[0] for row in leaf],.046,lace,5)
+            wire([row[-1] for row in leaf],.046,lace,5)
+            wire([row[2] for row in leaf],.037,woven,5)
+            # Smaller return sprays and a glass seed on alternate pairs.
+            scroll=[]
+            for j in range(14):
+                u=j/13
+                q=stem(m)+side*(.32*u+.085*sin(2*pi*u))
+                scroll.append(vine(m+.017+.049*u+.006*sin(2*pi*u),q,.09))
+            tube(scroll,[.025,.052,.042,.016],woven,4,caps=False)
+            if (i+side)%2==0:ball(scroll[9],(.086,.066,.109),filament,7,4)
+        ball(vine(t,stem(t),.16),(.152,.154,.184),woven,7,4)
+    # Taper the stems into scrolls above the gathered wrist.
+    for h in (-1,1):
+        wire([vine(.904-.039*cos(q*.194),stem(.865)+h*(.21+.005*q)*sin(q*.194))
+              for q in range(25)],.064,lace,5)
+
+def sleeve(a,e,w,s):
+    # Outward-facing, open sleeve. The UV seam lies under the arm.
+    root=a.lerp(e,.32)
+    elbow=(e-root).length
+    length=elbow+(w-e).length
+    up=(e-root).normalized()
+    down=(w-e).normalized()
+    def frame(t):
+        # Integrate a linearly changing tangent through the elbow.
+        u=length*t-elbow
+        d=0 if u<-5 else u if u>5 else (u+5)**2/20
+        p=e+up*u+(down-up)*d
+        axis=up.lerp(down,clamp((u+5)/10)).normalized()
+        across=axis.cross(V((0,-1,0))).normalized()
+        return p,axis,across.cross(axis),across*s
+    def lift(q):
+        # Scoop the underarm seam around the armpit. The two cuffs use
+        # the same local cut as the sleeve, with no offset at the wrist.
+        return 7.73*smooth((sin(q)-.08)/.77)
+    def point(t,q,extra=0):
+        p,axis,front,across=frame(t+lift(q)*(1-smooth(t/.426))/length)
+        # A soft bell below the elbow, drawn into a fitted wrist.
+        radius=5.02-.73*smooth(t/.37)+1.06*smooth((t-.39)/.35)-2.62*smooth((t-.80)/.18)
+        folds=9*q+.45*sin(3*q)+.61*sin(6*t+2*q)+t
+        depth=.139+.211*bell(t-.128,.065)+.248*bell(t-.855,.077)
+        pleat=depth*(cos(folds)+.27*cos(2*folds)+.24*sin(6*q+9*t))
+        r=radius+pleat*smooth(t/.095)*smooth((1-t)/.078)+extra
+        return p+r*(front*cos(q)+across*sin(q))
+    grid([[point(i/56,pi/2+j*TAU/80) for j in range(80)] for i in range(57)],
+         veil,reverse=s<0)
+    for off in (-.115,-pi/2,pi-.2):
+        sleeve_sprig(point,off,s)
+    for t,width,height in ((0,5.12,3.48),(1,2.89,2.32)):
+        p,axis,front,across=frame(t)
+        def cuff(q,z,r):
+            return p+axis*(z+lift(q)*(1-t))+(front*cos(q)+across*sin(q))*r
+        # Narrow satin facing, two overlapping flounces and a rolled edge.
+        grid([[cuff(j*TAU/96,z,width+.096) for j in range(96)] for z in (-1,.68)],
+             onyx,reverse=s<0)
+        for layer in (0,1):
+            rows=[]
+            for f in (0,.13,.34,.61,.81,.94,1):
+                row=[]
+                for j in range(96):
+                    q=TAU*j/96
+                    wave=cos(12*q+.136*layer)+.22*cos(24*q)
+                    r=width+.18+.24*layer+f*(1.64+.724*wave)
+                    z=-.72+height*f*(1-.38*layer)+f*.206*wave
+                    row.append(cuff(q,z,r))
+                rows.append(row)
+            grid(rows,lambda i,j:woven if i==5 else fabric if layer else onyx,reverse=s<0)
+            wire(rows[-1]+rows[-1][:1],.055,lace,5)
+        # Openwork loops; their negative space reveals the skin and mesh.
+        for k in range(24):
+            def arc(h):
+                return [cuff(TAU*(k+j/10)/24,-.83-h*sin(pi*j/10),width+.224)
+                        for j in range(11)]
+            wire(arc(.93),.079,lace,5)
+            wire(arc(.55),.051,woven,5)
+            if k%2==0:
+                ball(arc(.93)[5],(.127,.127,.16),woven,7,4)
+        wire([cuff(TAU*j/96,-.78,width+.24) for j in range(97)],.108,lace,6)
 
 def hand_space():
     # Tuck the side pleats locally. Never move game joints to compensate for cloth.
@@ -201,46 +280,14 @@ def arms():
         group('Torso','torso')
         a=pos[prefix+'UpperArm'];e=pos[prefix+'Forearm'];w=pos[prefix+'Hand']
         w=w+V((s*.83,0,0))
-        tube([a+V((-s*2.4,0,.2)),a,a.lerp(e,.23),a.lerp(e,.55),e,e.lerp(w,.48),w],[4.62,5.04,4.84,4.01,3.36,3.3,2.36],skin,22,26)
+        # Shape the biceps, elbow and proximal forearm independently of the veil.
+        tube([a+V((-s*2.4,0,.2)),a,a.lerp(e,.23),a.lerp(e,.43)+V((0,-.17,0)),
+              a.lerp(e,.67),a.lerp(e,.88),e,e.lerp(w,.24),e.lerp(w,.43),
+              e.lerp(w,.74),w],
+             [4.62,5.04,4.76,4.16,3.88,3.33,3.18,3.56,3.36,2.72,2.36],skin,28,42)
         ball(a,(5.28,5.24,5.55),skin,20,12)
         group('Arms',prefix+'Arm')
-        tube([a.lerp(e,.32),a.lerp(e,.71),e,e.lerp(w,.31),e.lerp(w,.85),w],[5.01,4.66,3.98,4.43,4.12,2.73],tulle,26,21)
-        for center,width,h in [(a.lerp(e,.32),5.01,4.53),(w,2.78,2.63)]:
-            for layer in [0,1]:
-                rows=[]
-                for t in [0,.09,.37,.72,1]:
-                    row=[]
-                    for j in range(96):
-                        q=TAU*j/96
-                        r=width+(.268+.212*layer)+(.819*cos(12*q)+1.74)*(1-t)+.17*sin(24*q)+(.92*t if width<4 else 0)
-                        z=(t-.644)*h+1.57*layer+.32*cos(12*q)*(1-t)
-                        row.append(center+V((s*(.88*r*sin(q)-.47*z),-r*cos(q),z*.88+.47*r*sin(q))))
-                    rows.append(row)
-                grid(rows,lambda i,j:woven if i==0 else fabric if layer else onyx,reverse=s<0)
-        for end,width in [(a.lerp(e,.32),5.41),(w,2.9)]:
-            level=3.26 if width>4 else 2.67
-            for k in range(24):
-                def cuff(q):
-                    r=width+.19*cos(q*12)+(.25 if width>4 else 1.366)
-                    return end+V((s*(.88*r*sin(q)-.47*level),-r*cos(q),.47*r*sin(q)+.88*level))
-                band=[cuff(TAU*(k+q/9)/24) for q in range(10)]
-                arc=[p+V((-s*.43,0,.88))*(.051+.929*sin(q*pi/9)) for q,p in enumerate(band)]
-                grid([band,arc],guipure,loop=False,reverse=s<0)
-                wire(arc,.078,lace,5)
-                wire(band,.122,lace,6)
-        # Embroidery sits on the same tapered surface as the outer arm.
-        sleeve=path([a.lerp(e,.32),a.lerp(e,.71),e,e.lerp(w,.31),e.lerp(w,.85),w],84)
-        def vine(t,theta):
-            step=min(83,int(clamp(t)*84))
-            p=sleeve[step].lerp(sleeve[step+1],t*84-step)
-            tangent=(sleeve[step+1]-sleeve[step]).normalized()
-            normal=V((0,-1,0))
-            across=tangent.cross(normal).normalized()
-            normal=across.cross(tangent).normalized()
-            r=interp(5*t,list(enumerate([5.01,4.66,3.98,4.43,4.12,2.73])))[0]+.104
-            return p+r*(normal*cos(theta)+s*across*sin(theta))
-        for off in (-.352,2.61):
-            sleeve_sprig(vine,off)
+        sleeve(a,e,w,s)
         group('Hands',prefix+'Hand')
         # Shape the palm from the hand pivot and measured knuckle positions.
         knuckles=[pos[prefix+'Finger'+str(i)] for i in range(1,5)]

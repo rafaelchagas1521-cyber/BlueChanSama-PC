@@ -4,6 +4,15 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## V6.8.7 · arco da franja e queda ao lado da cauda
+
+Use **Noble Elegance** com **Planet Diving Suit (7th)**. Com o jogo fechado, abra `build/Teste-V6.8.7/Escolher.cmd`. A opção 1 ativa a V6.8.7 e a 4 restaura a V6.8.6. O seletor confere os cinco módulos e troca apenas o 05. Preserve `dados` e `copias`. Antes de usar um seletor mais antigo, volte à V6.8.6 por este menu.
+
+- No salão, acompanhe a borda externa de uma mecha lateral até a outra, passando pelo topo da franja. De perfil, observe o cabelo puxado para trás entre a mecha e o coque.
+- Em movimento, confira a queda abaixo da cintura ao frear ou fazer uma curva. Visto de costas, o cabelo passa pela direita da base da cauda. A trajetória considera a forma em repouso. Ainda é preciso observar o que acontece quando a cauda muda de lado.
+
+Os comparativos de estúdio ficam em `build/Front687` e `build/Rear687`. A V6.8.7 aparece à direita. A frente usa um molde de rosto e materiais de inspeção. O [histórico](HISTORICO.md) descreve o ensaio de inclinação e os limites da simulação.
+
 ## V6.8.6 · franja, nuca e queda do comprimento
 
 Use **Noble Elegance** com **Planet Diving Suit (7th)**. Com o jogo fechado, abra `build/Teste-V6.8.6/Escolher.cmd`. A opção 1 ativa a V6.8.6 e a 4 restaura o cabelo da V6.8.5. O seletor troca apenas o módulo 05. Mantém o rosto da V6.8.5, a roupa da V6.8.4, o cabelo base e os materiais. Preserve `dados` e `copias`. Volte à V6.8.5 antes de usar o seletor anterior.

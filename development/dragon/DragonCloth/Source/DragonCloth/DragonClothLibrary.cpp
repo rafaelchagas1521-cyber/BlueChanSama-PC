@@ -10,7 +10,7 @@
 #include "Rendering/SkeletalMeshModel.h"
 #include "Rendering/SkeletalMeshLODModel.h"
 IMPLEMENT_MODULE(FDefaultModuleImpl, DragonCloth)
-bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool bWaist, bool bArms, bool bHip, bool bDrape)
+bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool bWaist, bool bArms, bool bHip, bool bDrape, bool bArc)
 {
     if (!Mesh || !Driver || !Driver->IsChildOf(UAnimInstance::StaticClass())) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
     if (Mesh->GetName()!=TEXT("EVE_HR_Nikke_02") || Mesh->MeshClothingAssets.Num()) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
@@ -67,6 +67,8 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool b
         // Swept elbow tests also check the space between the particles.
         // Give the middle layer the same clearance as the outer strands.
         C->CollisionThickness=(bHip || L==0 || (bArms && L==1))?1.2f:(L==1?.8f:.5f);
+        // A small extra clearance for the layer closest to the elbow.
+        if (bArc && L==2) C->CollisionThickness=1.43f;
         C->SolverFrequency=(bArms && L==1)?90.f:60.f;
         C->StiffnessFrequency=150.f;
         C->ShearConstraint.Stiffness=.1f;
@@ -123,7 +125,18 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool b
                 const float Fall=FMath::Clamp(100.f-Z,0.f,32.f);
                 Freedom+=Fall*(L==0?.49f:L==1?.47f:.43f);
             }
-            if (bDrape)
+            if (bArc)
+            {
+                // Only support the flank near the tail. Release the tips
+                // completely and give the last 30 cm extra travel relative
+                // to the moving guides without changing the A2 mid-length.
+                const float Band=FMath::SmoothStep(0.f,15.f,122.f-Z)*FMath::SmoothStep(86.f,98.f,Z);
+                const float Radius=200.f*Band;
+                Data.PointWeightMaps[1].Values.Add(Radius+.24f);
+                Data.PointWeightMaps[2].Values.Add(Radius);
+                Freedom+=14.f*FMath::SmoothStep(0.f,30.f,106.f-Z);
+            }
+            else if (bDrape)
             {
                 // A shallow surface across the tail root avoids amplifying
                 // sideways travel as the head pitches. Fade through the bend
@@ -157,6 +170,26 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool b
         if (Pinned<10 || Pinned>=Map.Values.Num()) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
         Cloth->ApplyParameterMasks();
         if (!Cloth->BindToSkeletalMesh(Mesh,0,Index,0)) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+        if (bArc)
+        {
+            // The backstop direction is independent of the shading surface.
+            // A normal facing up the old curve made a shelf rotate rigidly
+            // around the head. Deflect down the side of the scales instead.
+            // In the lumbar region rotate the support back toward the spine.
+            // Transform each direction into the FBX rig, including UE's Y flip.
+            auto& Physical=Cloth->LodData[0].PhysicalMeshData;
+            if (Physical.Normals.Num()!=Physical.Vertices.Num()) return false;
+            for (int32 I=0; I<Physical.Vertices.Num(); ++I)
+            {
+                const FVector& P=Physical.Vertices[I];
+                const float Z=151.7655f+.078457f*P.X+.996915f*P.Z;
+                if (Z<=86.f || Z>=122.f) continue;
+                const float T=FMath::SmoothStep(103.f,114.f,Z);
+                const float X=-1.f+.70f*T, Y=.65f+.259f*T, Up=.23f+.21f*T;
+                Physical.Normals[I]=FVector(.000132f*X+.996916f*Y+.078457f*Up,
+                                             X-.000132f*Y, -.000011f*X-.078457f*Y+.99692f*Up).GetSafeNormal();
+            }
+        }
         auto& Src=Lod.UserSectionsData.FindOrAdd(Lod.Sections[Index].OriginalDataSectionIndex);
         Src.CorrespondClothAssetIndex=Mesh->MeshClothingAssets.Find(Cloth);
         Src.ClothingData.AssetGuid=Cloth->GetAssetGuid();

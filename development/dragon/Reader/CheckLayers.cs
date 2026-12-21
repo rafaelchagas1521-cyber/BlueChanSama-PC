@@ -35,7 +35,7 @@ static class CheckLayers
                 $"Expected reference to {path} ({key}), found {token}");
     }
 
-    static object Settings(JToken config, int layer, bool arms, bool hip)
+    static object Settings(JToken config, int layer, bool arms, bool hip, bool arc)
     {
         double Scalar(string name, double expected, double fallback = double.NaN)
         {
@@ -51,7 +51,7 @@ static class CheckLayers
         return new {
             damping = Vector("Damping", d, d),
             gravity = Scalar("GravityScale", .6 + .2 * layer, 1), // default is omitted on layer 2
-            thickness = Scalar("CollisionThickness", hip || layer == 0 || (arms && layer == 1) ? 1.2 : layer == 1 ? .8 : .5),
+            thickness = Scalar("CollisionThickness", arc && layer == 2 ? 1.43 : hip || layer == 0 || (arms && layer == 1) ? 1.2 : layer == 1 ? .8 : .5),
             solverHz = Scalar("SolverFrequency", arms && layer == 1 ? 90 : 60),
             stiffnessHz = Scalar("StiffnessFrequency", 150),
             shear = new[] { Scalar("ShearConstraint.Stiffness", .1),
@@ -186,7 +186,7 @@ static class CheckLayers
                 var config = Resolve(Read(cloth, "ClothConfigs").Single(c => (string?)c["Key"] == "ClothConfigNv")["Value"]!);
                 Require(config.ExportType == "ClothConfigNv" && config.Outer?.Name == cloth.Name, $"Invalid config for {cloth.Name}");
                 stage = name + " parameters";
-                var settings = Settings(JToken.Parse(JsonConvert.SerializeObject(config))["Properties"]!, layer, Path.GetFileName(work) is "Flux684" or "Flux685" or "Flux686", Path.GetFileName(work) is "Flux685" or "Flux686");
+                var settings = Settings(JToken.Parse(JsonConvert.SerializeObject(config))["Properties"]!, layer, Path.GetFileName(work) is "Flux684" or "Flux685" or "Flux686" or "Flux687", Path.GetFileName(work) is "Flux685" or "Flux686" or "Flux687", Path.GetFileName(work) == "Flux687");
                 stage = name + " topology";
                 var lod = Read(cloth, "LodData").Single();
                 var physical = lod["PhysicalMeshData"]!;
@@ -194,7 +194,7 @@ static class CheckLayers
                 CheckWeights(cloth, physical, mesh);
                 bool? useParent = null;
                 int? localBones = null;
-                if (Path.GetFileName(work) is "Flux684" or "Flux685" or "Flux686")
+                if (Path.GetFileName(work) is "Flux684" or "Flux685" or "Flux686" or "Flux687")
                 {
                     stage = name + " parent collisions";
                     useParent = (bool)Read(cloth, "bUseAttachParentCollisions");

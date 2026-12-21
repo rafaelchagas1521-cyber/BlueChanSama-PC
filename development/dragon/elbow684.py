@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from sprint_profile import PROBE, ROOT
 
-VERSION = '686' if '--drape' in sys.argv else '685' if '--hip' in sys.argv else '684'
+VERSION = '687' if '--arc' in sys.argv else '686' if '--drape' in sys.argv else '685' if '--hip' in sys.argv else '684'
 OUT = ROOT/('build/Collision'+VERSION)
 HAIR = ROOT/('build/Flux'+VERSION)
 RUN = OUT/'elbow684.exe'
@@ -245,8 +245,8 @@ def trial():
         assert (motion[:,3]==0).sum()==data['NumFixedVerts'] and (particles[:,3]>=0).all()
         settings=section['settings']
         shield=separation(data,particles,inv)
-        if VERSION in ('685','686'):
-            assert shield is not None and np.isclose(shield[:,3].max(),200. if VERSION=='686' else 72.)
+        if VERSION in ('685','686','687'):
+            assert shield is not None and np.isclose(shield[:,3].max(),200. if VERSION in ('686','687') else 72.)
         free=solver(data,settings,particles,motion,np.zeros((len(f),0,4),dtype='<f'),shield)
         for spread in (5.5,6.,6.5,7.,7.5,8.):
             sweep=capsules(joints,measured,spread,f)
@@ -278,9 +278,16 @@ def trial():
     final['total_without']=sum(r['penetrations_without'] for r in rec)
     final['total_with']=sum(r['penetrations_with'] for r in rec)
     final['total_triangles_with']=sum(r['triangle_hits_with'] for r in rec)
-    final['passed']=len(rec)==18 and all(
+    # The asymmetric fall can clear the far arm even without contact at
+    # larger spreads. Keep the tight two-arm control on every layer, require
+    # a live control at every spread, and test both arms in every case.
+    tight=[r for r in rec if r['spread_cm']==5.5]
+    final['both_arms_exercised']=len(tight)==3 and all(
+        all(pair[0]>0 for pair in r['per_arm'].values()) for r in tight)
+    final['passed']=len(rec)==18 and final['both_arms_exercised'] and all(
         r['penetrations_with']==0 and r['triangle_hits_with']==0 and r['displaced_gt_1cm']>0
-        and all(pair[0]>0 and pair[1]==0 for pair in r['per_arm'].values()) for r in rec)
+        and r['penetrations_without']>0 and all(pair[1]==0 and (VERSION=='687' or pair[0]>0)
+                                               for pair in r['per_arm'].values()) for r in rec)
     (OUT/f'elbow{VERSION}.json').write_text(json.dumps(final,indent=2),encoding='utf-8')
     assert final['passed'], f'Contact test failed, see elbow{VERSION}.json'
     print('Particle-frame intersects without and with arm capsules',final['total_without'],final['total_with'])

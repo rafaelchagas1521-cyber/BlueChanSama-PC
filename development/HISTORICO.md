@@ -1,5 +1,40 @@
 # Histórico curto de implementação
 
+## V6.8.7 · franja em arco e mais liberdade nas pontas
+
+O contorno da frente sobe pela borda externa de uma mecha, cruza o topo e desce pela outra. A camada por baixo recua em direção aos coques. O perfil avançava 12,20 cm a partir da referência local e agora avança 11,01 cm. A cobertura projetada das sobrancelhas passou de 46,64% para 46,38%. O centro continua fechado. As quatro cadeias da franja e as quatro laterais foram preservadas. Os 252 raios de cada uma das 13 poses com rotações impostas ficaram livres na região dos olhos.
+
+A visão lateral da V6.8.6 mostrava um vão acima da cauda ao inclinar a cabeça. A nova trajetória das 224 mechas passa pelo lado oposto à curva da cauda, com desvio gradual abaixo de Z de 128 cm. O apoio físico entre Z de 122 e 86 cm segue o flanco da base. Abaixo de 86 cm, esse apoio desaparece. O limite de deslocamento relativo às guias aumenta progressivamente em até 14 cm entre Z de 106 e 76 cm. As três camadas NvCloth mantêm o controlador A2, a gravidade e o amortecimento. A camada interna ganhou 1,15 cm de folga na curva e espessura de colisão de 1,43 cm junto aos braços.
+
+O ensaio usa o NvCloth do UE 4.26 a 60 Hz durante dois segundos. O pivô fica fixo e a cabeça inclina 15° em meio segundo, mantendo o ângulo até o fim. A ponta mais baixa terminou 10,73 cm abaixo da versão anterior, de Z de 74,63 para 63,90 cm. Com a cabeça parada, a diferença foi de 4,07 cm, de 62,25 para 58,18 cm. Em ambas as simulações a cauda ficou fixa. Não houve cruzamento com a malha da cauda nos 121 quadros de cada ensaio. O ensaio inclinado também verificou a saia fixa, sem cruzamentos.
+
+A tabela mede a mediana do deslocamento máximo de cada partícula em relação à guia animada, em centímetros. As pontas abrangem os últimos 10 cm de cada mecha e o meio inclui a faixa de Z de 120 a 130 cm na pose inicial. A medida indica liberdade de movimento. Ela não mede diretamente a rigidez do material.
+
+| Camada | Meio V6.8.6 | Pontas V6.8.6 | Meio V6.8.7 | Pontas V6.8.7 |
+| --- | ---: | ---: | ---: | ---: |
+| Externa | 5,55 | 11,47 | 6,35 | 24,41 |
+| Intermediária | 3,63 | 7,77 | 4,73 | 16,84 |
+| Interna | 6,16 | 6,55 | 5,97 | 14,50 |
+
+Nos 18 ensaios dos braços, o controle com proteção desligada registrou 9.569 amostras de penetração. O deslocamento lateral permite que o braço mais distante passe livre em algumas aberturas. Por isso o controle exige contato dos dois braços em cada camada na menor abertura, de 5,5 cm, e de pelo menos um braço por caso nas demais. Com proteção, ambos foram verificados em todos os casos. Não houve penetração de partículas ou triângulos. Os nove ensaios separados de corrida aplicaram rotações sem braços nem cauda. Nenhuma ponta média ultrapassou o pivô. Falta avaliar a combinação em jogo, pois o apoio do cabelo não acompanha a animação da cauda.
+
+Para reproduzir, mantenha as entradas locais, o kit V6.8.6, as cenas e os resultados físicos anteriores, inclusive o simulador de `Collision686`. Na raiz do projeto, execute em PowerShell com as ferramentas locais. O último comando cria o seletor uma única vez e mantém a instalação atual até que se escolha uma opção.
+
+```powershell
+$blender = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+$py = 'C:\Program Files\Blender Foundation\Blender 5.2\5.2\python\bin\python.exe'
+./dragon/flux682.ps1 -Arc
+./dragon/elbow684.ps1 -Arc
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/settle685.py -- Flux687
+& $py -B dragon/run685.py --arc
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/pitch687.py
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/front687_check.py -- --preview --angle --top --profile
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/rear687.py
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/rear687.py -- --pitch
+./dragon/test_kit687.ps1
+python -B dragon/kit687.py
+```
+
 ## V6.8.6 · contorno lateral, nuca contínua e movimento do comprimento
 
 A comparação no salão mostrou que a franja anterior deixava uma faixa grande de testa à mostra. Na nova frente o arco sai do alto da cabeça e acompanha a borda das mechas em cada têmpora. O centro é contínuo. A referência visual foi o Poppin' Twin Tails. As pontas no centro desceram 8,4 mm e a projeção aumentou em 16,05 mm. As quatro cadeias da franja e as quatro laterais foram mantidas. Nos 13 ensaios com rotações impostas, nenhuma das 252 amostras por pose indicou obstrução dos olhos.

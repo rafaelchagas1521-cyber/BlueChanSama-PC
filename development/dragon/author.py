@@ -11,14 +11,15 @@ noble='Noble67' in Path(u.Paths.project_dir()).resolve().parts
 if noble:work=root/'build/Noble67'
 a2='A268' in Path(u.Paths.project_dir()).resolve().parts
 if a2:work=root/'build/A268'
-drape='Flux686' in Path(u.Paths.project_dir()).resolve().parts
+arc='Flux687' in Path(u.Paths.project_dir()).resolve().parts
+drape=arc or 'Flux686' in Path(u.Paths.project_dir()).resolve().parts
 hip=drape or 'Flux685' in Path(u.Paths.project_dir()).resolve().parts
 sides=hip or 'Flux684' in Path(u.Paths.project_dir()).resolve().parts
 waist=sides or 'Flux683' in Path(u.Paths.project_dir()).resolve().parts
 flux=waist or 'Flux682' in Path(u.Paths.project_dir()).resolve().parts
 if flux:
     noble=True
-    work=root/('build/Flux686' if drape else 'build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
+    work=root/('build/Flux687' if arc else 'build/Flux686' if drape else 'build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
 outfit683='Outfit683' in Path(u.Paths.project_dir()).resolve().parts
 outfit684='Outfit684' in Path(u.Paths.project_dir()).resolve().parts
 if outfit683 or outfit684:work=root/('build/Outfit684' if outfit684 else 'build/Outfit683')
@@ -307,7 +308,7 @@ elif noble or a2:
         driver=asset(original+'/EVE_HR_Nier_03_AnimBP',u.AnimBlueprint,factory)
         save(driver)
         shared_proxies.extend([driver,sk])
-        options=(waist,True,True,True) if drape else (waist,True,True) if hip else (waist, True) if sides else (waist,)
+        options=(waist,True,True,True,True) if arc else (waist,True,True,True) if drape else (waist,True,True) if hip else (waist, True) if sides else (waist,)
         if not u.DragonClothLibrary.bind_layers(hair,u.load_class(None,driver.get_path_name()+'_C'),*options):
             raise RuntimeError('Unable to bind all three D layers')
         save(hair)

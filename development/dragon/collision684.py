@@ -139,6 +139,7 @@ def main(project):
     root = Path(project).resolve(strict=True)
     require(root.name == 'SB' and (root.is_relative_to(BUILD/'Flux684'/'Project')
                                     or root.is_relative_to(BUILD/'Flux685'/'Project') or root.is_relative_to(BUILD/'Flux686'/'Project')
+                                    or root.is_relative_to(BUILD/'Flux687'/'Project')
                                     or root.is_relative_to(BUILD/'Collision684')),
             'Only a local 6.8.4 authoring project is allowed')
     path = root / 'Saved/Cooked/WindowsNoEditor/SB/Content' / SLOT

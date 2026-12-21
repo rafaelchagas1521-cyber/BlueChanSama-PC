@@ -5,7 +5,7 @@ from mathutils.bvhtree import BVHTree
 
 WAIST_COUNTS=(106,78,40)
 
-def rebuild(ob, discard, pair, waist=False, profile=None, hip=False, soft=False):
+def rebuild(ob, discard, pair, waist=False, profile=None, hip=False, soft=False, arc=False):
     if profile:from coverage684 import tuck,drape
     # Retain the swept temples, plaits, hairline and cap. Replace the whole
     # old tubular fall, including its wisps, so there is no stiff under-layer.
@@ -232,6 +232,18 @@ def rebuild(ob, discard, pair, waist=False, profile=None, hip=False, soft=False)
                     y-=2*smooth((111-z)/23)+1.4*smooth((x-3)/12)*smooth((105-z)/16)
                     x=x*(1-.17*bend)-.6*bend
                     tilt=1-.925*smooth((134-z)/22)
+                    if arc:
+                        # Tail root peaks at z=105 and bends toward positive X.
+                        # Ease the whole sheet past its other flank. Keep the
+                        # width, strand order and a rounded return at the hem.
+                        width_t=(1-u)*.5
+                        drift=sin(2*x/13+z/6)
+                        target_x=-9.65-11.9*width_t+4.2*smooth((94-z)/23)-.48*drift
+                        target_y=(20.6+3.7*smooth((108-z)/15)+2.7*smooth((95-z)/17)
+                                  +1.16*(1-layer)+.56*drift-2*width_t+.24*wave)
+                        x+=smooth((128-z)/22)*(target_x-x)
+                        y+=smooth((119-z)/16)*(target_y-y)
+                        if layer==2:y+=1.15*smooth((116-z)/12)
                 start=len(vs)
                 for sign in (-1,1):
                     co=(x+sign*half*cos(turn),y+sign*half*sin(turn)*tilt,z+sign*curl*.13*tilt)

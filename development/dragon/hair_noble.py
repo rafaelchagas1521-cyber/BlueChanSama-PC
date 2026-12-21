@@ -7,7 +7,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry import *
 import binding
 
-drape='--flux686' in sys.argv
+arc='--flux687' in sys.argv
+drape=arc or '--flux686' in sys.argv
 hip=drape or '--flux685' in sys.argv
 sides=hip or '--flux684' in sys.argv
 waist=sides or '--flux683' in sys.argv
@@ -18,7 +19,7 @@ a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 if flux:
     import ears682,flux682
-    out=root/('build/Flux686' if drape else 'build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
+    out=root/('build/Flux687' if arc else 'build/Flux686' if drape else 'build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
     ears682.write_maps(out/'surfaces')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 spec=json.loads((base/'exports.json').read_text())
@@ -157,10 +158,11 @@ for group in islands.values():
         mesh.vertices[i].co=p
 if flux:
     if hip:
-        if drape:import front686 as front685
+        if arc:import front687 as front685
+        elif drape:import front686 as front685
         else:import front685
         discard.update(front685.remove(mesh,islands,discard))
-    mobile,posterior=flux682.rebuild(objects['Hair'],discard,pair,waist,driver['fall'] if sides else None,hip,drape)
+    mobile,posterior=flux682.rebuild(objects['Hair'],discard,pair,waist,driver['fall'] if sides else None,hip,drape,arc)
     if hip:
         fringe=front685.apply(objects['Hair'],chains,pivots)
     mesh=objects['Hair'].data

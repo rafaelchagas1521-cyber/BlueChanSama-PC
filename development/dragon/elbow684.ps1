@@ -1,16 +1,16 @@
 # Compile a standalone test against the engine's local CPU solver. This binary
 # lives under build/Collision684 and is never packaged with 02 or 05.
 param(
-    [switch]$Hip,[switch]$Drape,
+    [switch]$Hip,[switch]$Drape,[switch]$Arc,
     [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade',
     [string]$Python='C:\Program Files\Blender Foundation\Blender 5.2\5.2\python\bin\python.exe'
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$number=if($Drape){'686'}elseif($Hip){'685'}else{'684'}
+$number=if($Arc){'687'}elseif($Drape){'686'}elseif($Hip){'685'}else{'684'}
 $fixture=Join-Path $root "build\Collision$number"
 $flags=@()
-if($Drape){$flags+=@('--drape')}elseif($Hip){$flags+=@('--hip')}
+if($Arc){$flags+=@('--arc')}elseif($Drape){$flags+=@('--drape')}elseif($Hip){$flags+=@('--hip')}
 $engine='C:\GameDev\Unreal\UE_4.26\Engine'
 $physx="$engine\Source\ThirdParty\PhysX3"
 $libs="$physx\Lib\Win64\VS2015"
@@ -26,7 +26,7 @@ try {
     if ($LASTEXITCODE) {throw "NvCloth test compilation failed: $LASTEXITCODE"}
     & $Python -B "$PSScriptRoot\elbow684.py" @flags
     if ($LASTEXITCODE) {throw "Arm sweep test failed: $LASTEXITCODE"}
-    if($Drape -or $Hip){
+    if($Arc -or $Drape -or $Hip){
         $verified=Get-Content "$fixture\elbow$number.json" -Raw|ConvertFrom-Json
         $hair=Get-FileHash -LiteralPath "$root\build\Flux$number\Stage\WindowsNoEditor\SB\Content\Paks\pakchunk8245-WindowsNoEditor.ucas"
         if(!$verified.passed -or $verified.sha256.hair -ne $hair.Hash){throw 'Solver read the wrong package'}

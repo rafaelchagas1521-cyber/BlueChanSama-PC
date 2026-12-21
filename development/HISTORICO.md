@@ -126,6 +126,18 @@ O traje, as botas, a cauda, os chifres e as orelhas apareceram no jogo. Seis cap
 - A leitura da Unreal confirmou os mapas de 2.048 e 4.096 pixels e os parâmetros anteriores da íris, das sobrancelhas e do cabelo. As variantes fixa e Motion passaram nos testes de geometria. O teste da Motion incluiu as seis poses de movimento e o retorno ao repouso.
 - Apenas os três arquivos de 03 Face mudaram em relação à V6.5 de cada variante. Os ZIPs locais ficam em `build/history/v6.6` e `build/history/v6.6-motion`. A instalação anterior da V6.5 Motion ficou em `build/history/installed-20261221-094319-595`. Os 12 arquivos ativos correspondem à V6.6 Motion. Os outros 156 arquivos de mods mantiveram caminho, tamanho e data de modificação.
 
+## V6.6 · verificação de proporções
+
+A [leitura frontal](models/proporcoes-v66.html) usa as distâncias em pixels das duas imagens enviadas, com a distância entre pupilas igual a 100. No conceito e na V6.6, respectivamente, a boca mede cerca de 58 e 71, o intervalo da boca ao queixo 49 e 52, e a largura aparente do rosto na linha da boca 138 e 126. Os cantos dos lábios são mais nítidos no conceito. A expressão, o ângulo, a lente e a franja limitam a comparação. Preservamos o rosto em uso. Para uma revisão posterior, avaliar primeiro os cantos do batom e a definição do arco das sobrancelhas.
+
+## Noble · módulo opcional 05 em teste local
+
+- O cabelo longo da V6.6 acompanha a cabeça. A análise local do penteado Noble encontrou dez cadeias longas. O adicional associa 1.083 faixas traseiras da D a essas cadeias com pesos progressivos, reservando a raiz para a parte fixa. O pacote usa o esqueleto e o controlador já instalados no jogo.
+- A malha exportada tem 225 ossos e nove materiais. A validação releu as posições e os pesos da Unreal. Foram encontrados 98.064 vértices com influência das cadeias traseiras e 28.604 móveis na frente e nas laterais. Nenhum vértice abaixo da altura de 130 cm no sistema de coordenadas do modelo ficou preso à raiz.
+- A primeira curva cruzava a gola, os braços e a cauda. O ajuste de folga resolveu os contatos nas poses de teste. Um ponto do olho ficou coberto em um movimento intermediário e as pontas externas da franja ganharam folga. Testamos o repouso, seis poses de flexão e um ciclo de 60 quadros. Nos dois testes laterais, as medianas de deslocamento ficaram próximas de 4 mm na nuca, 43 mm no meio e 95 mm nas pontas. O relatório fica em `build/Noble67/check.json`.
+- O ZIP contém apenas a malha do espaço Noble no pacote 8245. A instalação da V6.6 Motion foi conferida pelos 12 hashes registrados. A prévia é uma simulação do Blender. Falta validar o comportamento do cabelo durante o jogo.
+
+
 ## Próxima revisão visual
 
 No [comparativo](models/rosto.html), começar por **Luz lateral** e **Filtro labial**. No jogo, verificar se o arco e o sulco entre nariz e boca permanecem suaves com sol direto e na sombra, tanto em repouso como ao sorrir.

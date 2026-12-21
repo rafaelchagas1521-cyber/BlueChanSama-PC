@@ -7,6 +7,8 @@ native_face='NativeFace' in Path(u.Paths.project_dir()).resolve().parts
 work=root/'build'/('face6' if native_face else 'dragon')
 if native_face and 'Motion65' in Path(u.Paths.project_dir()).resolve().parts:
     work=root/'build/Motion65/face6'
+noble='Noble67' in Path(u.Paths.project_dir()).resolve().parts
+if noble:work=root/'build/Noble67'
 spec=json.loads((work/'exports.json').read_text())
 lib=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
@@ -192,7 +194,23 @@ def label(chunk,name,assets):
     setprops(item,rules=rules,explicit_assets=assets,label_assets_in_my_directory=False)
     save(item)
     u.log('D_LABEL '+str(chunk)+' '+str(len(assets)))
-if native_face:
+if noble:
+    # Slot-only addon. All nine real material instances already belong to
+    # modules 01 and 04. Never include editor stand-ins in the addon.
+    part,=spec['parts']
+    assert part['name']=='EVE_HR_Nikke_02' and part['bones']==225
+    dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
+    mats={}
+    for name in sorted(part['triangles']):
+        mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
+        ed.set_material_instance_parent(mi,dummy)
+        ed.update_material_instance(mi)
+        save(mi)
+        mats[name]=mi
+    hair=model(part)
+    label(8240,'EditorReferences',list(parents.values())+list(mats.values()))
+    label(8245,'Noble',[hair])
+elif native_face:
     # Reuse the V5 shared chunk byte-for-byte. Only the slot paths are
     # needed by the importer. Place all editor stand-ins in the excluded 8240.
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})

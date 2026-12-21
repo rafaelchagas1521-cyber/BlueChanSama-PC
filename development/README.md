@@ -4,6 +4,19 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## Estudo da V6.6 e teste opcional de cabelo
+
+O [comparativo de proporções](models/proporcoes-v66.html) usa as capturas originais da V6.6 e a referência em `tests/local/V6.6`. A vista frontal alinha as pupilas e oferece guias para a boca e o queixo. A leitura é aproximada. O estudo preserva o rosto da EVE, inclusive as sobrancelhas.
+
+O [vídeo de teste](build/Noble67/Movimento-D.mp4) mostra as mechas D com os pesos lidos do pacote final e rotações simuladas no Blender. A amplitude real depende da animação do jogo. O módulo opcional 05 usa o espaço do **Noble Elegance** no salão. O primeiro penteado continua disponível para comparar a V6.6.
+
+1. Com o jogo fechado, mantenha os 12 arquivos da V6.6 na pasta `DragonD_Experimental`. O cabelo novo usa os materiais dos módulos 01 e 04.
+2. Extraia [D-Noble-Experimental.zip](build/Noble67/D-Noble-Experimental.zip) em `SB/Content/Paks/~mods`. Confira se a pasta separada `DragonD_Noble_Experimental` contém os três arquivos `DragonD_05_Noble_P`. Evite usar outro mod do mesmo penteado ao mesmo tempo.
+3. No salão, escolha **Noble Elegance**. Confira o movimento na nuca e nas pontas ao virar, correr e parar. Observe o contato com a gola, os ombros e a cauda. A física e os materiais desse espaço ainda precisam ser confirmados no jogo.
+4. Para voltar ao Noble original, feche o jogo e mova apenas `DragonD_Noble_Experimental` para fora de `Paks`.
+
+Para gerar o adicional a partir dos arquivos locais da V6.6, use `./dragon/noble.ps1`. A opção `-CheckOnly` relê o pacote existente, testa os pesos e recria o ZIP. Acrescente `-Preview` para renderizar a prévia de 60 quadros com Blender e FFmpeg. O script escreve somente no projeto.
+
 ## V6.6 · contorno, nariz e lábios
 
 O [comparativo local](models/rosto.html) abre com o conceito D e os estudos das versões 6.5 e 6.6 na mesma pose e luz. Em **Luz lateral**, alterne a versão à direita para ver as duas cristas que ligam a base do nariz ao arco do lábio superior. Em **Contorno**, compare a transição da mandíbula para o queixo. **Comparar expressões** mantém a câmera fixa e mostra o sorriso simulado.

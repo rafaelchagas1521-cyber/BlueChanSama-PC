@@ -9,7 +9,9 @@ from mathutils import Matrix, Vector
 root=Path(__file__).resolve().parents[1]
 native='--native' in sys.argv
 motion='--motion' in sys.argv
-out=root/('build/Motion65/face6' if motion else 'build/face6' if native else 'build/dragon')
+noble='--noble' in sys.argv
+if noble:assert native and not motion
+out=root/('build/Noble67' if noble else 'build/Motion65/face6' if motion else 'build/face6' if native else 'build/dragon')
 b.ops.wm.open_mainfile(filepath=str(out/('D-attachments.blend' if native else 'D-rig.blend')))
 sc=b.context.scene
 sc.frame_set(1)
@@ -26,7 +28,7 @@ def distances(samples,target):
 results={}
 for part in spec['parts']:
     name=part['name']
-    if native:names=spec['hair'] if name=='EVE_HR_01' else spec['outfit']
+    if native:names=spec['hair'] if name in ('EVE_HR_01','EVE_HR_Nikke_02') else spec['outfit']
     elif name.startswith('EVE_HR'):names=['Hair']
     elif 'Face' in name:names=['Visage','Crystal']
     else:names=[k for k in objs if k not in ['Hair','Visage','Crystal']]
@@ -40,7 +42,7 @@ for part in spec['parts']:
             source[mesh.materials[slot].name].extend(mesh.vertices[i].co.copy() for i in indices)
     local=out if native else root/'.local'
     data=(local/('positions-'+name+'.bin')).read_bytes()
-    dz=151.77 if name=='EVE_HR_01' else 0
+    dz=151.77 if name in ('EVE_HR_01','EVE_HR_Nikke_02') else 0
     sign=1 if dz else -1
     if native and dz:
         inverse=Matrix(spec['hair_space']).inverted()

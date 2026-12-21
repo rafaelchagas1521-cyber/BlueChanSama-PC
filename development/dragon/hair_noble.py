@@ -1,0 +1,162 @@
+"""Fit D's hair cards to the Noble Elegance slot without replacing its driver."""
+import sys,json
+from pathlib import Path
+from collections import Counter
+from bisect import bisect_right
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from geometry import *
+import binding
+
+base=root/'build/face6'
+out=root/'build/Noble67'
+rig='EVE_HR_Nikke_02'
+spec=json.loads((base/'exports.json').read_text())
+driver=json.loads((out/'rig.json').read_text())
+b.ops.wm.open_mainfile(filepath=str(base/'D-attachments.blend'))
+objects={n:b.data.objects[n] for n in spec['hair']}
+for name,ob in objects.items():
+    D[name]=([],[],[],[],[(0,len(ob.data.vertices),'head')])
+mesh=objects['Hair'].data
+mobile={v for p in mesh.polygons if mesh.materials[p.material_index].name in ('Ink','IrisSilk') for v in p.vertices}
+nodes,world,_=skeleton(rig,out)
+flip=Matrix.Diagonal((1,-1,1,1))
+space=flip@world[0]@skeleton('EVE_HR_01')[1][0].inverted()@flip@Matrix(spec['hair_space'])
+pivots={bone['name']:space.inverted()@flip@m.translation for bone,m in zip(nodes,world)}
+assert max(abs(pivots['Root'][j]-v) for j,v in enumerate([0,0,151.77]))<.06
+chains={}
+for start in driver['drivers']:
+    if not start.endswith('_01'):continue
+    key=start[:-2]
+    chain=[]
+    while (joint:=key+f'{len(chain)+1:02}') in pivots:chain.append(joint)
+    chains[key]=chain
+
+# Assign the entire width of each ribbon to the same pair of long chains.
+# A per-vertex nearest-joint assignment makes wide cards split when turning.
+parent=list(range(len(mesh.vertices)))
+def find(i):
+    while i!=parent[i]:
+        parent[i]=parent[parent[i]]
+        i=parent[i]
+    return i
+for e in mesh.edges:
+    i,j=e.vertices
+    parent[find(j)]=find(i)
+islands=defaultdict(list)
+for v in sorted(mobile):islands[find(v)].append(v)
+posterior={}
+order=['Ab_LongHair_'+s+'_' for s in ('R_A','R_B','R_C','B','C','A','L_C','L_B','L_A')]+['Ab_LongHairEx_C_']
+assert set(k+'01' for k in order)==set(driver['chains'])
+def pair(x):
+    marks=[-29,-22,-14,-6,0,6,14,22,28,34]
+    j=min(len(marks)-2,max(0,bisect_right(marks,x)-1))
+    u=smooth((x-marks[j])/(marks[j+1]-marks[j]))
+    return j,u
+def clearance(x,y,z):
+    # Round the inner layer over the collar, shoulders and tail, retaining
+    # some air between cards even where the envelope is tightest.
+    collar=3.85*smooth((160-z)/7)*smooth((z-125)/20)
+    collar*=1-.85*smooth((abs(x)-4)/4)
+    shoulder=4.65*smooth((155-z)/14)*smooth((z-114)/17)
+    shoulder*=smooth((abs(x)-4)/5)
+    y+=collar+shoulder
+    # The tail curls away from the body at hip height. Leave space for
+    # its base in the centre and for the lateral swing below the skirt.
+    u=smooth((116-z)/43)
+    ridge=23+26*u+2.5*smooth((84-z)/13)-4*smooth((abs(x)-21)/15)
+    layer=smooth((121-z)/17)
+    if layer>0:
+        d=ridge-y
+        y+=layer*.38*(d+(d*d+12)**.5)
+    return y
+
+counts=Counter()
+for group in islands.values():
+    points=[mesh.vertices[i].co.copy() for i in group]
+    low=min(p.z for p in points)
+    if low>=132:continue
+    band=[p for p in points if 104<p.z<126]
+    if not band:band=sorted(points,key=lambda p:p.z)[:max(2,len(points)//5)]
+    if sum(p.y for p in band)/len(band)<0:continue
+    x=sum(p.x for p in band)/len(band)
+    j,u=pair(x)
+    counts[order[j+(u>.5)]]+=1
+    for i,p in zip(group,points):
+        posterior[i]=(j,u)
+        # Let the shoulders clear the first bend, then match the greater
+        # backward sweep of this rig. Only the ends gather toward the centre.
+        t=smooth((152-p.z)/72)
+        s=smooth((112-p.z)/53)
+        p.y+=2.8*smooth((154-p.z)/15)+14.6*t+1.4*s
+        p.x*=1-.047*t-.32*s
+        p.y=clearance(*p)
+        mesh.vertices[i].co=p
+# On a quarter turn the two outer wisps can graze the upper lid even if
+# the extreme poses are clear. Feather their tips away from the eye.
+for i in mobile:
+    if i in posterior:continue
+    p=mesh.vertices[i].co
+    eye=smooth((-p.y-8.1)/.73)*smooth((abs(p.x)-3.25)/.82)*smooth((5.48-abs(p.x))/.9)
+    tip=eye*smooth((163-p.z)/3)*smooth((p.z-157.1)/1.75)
+    p.z+=.49*tip
+    p.x+=(.19 if p.x>=0 else -.19)*tip
+mesh.update()
+print('Rear cards',len(posterior),dict(counts),flush=True)
+assert len(posterior)>100000 and len(counts)==10
+
+def follow(result,key,z,factor):
+    if factor<=.002:return
+    chain=chains[key]
+    k=0
+    while k+1<len(chain) and z<pivots[chain[k+1]].z:k+=1
+    lo=chain[k]
+    if k==len(chain)-1 or z>=pivots[lo].z:
+        result[lo]+=factor
+    else:
+        hi=chain[k+1]
+        f=(pivots[lo].z-z)/(pivots[lo].z-pivots[hi].z)
+        result[lo]+=factor*(1-f)
+        result[hi]+=factor*f
+
+def bind(i,p):
+    if i not in mobile:return {'Root':1.}
+    x,y,z=p
+    a=abs(x)
+    result=defaultdict(float)
+    if i in posterior:
+        j,u=posterior[i]
+        # Finish the head-to-chain crossfade before adding distal pivots.
+        # Two lateral chains times two successive joints fit four UE weights.
+        w=smooth((156.7-z)/7.6)
+        result['Root']=1-w
+        h=z+8.1*smooth((z-128)/21)
+        follow(result,order[j],h,w*(1-u))
+        follow(result,order[j+1],h,w*u)
+    elif y< -3.57 and z<168.2:
+        side='L' if x>=0 else 'R'
+        bangs=.255*smooth((168.2-z)/5)*smooth((z-156.8)/2.6)*smooth((-y-5.6)/2.6)
+        bangs*=smooth((6.45-a)/1.58)
+        temple=.31*smooth((161.2-z)/5.38)*smooth((-y-3.57)/1.83)
+        temple*=smooth((a-4.41)/1.64)*smooth((9.4-a)/2)*smooth((z-138.1)/6.4)
+        inner=smooth((a-.65)/1.02)
+        outer=smooth((a-1.9)/1.58)
+        follow(result,'Ab_Fr_Hair_',z,bangs*(1-inner))
+        follow(result,'Ab_Fr_Hair_'+side+'_Ex_',z,bangs*inner*(1-outer))
+        follow(result,'Ab_Fr_Hair_'+side+'_',z,bangs*outer)
+        follow(result,'Ab_Hair_Side_'+side+'_B_',z,temple)
+        # Keep a fixed root contribution even at the fringe/temple border.
+        result=dict(sorted(result.items(),key=lambda kv:-kv[1])[:3])
+        result['Root']=1-sum(result.values())
+    else:return {'Root':1.}
+    keep={k:v for k,v in result.items() if v>.002}
+    assert 0<len(keep)<=4 and abs(sum(keep.values())-1)<.01,(i,p,keep)
+    return keep
+
+b.context.preferences.filepaths.save_version=0
+b.ops.wm.save_as_mainfile(filepath=str(out/'D-attachments.blend'))
+binding.out=out
+part=binding.export(objects,rig,spec['hair'],hair_space=space,hair_weights=bind,rig_dir=out)
+assert part['triangles']==spec['parts'][2]['triangles']
+spec.update(parts=[part],hair_space=[list(row) for row in space],rear_cards=dict(counts))
+(out/'exports.json').write_text(json.dumps(spec,indent=2))
+(out/'pivots.json').write_text(json.dumps({k:list(v) for k,v in pivots.items()}))

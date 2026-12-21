@@ -1,0 +1,71 @@
+# Build an optional hair module only. Never write to the game installation.
+param([switch]$CheckOnly,[switch]$Preview,
+      [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe',
+      [string]$Engine='C:\GameDev\Unreal\UE_4.26',[string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade')
+$ErrorActionPreference='Stop'
+$root=Split-Path $PSScriptRoot -Parent
+$out="$root\build\Noble67"
+$env:DOTNET_CLI_HOME="$root\.local"
+$env:NUGET_PACKAGES="$root\.local\nuget"
+$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
+$dotnet='dotnet'
+if(Test-Path "$root\.local\sdk\dotnet.exe"){
+    $env:DOTNET_ROOT="$root\.local\sdk"
+    $dotnet="$env:DOTNET_ROOT\dotnet.exe"
+}
+function Read-NobleRig([string]$Mode){
+    & $dotnet run --project "$PSScriptRoot\Reader\Reader.csproj" --no-restore -- $Mode $root $Game
+    if($LASTEXITCODE){throw "Reader failed for $Mode"}
+}
+function Invoke-NobleBlender([string]$File,[string[]]$Flags=@()){
+    & $Blender -b --factory-startup -t 5 --python-exit-code 1 -P "$PSScriptRoot\$File" -- @Flags
+    if($LASTEXITCODE){throw "Blender failed for $File"}
+}
+Read-NobleRig 'noble-rig'
+if(!$CheckOnly){
+    Invoke-NobleBlender 'hair_noble.py'
+    & "$PSScriptRoot\build.ps1" All -Noble -Engine $Engine
+    if($LASTEXITCODE){throw 'Noble cook failed'}
+}
+Read-NobleRig 'noble'
+Invoke-NobleBlender 'check_geometry.py' @('--native','--noble')
+$flags=@('--sequence')
+if($Preview){$flags+='--record'}
+Invoke-NobleBlender 'check_noble.py' $flags
+if($Preview){
+    Invoke-NobleBlender 'hair_studio.py' @('--noble','--sequence')
+    & ffmpeg -nostdin -loglevel error -y -framerate 24 -i "$out\sequence\%03d.png" -frames:v 60 -c:v libx264 -threads 4 -pix_fmt yuv420p -crf 15 -movflags +faststart "$out\Movimento-D.mp4"
+    if($LASTEXITCODE){throw 'Noble preview failed'}
+}
+$src="$out\Stage\WindowsNoEditor\SB\Content\Paks"
+$folder='DragonD_Noble_Experimental'
+$dest=Join-Path $out $folder
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+$expected=@{}
+foreach($ext in 'pak','ucas','utoc'){
+    $file="DragonD_05_Noble_P.$ext"
+    $original="$src\pakchunk8245-WindowsNoEditor.$ext"
+    if((Get-Item -LiteralPath $original).Length -lt 100){throw "Missing data for $ext"}
+    $expected["$folder/$file"]=(Get-FileHash -LiteralPath $original).Hash
+    Copy-Item -LiteralPath $original -Destination "$dest\$file" -Force
+}
+if(@(Get-ChildItem -Force -LiteralPath $dest).Count -ne 3){throw 'Unexpected contents of Noble folder'}
+$zip="$out\D-Noble-Experimental.zip"
+Compress-Archive -LiteralPath $dest -DestinationPath $zip -Force
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive=[IO.Compression.ZipFile]::OpenRead($zip)
+try{
+    foreach($entry in $archive.Entries){
+        $name=$entry.FullName.Replace('\','/')
+        if(!$expected.ContainsKey($name)){throw "Unexpected file $name"}
+        $stream=$entry.Open()
+        try{
+            if((Get-FileHash -InputStream $stream -Algorithm SHA256).Hash -ne $expected[$name]){
+                throw "Archive verification failed for $name"
+            }
+        }finally{$stream.Dispose()}
+        $expected.Remove($name)
+    }
+    if($expected.Count){throw 'Incomplete archive'}
+}finally{$archive.Dispose()}
+Write-Output "Verified 05 hair only. Keep V6.6 modules 01-04. $zip"

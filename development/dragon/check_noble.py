@@ -1,0 +1,157 @@
+"""Stress the cooked D hair with synthetic poses. No game simulation here."""
+from pathlib import Path
+from math import radians, sin, tau
+from mathutils import Matrix
+from mathutils.bvhtree import BVHTree
+import sys, json
+import bpy as b
+import numpy as np
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from landmarks import root, skeleton
+out=root/'build/Noble67'
+rig='EVE_HR_Nikke_02'
+def read(name):return json.loads((out/(name+'.json')).read_text())
+spec=read('exports')
+meta=read('export-'+rig)
+driver=read('rig')
+bones,rest,_=skeleton(rig,out)
+cooked,pose,_=skeleton('export-'+rig,out)
+assert len(bones)==len(cooked)==225
+assert all((a['name'],a['parent'])==(c['name'],c['parent']) for a,c in zip(bones,cooked))
+err=float(np.abs(np.array(rest)-np.array(pose)).max())
+print('Bind error',err)
+assert err<.002
+assert meta['skeleton']==read(rig)['skeleton']
+part=spec['parts'][0]
+files=read('cooked-materials')['files']
+assert [f for f,c in files.items() if c=='pakchunk8245']==[part['path'].replace('/Game/','SB/Content/')+'.uasset']
+shared=json.loads((root/'.local/cooked-materials.json').read_text())['files']
+hair=json.loads((root/'build/face6/cooked-materials.json').read_text())['files']
+for material in part['triangles']:
+    asset=f'SB/Content/DragonD/MI_{material}.uasset'
+    if material in ('Ink','IrisSilk'):assert hair[asset]=='pakchunk8244'
+    else:assert shared[asset]=='pakchunk8241'
+space=Matrix(spec['hair_space']).inverted()
+flip=Matrix.Diagonal((1,-1,1,1))
+pivots=[space@flip@m.translation for m in pose]
+pos=np.fromfile(out/('positions-'+rig+'.bin'),'<f4').reshape(-1,3)
+xyz=(pos*[1,-1,1])@np.array(space.to_3x3()).T+np.array(space.translation)
+indices=np.fromfile(out/('indices-'+rig+'.bin'),'<u4').reshape(-1,3)
+uv=np.fromfile(out/('uv-'+rig+'.bin'),'<f4').reshape(-1,2)
+skin=np.fromfile(out/'weights.bin','u1').reshape(-1,4,2)
+assert len(xyz)==len(skin)==len(uv) and np.isfinite(uv).all() and 0<=uv.min()<=uv.max()<=1
+joint=skin[:,:,0]
+weights=skin[:,:,1]/255
+assert np.allclose(weights.sum(axis=1),1.) and joint.max()<len(bones)
+names=[n['name'] for n in bones]
+assert names[0]=='Root'
+long=np.array([n.startswith('Ab_LongHair') for n in names])
+rear=(weights*long[joint]).sum(axis=1)
+fixed=(weights*(joint==0)).sum(axis=1)
+z=xyz[:,2]
+used={names[i] for i in np.unique(joint) if i}
+assert {n[:-2]+'01' for n in used if n.startswith('Ab_LongHair')}==set(driver['chains'])
+assert all(n[:-2]+'01' in driver['drivers'] for n in used)
+print('Range',xyz.min(axis=0),xyz.max(axis=0),'rear',np.count_nonzero(rear),'rigid below shoulders',np.count_nonzero((z<130)&(rear<.999)))
+front=(fixed<1)&(rear==0)
+print('Front',np.count_nonzero(front),xyz[front].min(axis=0),xyz[front].max(axis=0))
+assert np.all(rear[z<130]>.999) and np.all(fixed[front]>.6)
+back_tri=[]
+front_tri=[]
+ears=[]
+slots={}
+for sec in read('sections-'+rig):
+    path=meta['materials'][sec['slot']]
+    key=path.split('.')[-1].rstrip("'")[3:]
+    assert path==f"MaterialInstanceConstant'/Game/DragonD/MI_{key}.MI_{key}'"
+    start=sec['index']//3
+    tri=indices[start:start+sec['triangles']]
+    slots[key]=slots.get(key,0)+len(tri)
+    if key in ('Auricle','Porcelain'):ears.extend(tri.tolist())
+    if key not in ('Ink','IrisSilk'):
+        assert np.all(fixed[tri]==1),key
+    else:
+        back_tri.extend(tri[(rear[tri]>0).any(axis=1)].tolist())
+        front_tri.extend(tri[front[tri].any(axis=1)].tolist())
+assert slots==part['triangles'] and len(slots)==9
+assert ears and front_tri and back_tri
+ear=BVHTree.FromPolygons(xyz.tolist(),ears,all_triangles=True)
+b.ops.wm.open_mainfile(filepath=str(out/'D-attachments.blend'))
+graph=b.context.evaluated_depsgraph_get()
+targets={n:BVHTree.FromObject(b.data.objects[n],graph) for n in spec['outfit']}
+targets['ears']=ear
+edges=np.array(back_tri,dtype=np.int32)
+i=edges.reshape(-1)
+j=edges[:,[1,2,0]].reshape(-1)
+def lengths(v):return np.linalg.norm(v[i]-v[j],axis=1)
+valid=lengths(xyz)>.05
+i,j=i[valid],j[valid]
+length=lengths(xyz)
+bands=[(rear>0)&(z>=140)&(z<150),(rear>0)&(z>=104)&(z<119),(rear>0)&(z<89)]
+src=np.column_stack([xyz,np.ones(len(z))])
+def test(axis,degrees,frame=None):
+    mats=[]
+    for k,node in enumerate(bones):
+        parent=node['parent']
+        if parent<0:
+            mats.append(Matrix.Identity(4))
+            continue
+        p=pivots[k]
+        angle=0
+        if long[k]:
+            # Stagger the bends across the width and down the chains.
+            depth=int(names[k][-2:])
+            offset=pivots[names.index(names[k][:-2]+'01')].x
+            angle=degrees*(.89+.21*sin(offset*.29+depth*.38))
+            if frame is not None:
+                # Preview a traveling turn. These are author-defined angles,
+                # not the integration parameters of the in-game solver.
+                angle*=sin(frame*tau/60-depth*.125+offset*.037)
+        elif names[k] in used:
+            angle=0 if degrees==0 else (3 if degrees>0 else -3)
+            if frame is not None:angle=1.4*sin(frame*tau/60)
+        turn=Matrix.Rotation(radians(angle),4,axis)
+        mats.append(mats[parent]@Matrix.Translation(p)@turn@Matrix.Translation(-p))
+    m=np.asarray(mats)[:,:3,:]
+    bent=np.zeros_like(xyz)
+    for k in range(4):
+        bent+=np.einsum('ijk,ik->ij',m[joint[:,k]],src)*weights[:,k,None]
+    delta=np.linalg.norm(bent-xyz,axis=1)
+    assert np.isfinite(bent).all() and delta[fixed==1].max()<1e-6
+    mm=[round(float(np.median(delta[band]))*10,2) for band in bands]
+    stretch=np.percentile(lengths(bent)/length,[.1,99.9,100]).round(4).tolist()
+    verts=bent.tolist()
+    back=BVHTree.FromPolygons(verts,back_tri,all_triangles=True)
+    hits={n:len(h) for n,t in targets.items() if (h:=back.overlap(t))}
+    fringe=BVHTree.FromPolygons(verts,front_tri,all_triangles=True)
+    if fringe.overlap(ear):hits['front-ear']=len(fringe.overlap(ear))
+    for sign in (-1,1):
+        for x in (1.81,2.1,2.65,3.18,3.45,3.87,4.12):
+            for h in (158.97,159.24,159.63):
+                if fringe.ray_cast((sign*x,-8.12,h),(0,-1,0))[0] is not None:hits['eyes']=1
+    print(axis,degrees,'mm',mm,'stretch',stretch,'contact',hits,flush=True)
+    if frame is not None:
+        assert not hits and stretch[0]>.85 and stretch[1]<1.15
+        if '--record' in sys.argv:np.save(out/'sequence'/f'{frame:03}.npy',bent.astype('<f4'))
+        return dict(frame=frame,median_mm=mm,edge_ratio=stretch,contacts=hits)
+    if axis=='Y':np.save(out/('pose-'+str(degrees)+'.npy'),bent.astype('<f4'))
+    if not degrees:assert delta.max()<.0001
+    elif axis in 'XY':assert 0<mm[0]<mm[1]<mm[2]
+    return dict(axis=axis,angle=degrees,median_mm=mm,edge_ratio=stretch,contacts=hits)
+
+poses=[test('Y',0)]
+for axis,angle in [('Y',1.5),('X',.68),('Z',1.05)]:
+    for direction in (-1,1):poses.append(test(axis,direction*angle))
+report=dict(vertices=len(z),triangles=len(indices),bind_error=err,chains=len(driver['chains']),
+            rear_vertices=int(np.count_nonzero(rear)),front_vertices=int(front.sum()),
+            cards=sum(spec['rear_cards'].values()),poses=poses)
+(out/'check.json').write_text(json.dumps(report,indent=2))
+assert all(not p['contacts'] and .85<p['edge_ratio'][0] and p['edge_ratio'][1]<1.15 for p in poses)
+print('Noble hair, rest and six artificial stress poses PASS')
+
+if '--sequence' in sys.argv:
+    (out/'sequence').mkdir(exist_ok=True)
+    report['cycle']=[test('Y',1.5,frame) for frame in range(60)]
+    (out/'check.json').write_text(json.dumps(report,indent=2))
+    print('60 controlled bends PASS')

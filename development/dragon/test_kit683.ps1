@@ -1,8 +1,12 @@
 # Exercise the real builder and switcher against tiny, isolated fixtures only.
+param([switch]$Refit684)
+$current=if($Refit684){'84'}else{'83'}
+$body=if($Refit684){'83'}else{'68'}
+$hair=if($Refit684){'83'}else{'82'}
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $build=Join-Path (Split-Path $PSScriptRoot -Parent) 'build'
-$kit=Join-Path $build ('test-683-'+[guid]::NewGuid().ToString('N'))
+$kit=Join-Path $build ("test-6$current-"+[guid]::NewGuid().ToString('N'))
 $mock="$kit\simulacao"
 $main="$mock\DragonD_Experimental"
 $noble="$mock\DragonD_Noble_Experimental"
@@ -12,44 +16,45 @@ import csv
 from pathlib import Path
 import sys
 sys.path.insert(0, sys.argv[1])
-from kit683 import MODULES, digest, prepare
+from kit683 import MODULES, REFIT_MODULES, digest, prepare
+refit = '$current' == '84'
 kit = Path(sys.argv[2])
 kit.mkdir()
 previous = kit / 'fixtures'
 manifest = previous / 'hashes.csv'
 outfit, noble = kit / 'outfit', kit / 'noble'
 rows = []
-for version, modules in MODULES.items():
+for version, modules in (REFIT_MODULES if refit else MODULES).items():
     for module in modules:
         folder = previous / version
         if version == '67':
             folder = kit / 'immutable'
-        if version == '83':
+        if version == '$current':
             folder = outfit if module == '02_Outfit' else noble
         folder.mkdir(parents=True, exist_ok=True)
         for ext in ('pak', 'ucas', 'utoc'):
             name = 'DragonD_' + module + '_P.' + ext
             f = folder / name
             f.write_bytes(((version if ext != 'pak' else '') + name).encode('ascii'))
-            if version != '83':
+            if version != '$current':
                 rows.append([version + '/' + name, digest(f)])
 with manifest.open('w', encoding='ascii', newline='') as stream:
     csv.writer(stream).writerows([['Id','Hash'], *rows])
-for tag, args in [('old02', (previous / '68', noble)), ('old05', (outfit, previous / '82'))]:
+for tag, args in [('old02', (previous / '$body', noble)), ('old05', (outfit, previous / '$hair'))]:
     (kit / tag).mkdir()
     try:
-        prepare(kit / tag, previous, *args, digest(manifest))
+        prepare(kit / tag, previous, *args, digest(manifest), refit=refit)
     except ValueError as error:
         if 'content still present' not in str(error):
             raise
     else:
         raise RuntimeError('Stale payload passed the builder')
-prepare(kit, previous, outfit, noble, digest(manifest))
+prepare(kit, previous, outfit, noble, digest(manifest), refit=refit)
 "@ | python -B - $PSScriptRoot $kit
 if($LASTEXITCODE){throw 'Fixture assembly failed'}
 foreach($folder in $main,$noble){[void][IO.Directory]::CreateDirectory($folder)}
-Copy-Item -Path "$kit\immutable\*","$kit\fixtures\68\*","$kit\fixtures\82\DragonD_04_*" -Destination $main
-Copy-Item -Path "$kit\fixtures\82\DragonD_05_*" -Destination $noble
+Copy-Item -Path "$kit\immutable\*","$kit\fixtures\$body\DragonD_02_*","$kit\fixtures\82\DragonD_04_*" -Destination $main
+Copy-Item -Path "$kit\fixtures\$hair\DragonD_05_*" -Destination $noble
 [IO.File]::WriteAllText("$mock\other-mod.txt",'sentinel')
 $hashes=@{}
 Import-Csv -LiteralPath "$kit\dados\hashes.csv" | ForEach-Object {$hashes[$_.Id]=$_.Hash}
@@ -81,26 +86,26 @@ function Test-DragonBlock($Match){
     Write-Output "PASS blocked $Match"
 }
 [void][IO.Directory]::CreateDirectory("$kit\ensaio")
-Test-DragonFixture Estado 68 82 0
-Test-DragonFixture Teste 83 83 6
-Test-DragonFixture Teste 83 83 0
-Test-DragonFixture Cabelo 68 83 3
-Test-DragonFixture Roupa 83 82 6
-Test-DragonFixture Teste 83 83 3
-Test-DragonFixture Voltar 68 82 6
-Test-DragonFixture Cabelo 68 83 3
-Test-DragonFixture Voltar 68 82 3
-Test-DragonFixture Roupa 83 82 3
-Test-DragonFixture Voltar 68 82 3
-Test-DragonFixture Voltar 68 82 0
+Test-DragonFixture Estado $body $hair 0
+Test-DragonFixture Teste $current $current 6
+Test-DragonFixture Teste $current $current 0
+Test-DragonFixture Cabelo $body $current 3
+Test-DragonFixture Roupa $current $hair 6
+Test-DragonFixture Teste $current $current 3
+Test-DragonFixture Voltar $body $hair 6
+Test-DragonFixture Cabelo $body $current 3
+Test-DragonFixture Voltar $body $hair 3
+Test-DragonFixture Roupa $current $hair 3
+Test-DragonFixture Voltar $body $hair 3
+Test-DragonFixture Voltar $body $hair 0
 # A read lock on a later file forces a rollback after module 02 has moved.
 $handle=[IO.File]::Open("$noble\DragonD_05_Noble_P.ucas",'Open','Read','Read')
 try{Test-DragonBlock 'Move'}finally{$handle.Dispose()}
-Confirm-DragonFixture 68 82
-$corrupt="$kit\dados\83\DragonD_05_Noble_P.utoc"
+Confirm-DragonFixture $body $hair
+$corrupt="$kit\dados\$current\DragonD_05_Noble_P.utoc"
 [IO.File]::WriteAllText($corrupt,'invalid')
 Test-DragonBlock 'Arquivo inválido'
-Confirm-DragonFixture 68 82
+Confirm-DragonFixture $body $hair
 Copy-Item -LiteralPath "$kit\noble\DragonD_05_Noble_P.utoc" -Destination $corrupt -Force
 foreach($key in '01_Materials','03_Face','04_Hair'){
     $name="DragonD_$($key)_P.ucas"
@@ -110,7 +115,7 @@ foreach($key in '01_Materials','03_Face','04_Hair'){
     if((Get-Content -LiteralPath "$main\$name") -ne 'custom'){throw "Custom $key changed"}
     Copy-Item -LiteralPath $original -Destination $main -Force
 }
-Confirm-DragonFixture 68 82
+Confirm-DragonFixture $body $hair
 [IO.File]::WriteAllText("$main\unknown.txt",'extra')
 Test-DragonBlock 'Conteúdo inesperado'
 if((Get-Content -LiteralPath "$main\unknown.txt") -ne 'extra'){throw 'Unexpected data removed'}

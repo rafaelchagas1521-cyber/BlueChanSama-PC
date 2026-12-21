@@ -1,5 +1,5 @@
 # Editor-only build. No game writes. Run from the project folder.
-param([switch]$CheckOnly,[switch]$Waist,
+param([switch]$CheckOnly,[switch]$Waist,[switch]$Sides,
       [string]$Engine='C:\GameDev\Unreal\UE_4.26',
       [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade',
       [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe')
@@ -10,7 +10,8 @@ $env:DOTNET_CLI_HOME="$root\.local"
 $env:NUGET_PACKAGES="$root\.local\nuget"
 $env:DOTNET_ROOT="$root\.local\sdk"
 $dotnet="$env:DOTNET_ROOT\dotnet.exe"
-$name=if($Waist){'Flux683'}else{'Flux682'}
+if($Sides){$Waist=$true}
+$name=if($Sides){'Flux684'}elseif($Waist){'Flux683'}else{'Flux682'}
 $out="$root\build\$name"
 $profile=$name.ToLowerInvariant()
 $buildFlags=@{$name=$true}
@@ -37,7 +38,7 @@ if(!$CheckOnly){
     if($LASTEXITCODE){throw 'Hair export failed'}
     & "$PSScriptRoot\build.ps1" All -Engine $Engine @buildFlags
     if($LASTEXITCODE){throw 'Noble cook failed'}
-    # The 683 kit reuses the installed 04 unchanged.
+    # The 683 and 684 kits reuse the installed 04 unchanged.
     if(!$Waist){
     $surfaces="$root\build\Ears682\surfaces"
     [void][IO.Directory]::CreateDirectory($surfaces)
@@ -52,6 +53,7 @@ Get-Content "$out\read.log" -Tail 6
 & $blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/check_geometry.py -- --native --noble "--$profile" *> "$out\geo.log"
 Get-Content "$out\geo.log" -Tail 9
 if($LASTEXITCODE){throw 'Cooked geometry mismatch'}
+if($Sides -and !(Test-Path "$root\build\Outfit684\D-attachments.blend")){throw 'Prepare the matching V6.8.4 costume first'}
 foreach($m in 'new','old'){
     $flags=@("--$profile",'--sequence')
     if($m -eq 'old'){$flags+='--oldbody'}

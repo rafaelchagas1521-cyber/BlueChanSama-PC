@@ -1,5 +1,7 @@
+param([switch]$Refit684,[switch]$BuildOnly)
+$version=if($Refit684){'Outfit684'}else{'Outfit683'}
 $ErrorActionPreference='Stop'
-$here=Join-Path (Split-Path $PSScriptRoot -Parent) 'build\Outfit683\Reader'
+$here=Join-Path (Split-Path $PSScriptRoot -Parent) "build\$version\Reader"
 New-Item -ItemType Directory -Path $here -Force | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot/Reader/Reader.csproj" -Destination $here
 Copy-Item -LiteralPath "$PSScriptRoot/outfit683.cs" -Destination (Join-Path $here 'Program.cs')
@@ -11,5 +13,5 @@ $env:NUGET_PACKAGES=Join-Path (Split-Path $PSScriptRoot -Parent) '.local\nuget'
 $cli=Join-Path $env:DOTNET_ROOT 'dotnet.exe'
 & $cli restore $here --source $env:NUGET_PACKAGES -p:NuGetAudit=false
 if($LASTEXITCODE){throw "restore failed"}
-if ($args -contains '-BuildOnly') { & $cli build --no-restore $here } else { & $cli run --no-restore --project $here -- (Split-Path $PSScriptRoot -Parent) }
+if ($BuildOnly) { & $cli build --no-restore $here } else { & $cli run --no-restore --project $here -- (Split-Path $PSScriptRoot -Parent) $version }
 if($LASTEXITCODE){throw "validation failed"}

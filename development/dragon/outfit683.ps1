@@ -1,9 +1,10 @@
-param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26')
+param([ValidateSet('Import','Cook','All')]$Mode='All',[switch]$Refit684,[string]$Engine='C:\GameDev\Unreal\UE_4.26')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$workspace=Join-Path $root 'build\Outfit683'
+$version=if($Refit684){'Outfit684'}else{'Outfit683'}
+$workspace=Join-Path $root "build\$version"
 $archive=Join-Path $workspace 'Stage'
-& "$PSScriptRoot\build.ps1" -Mode $Mode -Engine $Engine -Outfit683
+& "$PSScriptRoot\build.ps1" -Mode $Mode -Engine $Engine -Outfit683:(!$Refit684) -Outfit684:$Refit684
 if($Mode -eq 'Import'){return}
 $stage=Join-Path $archive 'WindowsNoEditor\SB\Content\Paks'
 $dest=Join-Path $workspace 'DragonD_Experimental'

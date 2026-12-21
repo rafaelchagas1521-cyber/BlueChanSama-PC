@@ -9,13 +9,14 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from landmarks import root, skeleton
-waist='--flux683' in sys.argv
+sides='--flux684' in sys.argv
+waist=sides or '--flux683' in sys.argv
 flux='--flux682' in sys.argv or waist
 a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 if flux:
-    out=root/('build/Flux683' if waist else 'build/Flux682')
+    out=root/('build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
     rig='EVE_HR_Nikke_02'
 source='EVE_HR_Nier_03' if flux else rig
 def read(name):return json.loads((out/(name+'.json')).read_text())
@@ -129,6 +130,9 @@ for sec in read('sections-'+rig):
 assert slots==part['triangles'] and len(slots)==(13 if flux else 9)
 assert ears and front_tri and back_tri
 ear=BVHTree.FromPolygons(xyz.tolist(),ears,all_triangles=True)
+if sides and '--oldbody' not in sys.argv:
+    import check_coverage684
+    check_coverage684.check(out,xyz,indices,ear)
 # Compare the long layers using the same reference samples even when
 # additional short side locks move with the back. Collision, run impulse,
 # edge stretch and clearance tests still cover both sets of ribbons.
@@ -143,7 +147,8 @@ if waist:
     falling=falling&sheets
 scene=root/'build/history/v6.7-preserved/face' if '--oldbody' in sys.argv else out
 if waist:
-    scene=root/('build/face6' if '--oldbody' in sys.argv else 'build/Outfit683')
+    if sides:scene=root/('build/Outfit683' if '--oldbody' in sys.argv else 'build/Outfit684')
+    else:scene=root/('build/face6' if '--oldbody' in sys.argv else 'build/Outfit683')
     # A2's lower pivots are close to the waistband. No vertex should
     # have to sweep through empty space far beyond the final joint.
     assert 100<z.min()<107

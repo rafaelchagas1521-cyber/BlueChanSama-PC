@@ -4,6 +4,25 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## V6.8.4 · topo, laterais, cotovelos e proporções da D
+
+Use **Noble Elegance** com **Planet Diving Suit (7th)** para testar o contato com os braços. O YoRHa Type A No.2 continua original. A D usa o material e o controle de movimento do A2 como dependências locais. A malha é própria. Mantive a altura das pontas na cintura, os coques, os chifres e as orelhas.
+
+Compare no Blender a V6.8.3 à esquerda e a V6.8.4 à direita. A iluminação e os materiais são de prévia. O oval claro substitui a cabeça nas imagens de cabelo.
+
+[Topo](build/Flux684/Topo-683-684.png) · [Abertura da orelha](build/Flux684/Lateral-683-684.png) · [Dorso das mãos](build/Hands684/Dorso-683-684.png) · [Palmas](build/Hands684/Palma-683-684.png) · [Roupa de frente](build/Outfit684/Roupa-0.png) · [Costas](build/Outfit684/Roupa-145.png)
+
+Com o jogo fechado, abra o [seletor V6.8.4](build/Teste-V6.8.4/Escolher.cmd). Cada opção define os dois módulos. O seletor verifica os arquivos e guarda uma cópia dos módulos trocados. Use a opção 4 antes de reutilizar o seletor anterior.
+
+| Opção | Noble | Roupa |
+| --- | --- | --- |
+| 1 · Testar os dois | V6.8.4 | V6.8.4 |
+| 2 · Só cabelo | V6.8.4 | V6.8.3 |
+| 3 · Só roupa | V6.8.3 | V6.8.4 |
+| 4 · Voltar à V6.8.3 | V6.8.3 | V6.8.3 |
+
+Na corrida, observe o cotovelo de cada lado ao acelerar, frear e virar. O [teste local do NvCloth](build/Collision684/elbow684.json) simula o contato com os braços. A resposta depende de o jogo enviar os volumes de colisão ao cabelo. Confira também a raiz atrás de cada coque e a costura interna da manga na axila, que ainda pode ter um pequeno recorte com o braço levantado.
+
 ## V6.8.3 · Noble até a cintura e ajuste do vestido
 
 Selecione **Noble Elegance** e **Planet Diving Suit (7th)**. Para comparar a queda do cabelo, troque para o **YoRHa Type A No.2** original na mesma iluminação. Os dois penteados precisam estar disponíveis no jogo.

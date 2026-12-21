@@ -35,7 +35,7 @@ static class CheckLayers
                 $"Expected reference to {path} ({key}), found {token}");
     }
 
-    static object Settings(JToken config, int layer)
+    static object Settings(JToken config, int layer, bool arms)
     {
         double Scalar(string name, double expected, double fallback = double.NaN)
         {
@@ -51,8 +51,8 @@ static class CheckLayers
         return new {
             damping = Vector("Damping", d, d),
             gravity = Scalar("GravityScale", .6 + .2 * layer, 1), // default is omitted on layer 2
-            thickness = Scalar("CollisionThickness", layer == 0 ? 1.2 : layer == 1 ? .8 : .5),
-            solverHz = Scalar("SolverFrequency", 60),
+            thickness = Scalar("CollisionThickness", layer == 0 || (arms && layer == 1) ? 1.2 : layer == 1 ? .8 : .5),
+            solverHz = Scalar("SolverFrequency", arms && layer == 1 ? 90 : 60),
             stiffnessHz = Scalar("StiffnessFrequency", 150),
             shear = new[] { Scalar("ShearConstraint.Stiffness", .1),
                 Scalar("ShearConstraint.StiffnessMultiplier", .1), Scalar("ShearConstraint.StretchLimit", .1) },
@@ -186,13 +186,25 @@ static class CheckLayers
                 var config = Resolve(Read(cloth, "ClothConfigs").Single(c => (string?)c["Key"] == "ClothConfigNv")["Value"]!);
                 Require(config.ExportType == "ClothConfigNv" && config.Outer?.Name == cloth.Name, $"Invalid config for {cloth.Name}");
                 stage = name + " parameters";
-                var settings = Settings(JToken.Parse(JsonConvert.SerializeObject(config))["Properties"]!, layer);
+                var settings = Settings(JToken.Parse(JsonConvert.SerializeObject(config))["Properties"]!, layer, Path.GetFileName(work) == "Flux684");
                 stage = name + " topology";
                 var lod = Read(cloth, "LodData").Single();
                 var physical = lod["PhysicalMeshData"]!;
                 var topology = Topology(physical, binding);
                 CheckWeights(cloth, physical, mesh);
-                layers.Add(new { name, materialPath, asset = cloth.Name, index, section.NumVertices, settings, topology });
+                bool? useParent = null;
+                int? localBones = null;
+                if (Path.GetFileName(work) == "Flux684")
+                {
+                    stage = name + " parent collisions";
+                    useParent = (bool)Read(cloth, "bUseAttachParentCollisions");
+                    var master = Read(cloth, "UsedMasterBoneIndices").Values<bool>().ToArray();
+                    localBones = master.Length;
+                    Require(useParent == true && master.Length == Read(cloth, "UsedBoneIndices").Count()
+                        && master.All(x => !x), "Expected body collisions and hair-local bones");
+                }
+                layers.Add(new { name, materialPath, asset = cloth.Name, index, section.NumVertices,
+                    settings, topology, useParent, localBones });
                 Console.WriteLine($"{name} {JsonConvert.SerializeObject(topology)}");
             }
             Report(new { ok = true, slot = Noble.PathName, driver = Driver + "." + A2.Id + "_AnimBP_C", skeleton = Skeleton, parent = Material, files, layers });

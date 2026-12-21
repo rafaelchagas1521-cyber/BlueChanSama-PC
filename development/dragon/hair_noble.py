@@ -7,7 +7,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry import *
 import binding
 
-waist='--flux683' in sys.argv
+sides='--flux684' in sys.argv
+waist=sides or '--flux683' in sys.argv
 flux='--flux682' in sys.argv or waist
 flow_mode='--flow' in sys.argv
 base=root/'build/face6'
@@ -15,7 +16,7 @@ a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 if flux:
     import ears682,flux682
-    out=root/('build/Flux683' if waist else 'build/Flux682')
+    out=root/('build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
     ears682.write_maps(out/'surfaces')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 spec=json.loads((base/'exports.json').read_text())
@@ -153,7 +154,7 @@ for group in islands.values():
             p.y+=(.68*flow+.46*layer)*f+1.96*smooth((114-p.z)/17)*smooth((p.z-62)/16)*smooth((23-abs(p.x))/10)
         mesh.vertices[i].co=p
 if flux:
-    mobile,posterior=flux682.rebuild(objects['Hair'],discard,pair,waist)
+    mobile,posterior=flux682.rebuild(objects['Hair'],discard,pair,waist,driver['fall'] if sides else None)
     mesh=objects['Hair'].data
     D['Hair']=([],[],[],[],[(0,len(mesh.vertices),'head')])
     flux682.check_rest(objects['Hair'],spec['outfit'])

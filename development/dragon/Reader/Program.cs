@@ -7,12 +7,12 @@ using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.MappingsProvider.Usmap;
 
-if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "native" or "motion" or "noble-rig" or "noble" or "flux682" or "flux683" or "a2-rig" or "a2"))
-    throw new ArgumentException("Expected source|build|maps|fit-face|native|motion|noble-rig|noble|flux682|flux683|a2-rig|a2, project directory and game path");
+if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "native" or "motion" or "noble-rig" or "noble" or "flux682" or "flux683" or "flux684" or "a2-rig" or "a2"))
+    throw new ArgumentException("Expected source|build|maps|fit-face|native|motion|noble-rig|noble|flux682|flux683|flux684|a2-rig|a2, project directory and game path");
 var motion=args[0]=="motion";
 var native = args[0]=="native" || motion;
-var flux=args[0] is "flux682" or "flux683";
-var fluxDir=args[0]=="flux683" ? "build/Flux683" : "build/Flux682";
+var flux=args[0] is "flux682" or "flux683" or "flux684";
+var fluxDir=args[0]=="flux684" ? "build/Flux684" : args[0]=="flux683" ? "build/Flux683" : "build/Flux682";
 var noble=flux || args[0] is "noble-rig" or "noble";
 var a2=args[0] is "a2-rig" or "a2";
 var hairAddon=noble || a2;
@@ -176,4 +176,9 @@ foreach (var target in targets)
     File.WriteAllText(Path.Combine(local, dest), Newtonsoft.Json.JsonConvert.SerializeObject(data));
     Console.WriteLine($"{id}: {s.FinalRefBoneInfo.Length} bones, {mesh.SkeletalMaterials.Length} slots");
     if(flux)CheckLayers.Check(provider,work);
+    if(args[0]=="flux684")
+    {
+        using var installed=OpenPaks(Path.Combine(args[2],"SB/Content/Paks"));
+        Scalp.Measure(installed,work);
+    }
 }

@@ -5,7 +5,8 @@ from mathutils.bvhtree import BVHTree
 
 WAIST_COUNTS=(106,78,40)
 
-def rebuild(ob, discard, pair, waist=False):
+def rebuild(ob, discard, pair, waist=False, profile=None):
+    if profile:from coverage684 import tuck,drape
     # Retain the swept temples, plaits, hairline and cap. Replace the whole
     # old tubular fall, including its wisps, so there is no stiff under-layer.
     mesh=ob.data
@@ -174,6 +175,7 @@ def rebuild(ob, discard, pair, waist=False):
                 start=len(vs)
                 for sign in (-1,1):
                     co=(x+sign*half*cos(turn),y+sign*half*sin(turn),z+sign*curl*.13)
+                    if profile and row<2:co=tuck(*co,1. if row==0 else .36)
                     vs.append(co)
                     rear[len(vs)-1]=(j,f,sin(seed),layer)
                 if row:
@@ -183,6 +185,9 @@ def rebuild(ob, discard, pair, waist=False):
                     v0=1-(top+(tail-top)*(row-1)/(n-1))
                     v1=1-(top+(tail-top)*t)
                     uv.extend([(left,v0),(right,v0),(right,v1),(left,v1)])
+    added=0
+    if profile:
+        added=drape(vs,fs,idx,uv,mats,rear,pair,profile)
     new=b.data.meshes.new('D-Noble-Fall')
     new.from_pydata(vs,[],fs)
     for mat in mats:new.materials.append(mat)
@@ -191,7 +196,7 @@ def rebuild(ob, discard, pair, waist=False):
     layer=new.uv_layers.new(name='UVMap')
     layer.data.foreach_set('uv',[a for pair_uv in uv for a in pair_uv])
     new.update()
-    assert not new.validate() and len(new.vertices)==old+sum(i>=old for i in rear)
+    assert not new.validate() and len(new.vertices)==old+added+sum(i>=old for i in rear)
     ob.data=new
     print('Flow layers',old,len(rear),len(fs),flush=True)
     return front|set(rear),rear

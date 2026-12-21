@@ -17,10 +17,10 @@ $groups=[ordered]@{
 }
 $versions=@{
     '01_Materials'=@('67')
-    '02_Outfit'=@('68','83')
+    '02_Outfit'=@('@OLD_BODY@','@CURRENT@')
     '03_Face'=@('67')
     '04_Hair'=@('82')
-    '05_Noble'=@('82','83')
+    '05_Noble'=@('@OLD_HAIR@','@CURRENT@')
 }
 $extensions='pak','ucas','utoc'
 function Confirm-DragonPath([string]$Path){
@@ -61,7 +61,7 @@ function Get-DragonState {
     return $current
 }
 function Show-DragonState($State){
-    $labels=@{'67'='V6.7';'68'='V6.8';'82'='V6.8.2';'83'='V6.8.3'}
+    $labels=@{'67'='V6.7';'68'='V6.8';'82'='V6.8.2';'83'='V6.8.3';'84'='V6.8.4'}
     foreach($key in '02_Outfit','03_Face','04_Hair','05_Noble'){
         Write-Host ('  {0,-14} {1}' -f $key,$labels[$State[$key]])
     }
@@ -88,10 +88,10 @@ Write-Host 'D | Estado atual'
 Show-DragonState $state
 if($Modo -eq 'Menu'){
     Write-Host @"
-1   Testar cabelo Noble e roupa V6.8.3
+1   Testar cabelo Noble e roupa @NEW_VERSION@
 2   Só cabelo novo com a roupa anterior
 3   Só roupa nova com o Noble anterior
-4   Voltar ao conjunto V6.8.2
+4   Voltar ao conjunto @OLD_VERSION@
 0   Sair sem mudar nada
 "@
     $choice=Read-Host 'Escolha'
@@ -101,8 +101,8 @@ if($Modo -eq 'Menu'){
 if($Modo -eq 'Estado'){return}
 $want=$state.Clone()
 # Each choice is an exact profile so A/B comparisons work in either order.
-$want['02_Outfit']=if($Modo -in 'Teste','Roupa'){'83'}else{'68'}
-$want['05_Noble']=if($Modo -in 'Teste','Cabelo'){'83'}else{'82'}
+$want['02_Outfit']=if($Modo -in 'Teste','Roupa'){'@CURRENT@'}else{'@OLD_BODY@'}
+$want['05_Noble']=if($Modo -in 'Teste','Cabelo'){'@CURRENT@'}else{'@OLD_HAIR@'}
 $changed=@('02_Outfit','05_Noble' | Where-Object {$want[$_] -ne $state[$_]})
 if(!$changed.Count){Write-Host 'A seleção já está ativa.';return}
 Confirm-GameClosed
@@ -134,7 +134,7 @@ $jobs=foreach($folder in $groups.Keys){
 # File moves keep the shared materials, face and all unselected trios in place.
 # Share a lock with the V6.8.2 switcher.
 $lockName='Local\DragonD_682'
-if($Simular){$lockName+='_Teste683'}
+if($Simular){$lockName+='_Teste6@CURRENT@'}
 $lock=[Threading.Mutex]::new($false,$lockName)
 $held=$false
 try{

@@ -10,7 +10,7 @@
 #include "Rendering/SkeletalMeshModel.h"
 #include "Rendering/SkeletalMeshLODModel.h"
 IMPLEMENT_MODULE(FDefaultModuleImpl, DragonCloth)
-bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool bWaist)
+bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool bWaist, bool bArms)
 {
     if (!Mesh || !Driver || !Driver->IsChildOf(UAnimInstance::StaticClass())) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
     if (Mesh->GetName()!=TEXT("EVE_HR_Nikke_02") || Mesh->MeshClothingAssets.Num()) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
@@ -64,8 +64,10 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool b
         if (!C) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
         C->Damping=FVector(.5f+.05f*L);
         C->GravityScale=.6f+.2f*L;
-        C->CollisionThickness=L==0?1.2f:(L==1?.8f:.5f);
-        C->SolverFrequency=60.f;
+        // Swept elbow tests also check the space between the particles.
+        // Give the middle layer the same clearance as the outer strands.
+        C->CollisionThickness=(L==0 || (bArms && L==1))?1.2f:(L==1?.8f:.5f);
+        C->SolverFrequency=(bArms && L==1)?90.f:60.f;
         C->StiffnessFrequency=150.f;
         C->ShearConstraint.Stiffness=.1f;
         C->ShearConstraint.StiffnessMultiplier=.1f;

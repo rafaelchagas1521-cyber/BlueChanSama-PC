@@ -11,13 +11,15 @@ noble='Noble67' in Path(u.Paths.project_dir()).resolve().parts
 if noble:work=root/'build/Noble67'
 a2='A268' in Path(u.Paths.project_dir()).resolve().parts
 if a2:work=root/'build/A268'
-waist='Flux683' in Path(u.Paths.project_dir()).resolve().parts
+sides='Flux684' in Path(u.Paths.project_dir()).resolve().parts
+waist=sides or 'Flux683' in Path(u.Paths.project_dir()).resolve().parts
 flux=waist or 'Flux682' in Path(u.Paths.project_dir()).resolve().parts
 if flux:
     noble=True
-    work=root/('build/Flux683' if waist else 'build/Flux682')
+    work=root/('build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
 outfit683='Outfit683' in Path(u.Paths.project_dir()).resolve().parts
-if outfit683:work=root/'build/Outfit683'
+outfit684='Outfit684' in Path(u.Paths.project_dir()).resolve().parts
+if outfit683 or outfit684:work=root/('build/Outfit684' if outfit684 else 'build/Outfit683')
 spec=json.loads((work/'exports.json').read_text())
 lib=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
@@ -177,7 +179,7 @@ def model(part):
     sk=load(skpath)
     ui=u.FbxImportUI()
     setprops(ui,automated_import_should_detect_type=False,import_mesh=True,import_as_skeletal=True,
-             import_materials=False,import_textures=False,import_animations=False,create_physics_asset=False,
+             import_materials=False,import_textures=False,import_animations=False,create_physics_asset=outfit684,
              mesh_type_to_import=u.FBXImportType.FBXIT_SKELETAL_MESH)
     if sk:ui.set_editor_property('skeleton',sk)
     options=ui.get_editor_property('skeletal_mesh_import_data')
@@ -190,6 +192,19 @@ def model(part):
         save(skeleton)
         if not lib.rename_loaded_asset(skeleton,skpath):raise RuntimeError('Skeleton '+skpath)
     save(skeleton)
+    if outfit684:
+        # Only retain a reference. Editor-generated stand-ins belong to
+        # the excluded chunk, never to the two shipped costume meshes.
+        physics=ob.get_editor_property('physics_asset')
+        if not physics:raise RuntimeError('Physics stand-in unavailable: '+path)
+        dest=path+('_Physics' if part['name']=='CH_P_EVE_09' else '_PhysicsAsset')
+        save(physics)
+        if physics.get_path_name().split('.')[0]!=dest:
+            if not lib.rename_loaded_asset(physics,dest):raise RuntimeError(dest)
+        assert physics.get_path_name().split('.')[0]==dest
+        parents[dest]=physics
+        save(physics)
+        u.log('D_BODY_PHYSICS '+dest)
     slots=list(ob.get_editor_property('materials'))
     names=[]
     for index,slot in enumerate(slots):
@@ -214,8 +229,8 @@ def label(chunk,name,assets):
     setprops(item,rules=rules,explicit_assets=assets,label_assets_in_my_directory=False)
     save(item)
     u.log('D_LABEL '+str(chunk)+' '+str(len(assets)))
-if outfit683:
-    assert len(spec['parts'])==2 and spec['fit']=='683'
+if outfit683 or outfit684:
+    assert len(spec['parts'])==2 and spec['fit']==('684' if outfit684 else '683')
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
     mats={}
     for name in sorted({m for part in spec['parts'] for m in part['triangles']}):
@@ -278,7 +293,8 @@ elif noble or a2:
         driver=asset(original+'/EVE_HR_Nier_03_AnimBP',u.AnimBlueprint,factory)
         save(driver)
         shared_proxies.extend([driver,sk])
-        if not u.DragonClothLibrary.bind_layers(hair,u.load_class(None,driver.get_path_name()+'_C'),waist):
+        options=(waist, True) if sides else (waist,)
+        if not u.DragonClothLibrary.bind_layers(hair,u.load_class(None,driver.get_path_name()+'_C'),*options):
             raise RuntimeError('Unable to bind all three D layers')
         save(hair)
     label(8240,'EditorReferences',list(parents.values())+shared_proxies)

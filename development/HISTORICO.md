@@ -1,5 +1,32 @@
 # Histórico curto de implementação
 
+## V6.8.4 · cobertura do cabelo, contato com os braços e ajustes do corpo
+
+- O Noble tem malha própria. As larguras e profundidades por altura do YoRHa A2 orientam o topo. As raízes das 224 mechas longas entram sob a cobertura. O topo ganhou 192 mechas e a ligação com os coques ganhou 54. As laterais e a nuca receberam mais 198, das quais 94 acompanham o movimento abaixo das orelhas. O material e o controle de movimento do A2 são referências locais. A opção YoRHa permanece intacta.
+- No ângulo de 68° da prévia, o centro de 57 raízes ficava exposto na V6.8.3. Na nova malha, as duas bordas e o centro de todas as 224 raízes ficaram cobertos em cinco vistas. Na geometria do pacote, foram testadas 1.568 amostras atrás das orelhas e 400 nas têmporas por cabeça em cinco ângulos. Nas duas variantes de cabeça, nenhuma ficou exposta. O cabelo não interceptou as orelhas. Esses testes geométricos ignoram a transparência do material.
+- Os módulos 02 e 05 incluem, respectivamente, referências à física do corpo e pedidos de colisão com o componente pai nas três camadas. O teste do NvCloth usou seis trajetórias sintéticas de 121 quadros com a cabeça parada, 11.736 partículas e 11.288 triângulos. Sem cápsulas, 16.981 amostras de partículas ficaram dentro dos braços. Com as cápsulas, nenhuma partícula ou triângulo físico atravessou o limite nos 18 casos. O teste injeta os volumes no simulador. Só o jogo permite verificar a entrega desses volumes e o resultado na animação de corrida. As camadas longas também passaram em sete poses, dois impulsos e 60 quadros de flexão com as duas versões da roupa.
+- A D usa seu próprio corpo, adaptado ao esqueleto e a medidas da EVE. As mãos estavam fora do estudo anterior. As novas mãos têm 30 articulações e dez unhas. As sete poses mantiveram os punhos encaixados e os dedos sem interseções com o tecido ou entre si.
+- A largura medida nos ombros passou de 33,12 a 30,24 cm, e a do busto vestido de 27,25 a 23,73 cm. O perfil das costas mudou junto com o vestido. Gola, pingente, botas e cauda foram preservados. Em 15 poses, as interseções na costura interna da manga caíram de 281 para 10 amostras, espalhadas por quatro poses. Resta conferir a axila em movimento.
+
+### Reprodução local
+
+Use a cena, os dados de comparação e o kit da V6.8.3 no ambiente local com Blender 5.2, Unreal 4.26, C++ e .NET. Execute na raiz do projeto. A última linha cria o kit apenas se o destino estiver livre. Preserve o kit existente e seus backups.
+
+```powershell
+$blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+& $blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/outfit684.py -- export
+./dragon/outfit683.ps1 -Refit684
+./dragon/outfit683_check.ps1 -Refit684
+& $blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/outfit684_check.py -- preview
+& $blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/hands684_check.py -- preview
+./dragon/flux682.ps1 -Sides
+./dragon/elbow684.ps1
+& $blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/side_studio684.py
+& $blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/side_studio684.py -- --crown
+./dragon/test_kit683.ps1 -Refit684
+python -B dragon/kit683.py --refit684
+```
+
 ## V6.8.3 · queda até a cintura e ajuste da roupa
 
 - Nas capturas da V6.8.2, o comprimento ultrapassava o último controle de movimento e se projetava para trás. O Noble agora tem 224 mechas longas, distribuídas em grupos de 106, 78 e 40. As 11.736 partículas físicas incluem 2.574 fixas e 9.162 móveis. As 275 mechas curtas da nuca acompanham os controles laterais. O cabelo termina acima da cauda. A franja e o comprimento receberam um violeta mais escuro com menos dispersão de luz.

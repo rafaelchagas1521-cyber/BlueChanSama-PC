@@ -86,7 +86,7 @@ def back_panel(points):
     z-=weight*(.24+1.04*center)
     return points
 
-def apply(objects):
+def apply(objects,sculpt=None):
     dress.create()
     for name,key in [('Torso','upper'),('Hands','palm')]:
         D[name][-1][:]=[(0,len(objects[name].data.vertices),key)]
@@ -101,6 +101,7 @@ def apply(objects):
         mesh.vertices.foreach_set('co',new.ravel())
         mesh.update()
         assert not mesh.validate(verbose=True)
+    if sculpt is not None:sculpt(objects)
     b.context.view_layer.update()
     tree=BVHTree.FromObject(objects['Torso'],b.context.evaluated_depsgraph_get())
     standard=binding.bind_weights
@@ -132,21 +133,22 @@ def apply(objects):
         ranges[i]=(a,c,'fit684')
     binding.bind_weights=fit_weights
 
-b.ops.wm.open_mainfile(filepath=str(source/'D-attachments.blend'))
-b.context.preferences.filepaths.save_version=0
-objects={n:b.data.objects[n] for n in spec['outfit']}
-apply(objects)
-import hands684
-hands684.rebuild(objects)
-b.context.view_layer.update()
-work.mkdir(exist_ok=True)
-b.ops.wm.save_as_mainfile(filepath=str(work/'D-attachments.blend'))
-if 'export' in sys.argv:
-    binding.out=work
-    names=spec['outfit']
-    parts=[binding.export(objects,n,names) for n in (body,body+'_NoHair')]
-    for part,prior in zip(parts,spec['parts']):
-        assert all(part[k]==prior[k] for k in ('name','path','skeleton','bones'))
-        assert part['triangles'].keys()==prior['triangles'].keys()
-        assert all(n=='Porcelain' or a==prior['triangles'][n] for n,a in part['triangles'].items())
-    (work/'exports.json').write_text(json.dumps(dict(body_study=True,fit='684',parts=parts,outfit=names),indent=2))
+if __name__=='__main__':
+    b.ops.wm.open_mainfile(filepath=str(source/'D-attachments.blend'))
+    b.context.preferences.filepaths.save_version=0
+    objects={n:b.data.objects[n] for n in spec['outfit']}
+    apply(objects)
+    import hands684
+    hands684.rebuild(objects)
+    b.context.view_layer.update()
+    work.mkdir(exist_ok=True)
+    b.ops.wm.save_as_mainfile(filepath=str(work/'D-attachments.blend'))
+    if 'export' in sys.argv:
+        binding.out=work
+        names=spec['outfit']
+        parts=[binding.export(objects,n,names) for n in (body,body+'_NoHair')]
+        for part,prior in zip(parts,spec['parts']):
+            assert all(part[k]==prior[k] for k in ('name','path','skeleton','bones'))
+            assert part['triangles'].keys()==prior['triangles'].keys()
+            assert all(n=='Porcelain' or a==prior['triangles'][n] for n,a in part['triangles'].items())
+        (work/'exports.json').write_text(json.dumps(dict(body_study=True,fit='684',parts=parts,outfit=names),indent=2))

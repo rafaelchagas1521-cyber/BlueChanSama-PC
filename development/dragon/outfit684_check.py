@@ -1,4 +1,4 @@
-"""Offline quality gate for D V6.8.4. Uses cooked triangles and normalized weights."""
+"""Offline quality gate for D V6.8.4 and V6.8.9. Uses cooked triangles and normalized weights."""
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -8,12 +8,13 @@ from body68 import coords
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 import dress
-source=root/'build/Outfit683'
-work=root/'build/Outfit684'
+refit='--refit689' in sys.argv
+source=root/('build/Outfit684' if refit else 'build/Outfit683')
+work=root/('build/Outfit689' if refit else 'build/Outfit684')
 def read(folder,key):return json.loads((folder/(key+'.json')).read_text())
 b.ops.wm.open_mainfile(filepath=str(work/'D-attachments.blend'))
 spec=read(work,'exports')
-assert spec['fit']=='684'
+assert spec['fit']==('689' if refit else '684')
 dress.create()
 objects={n:b.data.objects[n] for n in spec['outfit']}
 with b.data.libraries.load(str(source/'D-attachments.blend'),link=True) as (src,dst):
@@ -52,7 +53,7 @@ for prev in dst.objects:
     c=coords(mesh.vertices)
     assert np.isfinite(c).all()
     if name=='Hands':
-        assert len(a)!=len(c)
+        assert (len(a)==len(c))==refit
         continue
     if name=='Arms':
         nail=np.zeros(len(a),dtype=bool)
@@ -61,21 +62,33 @@ for prev in dst.objects:
         assert nail.sum()==720 and np.all(np.any(a[nail]!=c[nail],axis=1))
         # The newly placed nails are checked with the articulated hands.
         a[nail]=c[nail]
-    assert np.array_equal(a[a[:,2]<=108],c[a[:,2]<=108])
+    frozen=a[:,2]<=108
+    if refit and name in ('Torso','Arms'):frozen&=np.abs(a[:,0])<=19.
+    if refit and name=='Corsetry':
+        # Only the bottom crossing of the rear lacing extends below 108.
+        for i in (235,277):
+            start,end,_=D[name][-1][i]
+            frozen[start:end]=False
+    assert np.array_equal(a[frozen],c[:len(a)][frozen])
     if name not in ('Torso','Arms','Corsetry'):
         assert np.array_equal(a,c),name
         continue
-    quality_data[name]=quality(mesh,a,c)
+    quality_data[name]=quality(prev.data,a,c[:len(a)])
     if name=='Corsetry':
         new=c.copy()
         end=D[name][-1][26][1]
         assert np.array_equal(a[:end],c[:end]),'Collar/pendant changed'
     if name=='Arms':continue
     for h in ([137,140,142,144,145,146] if name=='Torso' else [115,120,126,128,130,132]):
-        prior,now=[cut(mesh,p,h) for p in [a,c]]
+        prior,now=cut(prev.data,a,h),cut(mesh,c,h)
         measurements[f'{name}-{h}']=dict(before=prior,after=now)
         print(name,h,'width/front/back cm',prior,now)
-        assert now[0]<prior[0]
+        if not refit or (name=='Corsetry' and h in (120,126,128,130,132)):
+            assert now[0]<prior[0]
+if refit:
+    for h,ref in [(120,17.76),(128,20.625),(132,22.705)]:
+        section=measurements[f'Corsetry-{h}']
+        assert ref<=section['after'][0]<section['before'][0]
 assert measurements['Corsetry-132']['after'][0]<24.5
 assert measurements['Torso-145']['after'][0]<21
 assert measurements['Corsetry-120']['after'][2]<5.5
@@ -107,7 +120,7 @@ def load(part):
             skin.extend(tri[np.max(p[tri,2],1)>108])
     assert active.keys()==part['triangles'].keys() and sum(active.values())==len(t)
     for k,m in part['triangles'].items():assert 0<=m-active[k]<.01*m,(n,k)
-    print('Cooked',n,len(p),'vertices',len(nodes),'bones, slots and bind transforms compared with V6.8.3')
+    print('Cooked',n,len(p),'vertices',len(nodes),'bones, slots and bind transforms compared with',source.name)
     # Resolve section-local indices to the same names on both skeletons.
     weighted={}
     for i in np.unique(w[:,:,0]):
@@ -143,6 +156,9 @@ checks={
     "rim":visible(np.concatenate([sub(i) for i in (108,191)])),
     "scallops":visible(np.concatenate([sub(i) for i in (*range(36,108,8),*range(119,191,8))])),
 }
+if refit:
+    for key,(a,c) in read(work,'trim').items():
+        checks[key]=np.arange(a,c)
 def evaluate(q,surface):
     # Use a normal-facing signed distance on the actual triangulation.
     def distance(p):
@@ -201,7 +217,8 @@ def crossing(surf,points):
     count=0
     for v in points:
         hit,n,_,_=surf.find_nearest(v)
-        if (V(v)-hit).dot(n)<0:count+=1
+        if (V(v)-hit).dot(n)<0:
+            count+=1
     return count
 sleeves={}
 result={}
@@ -219,6 +236,7 @@ for angles in ((0,0,0),(14,-4,9),(-14,4,9),(24,-7,12),(-24,7,12),(37,-5,14),(-37
 print('Inner sleeves',len(seam),'samples/pose; total contacts with rigid arm vs refit:',
       [sum(v[k] for v in sleeves.values()) for k in ('rigid','refit')])
 assert sleeves['(0, 0, 0)']['refit']==0
+if refit:assert all(not v['refit'] for v in sleeves.values()),sleeves
 assert sum(v['refit'] for v in sleeves.values())<sum(v['rigid'] for v in sleeves.values())
 for region in checks:
     rows=[r[region] for r in result.values()]

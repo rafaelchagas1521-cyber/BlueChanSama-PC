@@ -22,8 +22,9 @@ if flux:
     noble=True
     work=root/('build/Flux688' if locks else 'build/Flux687' if arc else 'build/Flux686' if drape else 'build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
 outfit683='Outfit683' in Path(u.Paths.project_dir()).resolve().parts
-outfit684='Outfit684' in Path(u.Paths.project_dir()).resolve().parts
-if outfit683 or outfit684:work=root/('build/Outfit684' if outfit684 else 'build/Outfit683')
+outfit689='Outfit689' in Path(u.Paths.project_dir()).resolve().parts
+outfit684=outfit689 or 'Outfit684' in Path(u.Paths.project_dir()).resolve().parts
+if outfit683 or outfit684:work=root/('build/Outfit689' if outfit689 else 'build/Outfit684' if outfit684 else 'build/Outfit683')
 face685='Face685' in Path(u.Paths.project_dir()).resolve().parts
 if face685:
     work=root/'build/Face685'
@@ -240,7 +241,7 @@ def label(chunk,name,assets):
 if face685:
     exec((root/'dragon/face685_author.py').read_text(encoding='utf-8'))
 elif outfit683 or outfit684:
-    assert len(spec['parts'])==2 and spec['fit']==('684' if outfit684 else '683')
+    assert len(spec['parts'])==2 and spec['fit']==('689' if outfit689 else '684' if outfit684 else '683')
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
     mats={}
     for name in sorted({m for part in spec['parts'] for m in part['triangles']}):

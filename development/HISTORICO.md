@@ -1,5 +1,20 @@
 # Histórico curto de implementação
 
+## V6.8.9 · mãos, flexão e ajuste do tórax
+
+Na roupa 6.8.4 que acompanhava o conjunto 6.8.8, 24 dos 30 pivôs dos dedos estavam fora da superfície em repouso. A maior distância era de 14,80 mm no polegar. A nova malha ajusta a palma, os nós dos dedos e as pontas ao esqueleto existente. As dez unhas acompanham as falanges distais. A manga e a extremidade do antebraço acompanham o novo alinhamento do punho.
+
+O corpete segue a nova curva das costelas e do busto. Na seção a 128 cm, a largura passou de 23,10 para 22,15 cm. A medida de referência da Eve é 20,63 cm e o corpete conserva folga para o forro e o acabamento. Na altura de 137 cm, a projeção frontal do tórax passou de 10,62 para 13,08 cm, diante de 14,00 cm na referência. Os dois lados da gola se unem nas costas por alças cruzadas. O cordão dourado agora assenta sobre o tecido e tem ilhoses. A frente ganhou bordado e um pequeno fecho azul. A geometria da gola, saia, cauda, pernas e botas continua igual. A distribuição de pesos mudou na dobra de cada joelho e cotovelo.
+
+As duas variantes têm 290.513 vértices e 477.269 triângulos por variante. Os esqueletos mantêm 201 e 239 ossos. Cada vértice compilado tem no máximo quatro influências com soma 255. Os testes locais usam os dados compilados e rotações impostas. A empunhadura real, as animações combinadas e a física em jogo ainda precisam de inspeção visual.
+
+- As 27 poses de flexão e as 24 combinações de abertura, desvio e torção mantiveram os 30 pivôs internos. A pegada de referência reduziu de 1.216 para 54 as arestas que se alongam mais de 50% em um total de 72.312.
+- As duas variantes passaram na conferência de 52 pivôs e marcadores e 990 amostras ao longo dos membros. Regiões sem pele modelada usam a roupa como referência de cobertura. As superfícies principais ficaram sem cruzamentos consigo mesmas nas flexões isoladas de joelhos e cotovelos até 120° e tornozelos a ±25°. Os acabamentos que já encostavam na meia e na bota e a costura embutida na axila são avaliados separadamente.
+- Nas 15 poses de ombros, as áreas verificadas do corpete, gola e alças mantiveram folga. A parte interna das mangas passou em 21.480 amostras. Na flexão dos cotovelos, nenhum cruzamento da manga com a pele fora da costura da axila.
+- O teste de compatibilidade preservou a transformação da cabeça e não encontrou interseções com o cabelo em 40 varreduras frontais, 69 traseiras e uma verificação estática. As folgas mínimas amostradas foram de 1,72 mm junto à clavícula e 6,95 mm nas alças das costas.
+
+Para repetir localmente, use os arquivos de trabalho existentes do projeto e o Blender em segundo plano com `--python-exit-code 1`. Gere a malha com `dragon/outfit689.py -- export`. Execute `dragon/outfit683.ps1 -Refit689` e `dragon/outfit683_check.ps1 -Refit689`. No Blender, rode `dragon/outfit684_check.py -- --refit689 preview`, `dragon/hands689_check.py -- lateral`, `dragon/joints689_check.py -- 689` e `dragon/compatibility689_check.py -- 689`. Este último usa o relatório de referência obtido com `-- 684`. Confira os resultados com `python -B dragon/approve689.py`. O gerador `dragon/kit689.py` exige uma nova pasta de saída e preserva os kits anteriores.
+
 ## V6.8.8 · acabamento do topo e movimento das mechas laterais
 
 O topo agora tem um só redemoinho levemente deslocado. Os fios seguem para a franja em arco, os coques e a nuca. Entre as tranças, outra camada de fios cobre a parte lisa de cada coque. A mediana do desnível na transição para a franja caiu de 4,709 para 0,114 mm nos 17 perfis centrais. Na vista vertical do Blender, o número de amostras que atingiram diretamente a base lisa caiu de 25 para zero em 504 no centro e de 1.302 para zero em 1.302 nos coques. A medição usa as superfícies da malha, antes da transparência do material.

@@ -8,7 +8,7 @@ using CUE4Parse.MappingsProvider.Usmap;
 
 string root=Path.GetFullPath(args[0]);
 string version=args.Length==1?"Outfit683":args[1];
-if (version is not ("Outfit683" or "Outfit684")) throw new ArgumentException(nameof(version));
+if (version is not ("Outfit683" or "Outfit684" or "Outfit689")) throw new ArgumentException(nameof(version));
 string output=Path.Combine(root,"build",version);
 string folder=Path.Combine(output,"Stage/WindowsNoEditor/SB/Content/Paks");
 string mapping=Directory.GetFiles(Path.Combine(root,".local/Stellar-Blade-Modding-Guide"),
@@ -32,7 +32,7 @@ foreach(var path in paths) {
     var gpu=lod.VertexBufferGPUSkin;
     var s=mesh.ReferenceSkeleton;
     var physics=mesh.PhysicsAsset?.ToString();
-    if(version=="Outfit684"){
+    if(version is "Outfit684" or "Outfit689"){
         string expected=id.EndsWith("_NoHair")?"CH_P_EVE_09_NoHair_PhysicsAsset":"CH_P_EVE_09_Physics";
         if(physics==null||!physics.Contains("/"+expected+"."+expected))
             throw new InvalidDataException($"Physics mismatch: {id} --> {physics}");

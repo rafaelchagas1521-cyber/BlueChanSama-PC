@@ -108,7 +108,7 @@ def cover_crown(ribbon,locks,profile,sign):
         ribbon(20,2,sweep,locks,(*band,.055,.989))
 
 
-def drape(vs,fs,idx,uv,mats,rear,pair,profile):
+def drape(vs,fs,idx,uv,mats,rear,pair,profile,blend_nape=False):
     first=len(vs)
     start_faces=len(fs)
     names=[m.name for m in mats]
@@ -204,6 +204,11 @@ def drape(vs,fs,idx,uv,mats,rear,pair,profile):
                         x+=(9.8-5.92*a+1.54*sin(t*3.1+lane*3)+flutter+.67*layer-x)*loose
                         y+=(9.91+3.04*a+1.15*sin(phase+3*t)+.53*layer-y)*loose
                         y+=2.08*smooth((148-z)/9)
+                        if blend_nape:
+                            # Let the long ribbons take over the visible
+                            # surface. Keep the ear rim and scalp untouched.
+                            inset=2.18+.12*sin(phase)+1.52*smooth((148-z)/9)
+                            y-=inset*smooth((158-z)/12)*smooth((y-6)/3)
                     else:
                         x-=(.25+.22*lane)*loose
                         y+=loose*3.2

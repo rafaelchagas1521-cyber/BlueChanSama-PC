@@ -1,21 +1,67 @@
 """Compare D's authored rear silhouettes in their saved rest pose.
 
 Run Blender with -b --factory-startup --python-exit-code 1 -P dragon/rear685.py.
-Only the PNG is written. This uses the D fibre proxy and does not simulate cloth.
+Add -- --drape for V685 vs V686 using the final frames of settle685.py.
+Use -- --nape for a close-up at the same frame.
+The D fibre proxy is a studio shader. The solver runs separately.
 """
 from pathlib import Path
+import sys, json, hashlib
 import bpy as b
+from mathutils.kdtree import KDTree
 import numpy as np
 from mathutils import Vector as V
 
 build = Path(__file__).resolve().parents[1] / 'build'
-out = build / 'Flux685'
+close = '--nape' in sys.argv
+settled = close or '--drape' in sys.argv
+out = build / ('Flux686' if settled else 'Flux685')
 surface = build / 'dragon/surfaces'
 b.ops.wm.open_mainfile(filepath=str(build / 'Outfit684/D-attachments.blend'), load_ui=False)
 sc = b.context.scene
 body = [sc.objects[n] for n in ('Torso', 'Arms', 'Hands', 'Legs', 'Tail', 'Corsetry', 'Skirt')]
 for obj in sc.objects:
     obj.hide_render = True
+
+def drape(mesh,xyz,source):
+    directory = source / ('tail-rest-'+source.name)
+    report = json.loads((directory/'tail.json').read_text(encoding='utf-8'))
+    pak = source/'DragonD_Noble_Experimental/DragonD_05_Noble_P.ucas'
+    assert report['clear_all'] and report['sha256']['hair']==hashlib.sha256(pak.read_bytes()).hexdigest()
+    def spans(points):
+        result = {}
+        for level in (120,110,100,95,90,85,80,75):
+            band = points[np.abs(points[:,2]-level)<3,0]
+            if len(band)>16:
+                result[level] = round(float(np.ptp(np.percentile(band,[5,95]))),2)
+        return result
+    measurements = dict(hair=report['sha256']['hair'],layers={})
+    groups = {'DLayer'+str(i):set() for i in range(3)}
+    for poly in mesh.polygons:
+        key = mesh.materials[poly.material_index].name.partition('.')[0]
+        if key in groups:
+            groups[key].update(poly.vertices)
+    points = []
+    for key,ids in groups.items():
+        trace = np.load(directory/(key+'-xyz.npy'),mmap_mode='r')
+        assert len(trace)==121 and len(ids)==len(trace[0]), (key,len(ids),len(trace[0]))
+        tree = KDTree(len(ids))
+        for i,p in enumerate(trace[0]):
+            tree.insert(p,i)
+        tree.balance()
+        index = list(ids)
+        match = [tree.find(xyz[i]) for i in index]
+        mapped = [j for _,j,_ in match]
+        distance = max(d for _,_,d in match)
+        assert distance<.002 and len(set(mapped))==len(ids), (key,distance,len(set(mapped)),len(ids))
+        xyz[index] = trace[-1,mapped]
+        points.append(trace[-1])
+        measurements['layers'][key] = dict(count=len(ids),match_max_cm=distance,width_cm=spans(trace[-1]))
+    mesh.vertices.foreach_set('co',xyz.ravel())
+    mesh.update()
+    final = np.concatenate(points)
+    measurements.update(width_cm=spans(final),lowest_cm=float(final[:,2].min()))
+    return measurements
 
 def image(path, raw=False):
     im = b.data.images.load(str(path), check_existing=True)
@@ -123,13 +169,16 @@ sc.render.resolution_percentage = 100
 sc.render.image_settings.file_format = 'PNG'
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - Medium High Contrast'
-aim = V((0,0,119))
+aim = V((0,0,148 if close else 119))
 b.ops.object.camera_add()
 cam = sc.camera = b.context.object
 cam.data.type = 'ORTHO'
 cam.data.clip_end = 750
-cam.data.ortho_scale = 204
-sc.render.resolution_x,sc.render.resolution_y = 2040,1520
+cam.data.ortho_scale = 116 if close else 204
+sc.render.resolution_x,sc.render.resolution_y = (1530,1140) if settled else (2040,1520)
+if close:
+    sc.render.resolution_x,sc.render.resolution_y = 1300,808
+separation = 29 if close else 51
 cam.location = aim + V((0,380,8))
 cam.rotation_euler = (aim-cam.location).to_track_quat('-Z','Y').to_euler()
 
@@ -154,7 +203,9 @@ def label(line, x, z, size, font):
     ob.data.materials.append(mat)
 
 # From +Y, positive world X is on the LEFT of the image.
-for x,ver in [(51,'684'),(-51,'685')]:
+measure = dict(scope='Full P95 minus P05 X span (cm), all layers by world Z +/-3 cm at frame 120, gravity only.')
+versions = ('685','686') if settled else ('684','685')
+for x,ver in zip((separation,-separation),versions):
     source = build / ('Flux'+ver)
     with b.data.libraries.load(str(source/'D-attachments.blend')) as (_,dst):
         dst.objects = ['Hair','Points','Crystal']
@@ -174,12 +225,15 @@ for x,ver in [(51,'684'),(-51,'685')]:
     fibre(hair.data)
     xyz = np.empty((len(hair.data.vertices),3),np.float32)
     hair.data.vertices.foreach_get('co',xyz.ravel())
+    if settled:
+        measure[ver] = drape(hair.data,xyz,source)
+        print(ver,measure[ver]['width_cm'],flush=True)
     low = float(xyz[:,2].min())
     width = float(np.ptp(xyz[:,0]))
     print(ver,'Hair (cm), lowest Z and max width:',low,width,flush=True)
-    label('V6.8.'+ver[-1],x,186,7.6,'seguisb.ttf')
+    label('V6.8.'+ver[-1],x,177 if close else 186,4.8 if close else 7.6,'seguisb.ttf')
 
-for x in (-51,51):
+for x in (-separation,separation):
     for offset,power,size,color in [
         ((-17,72,78),128000,65,(1,.87,.77)),
         ((14,73,-28),78000,60,(.76,.83,1)),
@@ -193,5 +247,8 @@ for x in (-51,51):
         lamp.data.energy = power
         lamp.data.color = color
         lamp.data.size = size
-sc.render.filepath = str(out/'Comprimento-684-685.png')
+if settled:
+    (out/'queda.json').write_text(json.dumps(measure,indent=2),encoding='utf-8')
+filename = 'Queda-685-686.png' if settled else 'Comprimento-684-685.png'
+sc.render.filepath = str(out/('Nuca-685-686.png' if close else filename))
 b.ops.render.render(write_still=True)

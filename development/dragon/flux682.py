@@ -5,7 +5,7 @@ from mathutils.bvhtree import BVHTree
 
 WAIST_COUNTS=(106,78,40)
 
-def rebuild(ob, discard, pair, waist=False, profile=None, hip=False):
+def rebuild(ob, discard, pair, waist=False, profile=None, hip=False, soft=False):
     if profile:from coverage684 import tuck,drape
     # Retain the swept temples, plaits, hairline and cap. Replace the whole
     # old tubular fall, including its wisps, so there is no stiff under-layer.
@@ -83,7 +83,13 @@ def rebuild(ob, discard, pair, waist=False, profile=None, hip=False):
             for i in group:
                 x,y,z=vs[i]
                 t=smooth((154.5-z)/11.)
-                vs[i]=(x* (1+.035*t),y+t*(2.4+.34*phase)*smooth((13-y)/6),z+t*(.36*phase-.54))
+                x,y,z=x*(1+.035*t),y+t*(2.4+.34*phase)*smooth((13-y)/6),z+t*(.36*phase-.54)
+                if soft and z0<138 and y0>11:
+                    # The short crown locks end together at the shoulder blades.
+                    # Ease their tips under the long cloth without changing the
+                    # release height, texture coordinates or guide chains.
+                    y-=(2.54+.16*phase)*smooth((162-z)/23)*smooth((y-6)/3)
+                vs[i]=(x,y,z)
                 rear[i]=(j,f,phase,1)
         print('Blended shoulder locks',pieces,len(rear),flush=True)
     # Height, half-span and centre depth. The tail needs extra room at
@@ -217,9 +223,18 @@ def rebuild(ob, discard, pair, waist=False, profile=None, hip=False):
                     if not hip:y+=.5*(margin+sqrt(margin*margin+.09))*smooth((112-z)/4)*smooth((10-abs(x))/6)
                     half=.5*width*(.65+.35*smooth(t/.21))*(1-.79*smooth((t-.75)/.25))
                     turn=-.52*u+curl+.25*wave
+                tilt=1.
+                if soft:
+                    # Narrow each ribbon trajectory gradually. Flattening
+                    # the cross-section near the hip stops the backstop
+                    # normal from pushing the free hem out to the sides.
+                    bend=smooth((125-z)/39)
+                    y-=2*smooth((111-z)/23)+1.4*smooth((x-3)/12)*smooth((105-z)/16)
+                    x=x*(1-.17*bend)-.6*bend
+                    tilt=1-.925*smooth((134-z)/22)
                 start=len(vs)
                 for sign in (-1,1):
-                    co=(x+sign*half*cos(turn),y+sign*half*sin(turn),z+sign*curl*.13)
+                    co=(x+sign*half*cos(turn),y+sign*half*sin(turn)*tilt,z+sign*curl*.13*tilt)
                     if profile and row<2:co=tuck(*co,1. if row==0 else .36)
                     vs.append(co)
                     rear[len(vs)-1]=(j,f,sin(seed),layer,hip)
@@ -232,7 +247,7 @@ def rebuild(ob, discard, pair, waist=False, profile=None, hip=False):
                     uv.extend([(left,v0),(right,v0),(right,v1),(left,v1)])
     added=0
     if profile:
-        added=drape(vs,fs,idx,uv,mats,rear,pair,profile)
+        added=drape(vs,fs,idx,uv,mats,rear,pair,profile,blend_nape=soft)
     new=b.data.meshes.new('D-Noble-Fall')
     new.from_pydata(vs,[],fs)
     for mat in mats:new.materials.append(mat)

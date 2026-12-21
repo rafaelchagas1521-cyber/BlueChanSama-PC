@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from sprint_profile import PROBE, ROOT
 
-VERSION = '685' if '--hip' in sys.argv else '684'
+VERSION = '686' if '--drape' in sys.argv else '685' if '--hip' in sys.argv else '684'
 OUT = ROOT/('build/Collision'+VERSION)
 HAIR = ROOT/('build/Flux'+VERSION)
 RUN = OUT/'elbow684.exe'
@@ -245,8 +245,8 @@ def trial():
         assert (motion[:,3]==0).sum()==data['NumFixedVerts'] and (particles[:,3]>=0).all()
         settings=section['settings']
         shield=separation(data,particles,inv)
-        if VERSION=='685':
-            assert shield is not None and np.isclose(shield[:,3].max(),72.)
+        if VERSION in ('685','686'):
+            assert shield is not None and np.isclose(shield[:,3].max(),200. if VERSION=='686' else 72.)
         free=solver(data,settings,particles,motion,np.zeros((len(f),0,4),dtype='<f'),shield)
         for spread in (5.5,6.,6.5,7.,7.5,8.):
             sweep=capsules(joints,measured,spread,f)

@@ -1,5 +1,5 @@
 # Editor-only build. No game writes. Run from the project folder.
-param([switch]$CheckOnly,[switch]$Waist,[switch]$Sides,[switch]$Hip,
+param([switch]$CheckOnly,[switch]$Waist,[switch]$Sides,[switch]$Hip,[switch]$Drape,
       [string]$Engine='C:\GameDev\Unreal\UE_4.26',
       [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade',
       [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe')
@@ -10,9 +10,10 @@ $env:DOTNET_CLI_HOME="$root\.local"
 $env:NUGET_PACKAGES="$root\.local\nuget"
 $env:DOTNET_ROOT="$root\.local\sdk"
 $dotnet="$env:DOTNET_ROOT\dotnet.exe"
+if($Drape){$Hip=$true}
 if($Hip){$Sides=$true}
 if($Sides){$Waist=$true}
-$name=if($Hip){'Flux685'}elseif($Sides){'Flux684'}elseif($Waist){'Flux683'}else{'Flux682'}
+$name=if($Drape){'Flux686'}elseif($Hip){'Flux685'}elseif($Sides){'Flux684'}elseif($Waist){'Flux683'}else{'Flux682'}
 $out="$root\build\$name"
 $profile=$name.ToLowerInvariant()
 $buildFlags=@{$name=$true}

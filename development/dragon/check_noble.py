@@ -9,7 +9,8 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from landmarks import root, skeleton
-hip='--flux685' in sys.argv
+drape='--flux686' in sys.argv
+hip=drape or '--flux685' in sys.argv
 sides=hip or '--flux684' in sys.argv
 waist=sides or '--flux683' in sys.argv
 flux='--flux682' in sys.argv or waist
@@ -17,7 +18,7 @@ a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 if flux:
-    out=root/('build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
+    out=root/('build/Flux686' if drape else 'build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
     rig='EVE_HR_Nikke_02'
 source='EVE_HR_Nier_03' if flux else rig
 def read(name):return json.loads((out/(name+'.json')).read_text())
@@ -180,7 +181,11 @@ if waist:
         edge=np.quantile(abs(xyz[sheets&(abs(z-88)<3),0]),.9)
         waist_span=np.quantile(abs(xyz[sheets&(abs(z-120)<3),0]),.9)
         print('Hem / waist half span (P90)',edge,waist_span)
-        assert 65<z.min()<76 and edge>1.18*waist_span and edge<26
+        assert 65<z.min()<76
+        if drape:
+            assert .98*waist_span<edge<1.12*waist_span and edge<19
+        else:
+            assert edge>1.18*waist_span and edge<26
         assert (sheets&(z<83)).sum()>320
     else:assert 100<z.min()<107
     assert 15<np.quantile(abs(xyz[(z>115)&(z<126),0]),.9)<19.5

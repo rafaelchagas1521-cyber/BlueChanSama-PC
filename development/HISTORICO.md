@@ -1,5 +1,43 @@
 # Histórico curto de implementação
 
+## V6.8.6 · contorno lateral, nuca contínua e movimento do comprimento
+
+A comparação no salão mostrou que a franja anterior deixava uma faixa grande de testa à mostra. Na nova frente o arco sai do alto da cabeça e acompanha a borda das mechas em cada têmpora. O centro é contínuo. A referência visual foi o Poppin' Twin Tails. As pontas no centro desceram 8,4 mm e a projeção aumentou em 16,05 mm. As quatro cadeias da franja e as quatro laterais foram mantidas. Nos 13 ensaios com rotações impostas, nenhuma das 252 amostras por pose indicou obstrução dos olhos.
+
+A comparação do catálogo local identificou o Standard Long como `EVE_HR_Nikke_03` e o YoRHa A2 como `EVE_HR_Nier_03`. Nas mechas longas, o Standard usa 26 controles KawaiiPhysics em 13 cadeias. O A2 combina seis controles longos com três camadas NvCloth. A D usa o esqueleto e o controlador do A2 com suas próprias 224 mechas físicas. O corte chega a Z de 69,7 cm, abaixo do limite de 99,5 cm do A2. A influência dos ossos longos sobre as guias cai para 21% no trecho mais comprido. O simulador ainda move as pontas em relação às guias. Essa redução contém a subida das pontas quando a cabeça se inclina.
+
+- **Nuca.** Ajustei a profundidade de 94 mechas da nuca e 51 da camada curta. Elas passam para dentro do volume simulado antes de terminar. A 149 cm de altura projetada, a camada longa mais externa passou de 40 para 151 dos 161 raios de trás. A medição usa a geometria opaca e ignora a transparência do material. As posições simuladas nos 121 quadros de queda foram idênticas antes e depois do ajuste da nuca e do contorno frontal.
+- **Queda.** O limite de separação atua na curva da cauda entre Z de 87 e 118 cm. A superfície mais plana e a menor torção das fitas reduzem o empurrão lateral. A restrição unilateral de curso da versão anterior foi removida. Depois de dois segundos de gravidade, a largura entre os percentis 5 e 95 das três camadas, a 85 ± 3 cm de altura, caiu de 55,49 para 17,75 cm. Não houve cruzamento com a cauda fixa nos quadros medidos.
+- **Movimento.** Em cada simulação acompanhei as mesmas partículas da faixa inferior, selecionadas entre Z de 80 e 96 cm na pose inicial. A tabela mostra a mediana da largura entre os percentis 5 e 95 durante o último segundo, em centímetros, da V6.8.5 para a V6.8.6.
+
+| Inclinação e flexão | Camada externa | Camada intermediária | Camada interna |
+| --- | --- | --- | --- |
+| 25° e 0° | 75,68 → 35,67 | 72,11 → 34,74 | 65,54 → 30,70 |
+| 30° e 15° | 80,42 → 44,78 | 75,35 → 43,71 | 63,67 → 39,56 |
+| 35° e 30° | 82,04 → 54,25 | 77,80 → 51,06 | 63,48 → 48,78 |
+
+No caso extremo, 8 de 224 mechas voltaram mais de 5 cm sobre o próprio ponto mais baixo, ante 43 na versão anterior. A volta máxima foi de 11,09 cm. Nenhuma ponta média passou acima do pivô. Os 18 ensaios separados de contato com os braços registraram 7.209 amostras em penetração com a proteção desligada e zero com a proteção ligada. O teste de corrida usa rotações impostas sem os braços nem a cauda. Falta confirmar o movimento combinado durante a partida.
+
+Para reproduzir, mantenha as entradas locais das versões 6.8.4 e 6.8.5, inclusive os modelos, os resultados de assentamento e o simulador da V6.8.5. Na raiz do projeto use PowerShell, o editor Unreal 4.26, o SDK .NET e o Blender configurados no ambiente local.
+
+```powershell
+$blender = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+$py = 'C:\Program Files\Blender Foundation\Blender 5.2\5.2\python\bin\python.exe'
+./dragon/flux682.ps1 -Drape
+./dragon/standard686.ps1
+./dragon/elbow684.ps1 -Drape
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/settle685.py -- Flux686
+& $py -B dragon/run685.py --baseline
+& $py -B dragon/run685.py --drape
+& $py -B dragon/nape686_check.py
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/front686_check.py -- --preview --angle --top
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/rear685.py -- --drape
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/rear685.py -- --nape
+./dragon/test_kit686.ps1
+```
+
+Use `-Drape -CheckOnly` para verificar uma compilação existente. `python -B dragon/kit686.py` confere os relatórios e monta um kit novo se a pasta ainda não existir. Os binários e as prévias ficam no ambiente local.
+
 ## V6.8.5 · frente da D, comprimento abaixo do quadril e rosto
 
 O teste é conjunto. O módulo 03 substitui o rosto anterior e o 05 substitui o Noble. Os módulos 01, 02 e 04 ficam inalterados. O kit inclui a referência local dos hashes anteriores e impede aplicar só uma metade desta versão.

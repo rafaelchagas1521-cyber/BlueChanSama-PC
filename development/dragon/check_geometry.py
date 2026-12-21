@@ -17,11 +17,12 @@ if '--flux682' in sys.argv:out=root/'build/Flux682'
 if '--flux683' in sys.argv:out=root/'build/Flux683'
 if '--flux684' in sys.argv:out=root/'build/Flux684'
 if '--flux685' in sys.argv:out=root/'build/Flux685'
+if '--flux686' in sys.argv:out=root/'build/Flux686'
 b.ops.wm.open_mainfile(filepath=str(out/('D-attachments.blend' if native else 'D-rig.blend')))
 sc=b.context.scene
 sc.frame_set(1)
 objs={o.name:o for o in sc.objects if o.type=='MESH'}
-if '--flux684' in sys.argv or '--flux685' in sys.argv:
+if '--flux684' in sys.argv or '--flux685' in sys.argv or '--flux686' in sys.argv:
     sys.path.insert(0,str(root/'dragon'))
     from check_coverage684 import check_roots
     check_roots(objs['Hair'])

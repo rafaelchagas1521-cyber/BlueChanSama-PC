@@ -4,6 +4,16 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## V6.8.6 · franja, nuca e queda do comprimento
+
+Use **Noble Elegance** com **Planet Diving Suit (7th)**. Com o jogo fechado, abra `build/Teste-V6.8.6/Escolher.cmd`. A opção 1 ativa a V6.8.6 e a 4 restaura o cabelo da V6.8.5. O seletor troca apenas o módulo 05. Mantém o rosto da V6.8.5, a roupa da V6.8.4, o cabelo base e os materiais. Preserve `dados` e `copias`. Volte à V6.8.5 antes de usar o seletor anterior.
+
+- No salão, confira se a franja cobre mais a testa e se o relevo acompanha as duas laterais do rosto. O centro forma um arco contínuo. O Poppin' Twin Tails serviu de referência visual.
+- De costas, a camada longa passa por cima das pontas curtas da nuca. Observe a junção ao virar a cabeça e o espaço para a cauda ao parar de correr.
+- O esqueleto e o controlador continuam os da YoRHa A2. As três camadas físicas da D têm mais liberdade perto do quadril. As pontas ainda passam da saia. Confira o balanço ao frear, virar e correr com o cotovelo para trás.
+
+As comparações locais ficam em `build/Front686` e `build/Flux686`. A versão anterior aparece à esquerda. São prévias de estúdio com materiais aproximados. As vistas de trás usam a posição simulada sob gravidade com a cabeça parada. Consulte o [histórico](HISTORICO.md) para ver os testes e seus limites.
+
 ## V6.8.5 · franja, comprimento abaixo do quadril e rosto
 
 Escolha **Noble Elegance** com **Planet Diving Suit (7th)**. O seletor `build/Teste-V6.8.5/Escolher.cmd` troca rosto e cabelo juntos com o jogo fechado. A opção 1 aplica a dupla e a opção 4 restaura o estado da V6.8.4. Isso inclui o rosto da V6.7 que estava ativo naquele teste. Preserve as pastas `dados` e `copias`. Volte à V6.8.4 antes de usar o seletor antigo.

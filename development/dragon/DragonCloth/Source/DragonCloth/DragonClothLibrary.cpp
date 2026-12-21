@@ -10,7 +10,7 @@
 #include "Rendering/SkeletalMeshModel.h"
 #include "Rendering/SkeletalMeshLODModel.h"
 IMPLEMENT_MODULE(FDefaultModuleImpl, DragonCloth)
-bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool bWaist, bool bArms, bool bHip)
+bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool bWaist, bool bArms, bool bHip, bool bDrape)
 {
     if (!Mesh || !Driver || !Driver->IsChildOf(UAnimInstance::StaticClass())) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
     if (Mesh->GetName()!=TEXT("EVE_HR_Nikke_02") || Mesh->MeshClothingAssets.Num()) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
@@ -123,7 +123,20 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool b
                 const float Fall=FMath::Clamp(100.f-Z,0.f,32.f);
                 Freedom+=Fall*(L==0?.49f:L==1?.47f:.43f);
             }
-            if (bHip)
+            if (bDrape)
+            {
+                // A shallow surface across the tail root avoids amplifying
+                // sideways travel as the head pitches. Fade through the bend
+                // and let the free ends swing clear below it.
+                const float Band=FMath::SmoothStep(0.f,13.f,118.f-Z)*FMath::SmoothStep(87.f,102.f,Z);
+                const float Radius=200.f*Band;
+                const float Gap=.46f+.60f*FMath::SmoothStep(0.f,16.f,100.f-Z);
+                Data.PointWeightMaps[1].Values.Add(Radius+Gap);
+                Data.PointWeightMaps[2].Values.Add(Radius);
+                // Keep the full A2 travel envelope here. Only the inward
+                // motion is bounded. The hem is free to swing and settle.
+            }
+            else if (bHip)
             {
                 // UE4.26 NvCloth offsets the centre, not the surface, along
                 // the skinned normal. Leave 1 to 2.5 mm before contact.

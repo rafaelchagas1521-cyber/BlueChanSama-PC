@@ -19,7 +19,8 @@ from sprint_profile import PROBE
 
 arg=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 version=arg[0] if arg else 'Flux685'
-assert version in ('Flux684','Flux685')
+assert version in ('Flux684','Flux685','Flux686')
+if version=='Flux686':work=root/'build/Flux686'
 directory=root/'build'/version
 out=work/('tail-rest-'+version)
 out.mkdir(exist_ok=True)
@@ -33,7 +34,7 @@ report=e.read(directory,'layers')
 assert report['ok'] and len(report['layers'])==3
 e.OUT=root/'build'/('Collision'+version[-3:])
 e.RUN=e.OUT/'elbow684.exe'
-assert e.RUN.is_file(), 'Run dragon/elbow684.ps1 with -Hip for Flux685 or without it for Flux684'
+assert e.RUN.is_file(), 'Run dragon/elbow684.ps1 with -Drape for Flux686, -Hip for Flux685 or without it for Flux684'
 solver_hash=digest(e.RUN)
 lines=subprocess.check_output(['pwsh','-NoProfile','-NonInteractive','-Command',PROBE],
              cwd=root,env=dict(os.environ,DFLOW_STAGE=str(stage)),text=True,encoding='utf-8').splitlines()
@@ -73,8 +74,8 @@ for section in report['layers']:
     layer=section['name']
     assert layer in ['DLayer0','DLayer1','DLayer2']
     shield=e.separation(data,particles,inv)
-    if version=='Flux685':
-        assert shield is not None and np.isclose(shield[:,3].max(),72.)
+    if version in ('Flux685','Flux686'):
+        assert shield is not None and np.isclose(shield[:,3].max(),200. if version=='Flux686' else 72.)
         assert (shield[particles[:,2]>=122.1,3]==0).all()
     sim=e.solver(data,section['settings'],particles,motion,np.zeros((frames,0,4),dtype='<f'),shield)
     trace=np.concatenate([particles[None,:,:3],sim])

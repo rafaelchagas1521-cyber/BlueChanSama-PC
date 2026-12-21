@@ -186,7 +186,7 @@ static class CheckLayers
                 var config = Resolve(Read(cloth, "ClothConfigs").Single(c => (string?)c["Key"] == "ClothConfigNv")["Value"]!);
                 Require(config.ExportType == "ClothConfigNv" && config.Outer?.Name == cloth.Name, $"Invalid config for {cloth.Name}");
                 stage = name + " parameters";
-                var settings = Settings(JToken.Parse(JsonConvert.SerializeObject(config))["Properties"]!, layer, Path.GetFileName(work) is "Flux684" or "Flux685", Path.GetFileName(work) == "Flux685");
+                var settings = Settings(JToken.Parse(JsonConvert.SerializeObject(config))["Properties"]!, layer, Path.GetFileName(work) is "Flux684" or "Flux685" or "Flux686", Path.GetFileName(work) is "Flux685" or "Flux686");
                 stage = name + " topology";
                 var lod = Read(cloth, "LodData").Single();
                 var physical = lod["PhysicalMeshData"]!;
@@ -194,7 +194,7 @@ static class CheckLayers
                 CheckWeights(cloth, physical, mesh);
                 bool? useParent = null;
                 int? localBones = null;
-                if (Path.GetFileName(work) is "Flux684" or "Flux685")
+                if (Path.GetFileName(work) is "Flux684" or "Flux685" or "Flux686")
                 {
                     stage = name + " parent collisions";
                     useParent = (bool)Read(cloth, "bUseAttachParentCollisions");

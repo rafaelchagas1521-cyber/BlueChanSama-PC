@@ -4,6 +4,18 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## V6.8.5 · franja, comprimento abaixo do quadril e rosto
+
+Escolha **Noble Elegance** com **Planet Diving Suit (7th)**. O seletor `build/Teste-V6.8.5/Escolher.cmd` troca rosto e cabelo juntos com o jogo fechado. A opção 1 aplica a dupla e a opção 4 restaura o estado da V6.8.4. Isso inclui o rosto da V6.7 que estava ativo naquele teste. Preserve as pastas `dados` e `copias`. Volte à V6.8.4 antes de usar o seletor antigo.
+
+- O penteado é da D. Usa o esqueleto, o controle de movimento e o material local do A2. A frente foi modelada seguindo a foto do Poppin' Twin Tails, com mechas mais contínuas no topo e nas têmporas. Os dois penteados originais continuam disponíveis.
+- A franja e os coques compartilham a cor e a resposta à luz do comprimento. Os chifres e a abertura das orelhas foram mantidos. Na pose inicial as pontas desceram 35,8 cm e a largura máxima passou de 39,9 para 50,6 cm.
+- O módulo 03 ajusta cor, relevo e materiais do rosto compartilhado pela EVE. O efeito aparece com outras roupas e penteados. Preservei os contornos geométricos e as expressões originais. A roupa e as mãos continuam na V6.8.4.
+
+Para avaliar, observe o brilho entre o coque e a nuca sob uma mesma luz, a altura da franja ao virar a cabeça e a queda das pontas ao correr, frear e mudar de direção. Confira o contato com cotovelos e cauda. Em modo foto, compare as escamas em três quartos e os lábios durante um sorriso.
+
+As comparações locais ficam em `build/Front685`, `build/Face685` e `build/Flux685/Comprimento-684-685.png`. As prévias de cabelo usam materiais de estúdio. O comparativo de costas mostra a pose inicial, antes da gravidade. Consulte [as verificações e os limites](HISTORICO.md) para reproduzir os ensaios.
+
 ## V6.8.4 · topo, laterais, cotovelos e proporções da D
 
 Use **Noble Elegance** com **Planet Diving Suit (7th)** para testar o contato com os braços. O YoRHa Type A No.2 continua original. A D usa o material e o controle de movimento do A2 como dependências locais. A malha é própria. Mantive a altura das pontas na cintura, os coques, os chifres e as orelhas.

@@ -9,14 +9,15 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from landmarks import root, skeleton
-sides='--flux684' in sys.argv
+hip='--flux685' in sys.argv
+sides=hip or '--flux684' in sys.argv
 waist=sides or '--flux683' in sys.argv
 flux='--flux682' in sys.argv or waist
 a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 if flux:
-    out=root/('build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
+    out=root/('build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
     rig='EVE_HR_Nikke_02'
 source='EVE_HR_Nier_03' if flux else rig
 def read(name):return json.loads((out/(name+'.json')).read_text())
@@ -62,8 +63,13 @@ if flux:
             assert c['B']>c['R']>c['G']>0 and c['B']<.21
         if waist:
             scalars={v['ParameterInfo']['Name']:v['ParameterValue'] for v in mi['ScalarParameterValues']}
-            for k,v in dict(Scatter=.094,DyeScatter=.094,Roughness=.45,DyeRoughness=.45,
-                            Specular=.395,RandomValueVariation=.24,Brightness=.235,MipBias=-.72).items():
+            wanted=dict(Scatter=.094,DyeScatter=.094,Roughness=.45,DyeRoughness=.45,
+                        Specular=.395,RandomValueVariation=.24,Brightness=.235,MipBias=-.72)
+            if hip:
+                wanted.update(Roughness=.46,DyeRoughness=.46,Specular=.366,RandomValueVariation=.14)
+                if mat==cloth_slots[0]:palette=colors
+                assert palette==colors,mat
+            for k,v in wanted.items():
                 assert abs(scalars[k]-v)<1e-5,(mat,k,scalars.get(k))
             assert colors['RootColor']['B']<.03 and colors['DyeColor']['B']<.04
     for suffix in ('A','N'):
@@ -99,10 +105,29 @@ z=xyz[:,2]
 used={names[i] for i in np.unique(joint) if i}
 assert {n[:-2]+'01' for n in used if n.startswith(prefix)}==set(driver['chains']+driver.get('branches',[]))
 assert all(n[:-2]+'01' in driver['drivers']+driver.get('branches',[]) for n in used)
-print('Range',xyz.min(axis=0),xyz.max(axis=0),'rear',np.count_nonzero(rear),'rigid below shoulders',np.count_nonzero((z<130)&(rear<.999)))
+print('Range',xyz.min(axis=0),xyz.max(axis=0),'rear',np.count_nonzero(rear),'rigid below shoulders',np.count_nonzero((z<130)&(rear==0)))
 front=(fixed<1)&(rear==0)
 print('Front',np.count_nonzero(front),xyz[front].min(axis=0),xyz[front].max(axis=0))
-assert np.all(rear[z<130]>.999) and np.all(fixed[front]>.6)
+if hip:
+    # Only the long simulated ribbons extend this low. The native chains
+    # contribute throughout, the second driver is the cooked cloth.
+    low=z<130
+    t=np.clip((150-z[low])/49,0,1)
+    expected=1-.79*t*t*(3-2*t)
+    # The three moving entries and Root use 8-bit weights. UE can
+    # drop 1/255 or 2/255 influences when importing the FBX. Bound
+    # the loss by the actual number of absent entries on each vertex.
+    missing=3-((joint[low]>0)&(weights[low]>0)).sum(axis=1)
+    error=(rear[low]-expected)*255
+    assert (missing>=0).all() and (error<=.501).all()
+    assert (error>=-.501-2*missing).all()
+    assert np.allclose(rear[low]+fixed[low],1.)
+else:
+    assert np.all(rear[z<130]>.999)
+if hip:
+    assert np.min(fixed[front])>.07 and np.quantile(fixed[front],.1)<.32
+    print('Front moving weight range',np.quantile(1-fixed[front],[.1,.5,.9,1]))
+else:assert np.all(fixed[front]>.6)
 back_tri=[]
 front_tri=[]
 ears=[]
@@ -127,7 +152,7 @@ for sec in read('sections-'+rig):
     else:
         back_tri.extend(tri[(rear[tri]>0).any(axis=1)].tolist())
         front_tri.extend(tri[front[tri].any(axis=1)].tolist())
-assert slots==part['triangles'] and len(slots)==(13 if flux else 9)
+assert slots==part['triangles'] and len(slots)==(11 if hip else 13 if flux else 9)
 assert ears and front_tri and back_tri
 ear=BVHTree.FromPolygons(xyz.tolist(),ears,all_triangles=True)
 if sides and '--oldbody' not in sys.argv:
@@ -151,13 +176,20 @@ if waist:
     else:scene=root/('build/face6' if '--oldbody' in sys.argv else 'build/Outfit683')
     # A2's lower pivots are close to the waistband. No vertex should
     # have to sweep through empty space far beyond the final joint.
-    assert 100<z.min()<107
+    if hip:
+        edge=np.quantile(abs(xyz[sheets&(abs(z-88)<3),0]),.9)
+        waist_span=np.quantile(abs(xyz[sheets&(abs(z-120)<3),0]),.9)
+        print('Hem / waist half span (P90)',edge,waist_span)
+        assert 65<z.min()<76 and edge>1.18*waist_span and edge<26
+        assert (sheets&(z<83)).sum()>320
+    else:assert 100<z.min()<107
     assert 15<np.quantile(abs(xyz[(z>115)&(z<126),0]),.9)<19.5
     for h in (150,140,130,120,110):
         row=falling&(abs(z-h)<1.25)
         median=float(np.median(xyz[row,1]))
         native=next(s['backMedian'] for s in driver['fall'] if s['z']==h)
-        assert abs(median-native)<4,(h,median,native)
+        if hip and h==110:assert 16<median<21,(h,median,native)  # begins wrapping over the tail
+        else:assert abs(median-native)<4,(h,median,native)
         print('Back at',h,'cm',round(median,2),'reference',round(native,2))
 b.ops.wm.open_mainfile(filepath=str(scene/'D-attachments.blend'))
 graph=b.context.evaluated_depsgraph_get()
@@ -172,6 +204,7 @@ i,j=i[valid],j[valid]
 length=lengths(xyz)
 bands=[(rear>0)&(z>=140)&(z<150),(rear>0)&(z>=104)&(z<119),(rear>0)&(z<89)]
 if waist:bands[1:]=[(rear>0)&(z>=117)&(z<130),(rear>0)&(z<111)]
+if hip:bands[-1]=(rear>0)&(z<91)
 src=np.column_stack([xyz,np.ones(len(z))])
 def test(axis,degrees,frame=None,run=False):
     mats=[]
@@ -250,6 +283,17 @@ print('Head influence at 156,150,144,138,130 cm',nape)
 if flow:
     assert .55<nape[0]<.8 and .23<nape[1]<.45 and .05<nape[2]<.18 and nape[4]<.01
     assert all(a>b for a,b in zip(nape,nape[1:]))
+elif hip:
+    # The scalp releases into the A2 chains at the same heights. Below
+    # that point compensate for rotation progressively on the NvCloth
+    # guides only. Verify this extra term even where the two ramps meet.
+    assert .14<nape[0]<.4 and .02<nape[1]<.17 and nape[0]>nape[1]>nape[2]
+    for h in (144,138,130):
+        section=falling&(np.abs(z-h)<1)
+        t=np.clip((150-z[section])/49,0.,1.)
+        expected=.79*t*t*(3-2*t)
+        extra=fixed[section]-expected
+        assert extra.min()>-.003 and extra.max()<(.04 if h==144 else .021)
 elif flux:
     assert .14<nape[0]<.4 and .02<nape[1]<.17 and nape[2]<.05 and max(nape[3:])<.01
     assert nape[0]>nape[1]>nape[2]>=nape[3]>=nape[4]

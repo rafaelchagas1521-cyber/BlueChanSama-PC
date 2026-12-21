@@ -1,4 +1,4 @@
-param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace,[switch]$Motion,[switch]$Noble,[switch]$A2,[switch]$Flux682,[switch]$Flux683,[switch]$Outfit683,[switch]$Flux684,[switch]$Outfit684)
+param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace,[switch]$Motion,[switch]$Noble,[switch]$A2,[switch]$Flux682,[switch]$Flux683,[switch]$Outfit683,[switch]$Flux684,[switch]$Flux685,[switch]$Outfit684)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 # UE 4.26 reimport can reuse an old slot when the FBX material list changes.
@@ -24,16 +24,16 @@ if($A2){
     $work="$root\build\A268\Project"
     $archive="$root\build\A268\Stage"
 }
-if(([int]$Flux682.IsPresent + [int]$Flux683.IsPresent + [int]$Flux684.IsPresent) -gt 1 -or ($Outfit683 -and $Outfit684)){throw 'Choose a single version'}
-$fluxDir=if($Flux684){'Flux684'}elseif($Flux683){'Flux683'}else{'Flux682'}
-if($Flux682 -or $Flux683 -or $Flux684) {
+if(([int]$Flux682.IsPresent + [int]$Flux683.IsPresent + [int]$Flux684.IsPresent + [int]$Flux685.IsPresent) -gt 1 -or ($Outfit683 -and $Outfit684)){throw 'Choose a single version'}
+$fluxDir=if($Flux685){'Flux685'}elseif($Flux684){'Flux684'}elseif($Flux683){'Flux683'}else{'Flux682'}
+if($Flux682 -or $Flux683 -or $Flux684 -or $Flux685) {
     if($NativeFace -or $Motion -or $Noble -or $A2){throw 'Flux builds only the Noble slot'}
     $work="$root\build\$fluxDir\Project"
     $archive="$root\build\$fluxDir\Stage"
 }
 if($Outfit683 -or $Outfit684){
     $outfitDir=if($Outfit684){'Outfit684'}else{'Outfit683'}
-    if($NativeFace -or $Motion -or $Noble -or $A2 -or $Flux682 -or $Flux683 -or $Flux684){throw 'Outfit builds only the 02 module'}
+    if($NativeFace -or $Motion -or $Noble -or $A2 -or $Flux682 -or $Flux683 -or $Flux684 -or $Flux685){throw 'Outfit builds only the 02 module'}
     $work="$root\build\$outfitDir\Project"
     $archive="$root\build\$outfitDir\Stage"
 }
@@ -65,7 +65,7 @@ bUseZenStore=False
 function Write-SBProject([bool]$Editing) {
     $p=@{FileVersion=3;EngineAssociation='4.26';Plugins=@()}
     if($Editing){$p.Plugins=@(@{Name='PythonScriptPlugin';Enabled=$true},@{Name='EditorScriptingUtilities';Enabled=$true},@{Name='SteamVR';Enabled=$false},@{Name='OculusVR';Enabled=$false})}
-    if($Editing -and ($Flux682 -or $Flux683 -or $Flux684)){
+    if($Editing -and ($Flux682 -or $Flux683 -or $Flux684 -or $Flux685)){
         $p.Plugins+=@{Name='DragonCloth';Enabled=$true}
         $plug="$dir/Plugins/DragonCloth"
         New-Item -ItemType Directory -Force -Path "$plug/Binaries/Win64" |Out-Null
@@ -86,7 +86,7 @@ if($Mode -ne 'Import'){
     Write-SBProject $false
     try {
         $cook='-cook'
-        if($Flux684){
+        if($Flux684 -or $Flux685){
             & "$Engine/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$proj" -installed -nop4 -platform=Win64 -clientconfig=Shipping -cook -unattended -nocompileeditor -utf8output
             if ($LASTEXITCODE) {throw "Hair cook failed: $LASTEXITCODE"}
             & python -B "$PSScriptRoot/collision684.py" $dir

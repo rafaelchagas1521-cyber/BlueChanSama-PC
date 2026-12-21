@@ -1,5 +1,32 @@
 # Histórico curto de implementação
 
+## V6.8.5 · frente da D, comprimento abaixo do quadril e rosto
+
+O teste é conjunto. O módulo 03 substitui o rosto anterior e o 05 substitui o Noble. Os módulos 01, 02 e 04 ficam inalterados. O kit inclui a referência local dos hashes anteriores e impede aplicar só uma metade desta versão.
+
+- O estudo do Poppin' Twin Tails identificou cinco controles frontais e dois laterais de KawaiiPhysics. A D usa quatro cadeias frontais e quatro laterais do esqueleto A2. A maior influência móvel na área da sobrancelha subiu de 15,69% para 89,41%. Esses valores medem pesos, sem prever a amplitude dentro do jogo.
+- O comparativo visual do rosto usou o conceito aprovado. O mapa de cor passou de 2048 para 4096 pixels de lado. Cor BC7 e normais BC5 têm mipmaps. O relevo e a pigmentação das 19 escamas de cada lado foram ajustados junto com sobrancelhas, íris, nariz, lábios e queixo. A malha facial original foi preservada. O ensaio conferiu 5.434 pontos em cada base e 191.520 verificações de triângulos das bochechas durante o sorriso simulado.
+- As 224 mechas das costas usam três camadas físicas com 21.242 partículas. Abaixo da cintura, as pontas têm mais curso. Perto da cauda há limites de separação ao longo das normais e uma restrição local ao deslizamento lateral. A margem de colisão com os braços é de 1,2 cm nas três camadas.
+- Com o movimento adicional herdado dos últimos ossos, a combinação de 35° de inclinação e 30° de flexão chegou a levantar pontas acima do pivô. A curva de pesos agora reduz esse efeito nas guias das camadas simuladas. As mechas curtas mantêm seus pesos. Nas três corridas sintéticas de 120 quadros a 60 Hz, nenhuma ponta média de mecha passou acima do pivô. A distância mínima foi de 4,23 cm abaixo dele. No caso extremo, 43 das 224 mechas tiveram as pontas mais de 5 cm acima da parte mais baixa da própria mecha em algum instante. A maior volta foi de 20,83 cm.
+- As três camadas passaram em 18 ensaios separados contra os braços. Com as cápsulas desativadas o simulador contou 14.470 amostras dentro dos braços. Com as cápsulas ativas não houve penetração de partícula nem de triângulo físico nos volumes medidos. No ensaio de dois segundos sob gravidade, com a cabeça parada, não houve cruzamento dos triângulos físicos com a cauda fixa.
+- A validação da frente aplica 13 poses a 25.284 vértices móveis e testa 42 raios de visão por pose. A validação de costas usa as roupas 6.8.3 e 6.8.4 com sete poses, dois impulsos e 60 quadros de flexão por roupa.
+Para reproduzir localmente, use os estudos e arquivos intermediários das versões anteriores, o editor 4.26 configurado no projeto, Blender 5.2 e os ambientes Python e .NET locais. Na raiz do projeto, execute em PowerShell 7 com o jogo fechado.
+
+```powershell
+./dragon/poppin685.ps1
+./dragon/face685.ps1 -Mode All
+./dragon/flux682.ps1 -Hip
+./dragon/elbow684.ps1 -Hip
+$blender = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/settle685.py -- Flux685
+& 'C:\Program Files\Blender Foundation\Blender 5.2\5.2\python\bin\python.exe' -B dragon/run685.py
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/front685_check.py -- --preview --angle
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/rear685.py
+./dragon/test_kit685.ps1
+```
+
+Para validar pacotes existentes, use `./dragon/face685.ps1 -Mode Check` e `./dragon/flux682.ps1 -Hip -CheckOnly` no lugar das duas compilações. Depois dos ensaios, `python -B dragon/kit685.py` monta a pasta de teste se ela ainda não existir. Os arquivos gerados permanecem locais. Os ensaios isolam fatores diferentes. A corrida, a influência da animação real, o movimento da cauda e o tom sob a iluminação do jogo ainda exigem observação em Stellar Blade.
+
 ## V6.8.4 · cobertura do cabelo, contato com os braços e ajustes do corpo
 
 - O Noble tem malha própria. As larguras e profundidades por altura do YoRHa A2 orientam o topo. As raízes das 224 mechas longas entram sob a cobertura. O topo ganhou 192 mechas e a ligação com os coques ganhou 54. As laterais e a nuca receberam mais 198, das quais 94 acompanham o movimento abaixo das orelhas. O material e o controle de movimento do A2 são referências locais. A opção YoRHa permanece intacta.

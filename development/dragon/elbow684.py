@@ -5,6 +5,7 @@ arms; the shoulders drive alternating synthetic arm swings. The game resolves
 its own attach-parent component, animation and LOD. We check the collision tags
 separately and feed capsule proxies directly to the local UE4.26 solver.
 """
+import sys
 import hashlib
 import json
 import os
@@ -15,8 +16,9 @@ from pathlib import Path
 import numpy as np
 from sprint_profile import PROBE, ROOT
 
-OUT = ROOT/'build/Collision684'
-HAIR = ROOT/'build/Flux684'
+VERSION = '685' if '--hip' in sys.argv else '684'
+OUT = ROOT/('build/Collision'+VERSION)
+HAIR = ROOT/('build/Flux'+VERSION)
 RUN = OUT/'elbow684.exe'
 PROFILE = r"""
 $game = [CUE4Parse.FileProvider.DefaultFileProvider]::new($env:D_CONTACT_GAME,[IO.SearchOption]::TopDirectoryOnly,$v,[StringComparer]::OrdinalIgnoreCase)
@@ -91,16 +93,36 @@ def capsules(joints, measures, spread, f):
     return np.ascontiguousarray(np.stack(result,axis=1),dtype='<f')
 
 
-def solver(data,cfg,particles,motion,caps):
+def separation(data,particles,inv):
+    # UE4.26 NvCloth keeps the separation sphere offset along the
+    # skinned normals (ClothingSimulationNv.cpp). Here the head is still.
+    maps={int(m['Key']):np.asarray(m['Value']['Values']) for m in data['WeightMaps']}
+    if not maps.get(3,np.empty(0)).size:return None
+    assert len(maps[2])==len(maps[3])==len(particles)
+    assert (maps[3]>=0).all() and (maps[2]>=maps[3]).all()
+    directions=np.array([[v['X'],-v['Y'],v['Z']] for v in data['Normals']])@inv[:3,:3].T
+    centers=particles[:,:3]-directions*maps[2][:,None]
+    return np.ascontiguousarray(np.column_stack((centers,maps[3])),dtype='<f')
+
+
+def solver(data,cfg,particles,motion,caps,backstop=None):
     n=len(particles)
     indices=np.array(data['Indices'],'<u4')
     assert indices.size%3==0 and indices.max()<n
     gravity=cfg['gravity']
     damping=cfg['damping'][0]
     assert cfg['damping']==[damping]*3 and cfg['shear']==[.1]*3
-    header=struct.pack('<4I6f',n,indices.size//3,len(caps),caps.shape[1]//2,
+    assert n<=16000
+    flag=65536 if backstop is not None else 0
+    header=struct.pack('<4I6f',n+flag,indices.size//3,len(caps),caps.shape[1]//2,
                        gravity,damping,cfg['solverHz'],cfg['stiffnessHz'],cfg['thickness'],cfg['shear'][0])
-    frames=b''.join(motion.tobytes()+row.tobytes() for row in caps)
+    if motion.ndim==3:
+        assert motion.shape==(len(caps),n,4) and backstop.shape==motion.shape
+        assert motion.dtype==backstop.dtype==np.dtype('<f')
+        frames=b''.join(m.tobytes()+s.tobytes()+row.tobytes() for m,s,row in zip(motion,backstop,caps))
+    else:
+        static=motion.tobytes()+(backstop.tobytes() if backstop is not None else b'')
+        frames=b''.join(static+row.tobytes() for row in caps)
     output=subprocess.check_output([str(RUN)],input=header+particles.tobytes()+indices.tobytes()+frames,
                                    cwd=OUT)
     xyz=np.frombuffer(output,'<f').reshape(len(caps),n,4)[:,:,:3]
@@ -222,10 +244,13 @@ def trial():
         motion[:,3]=next(m['Value']['Values'] for m in data['WeightMaps'] if int(m['Key'])==1)
         assert (motion[:,3]==0).sum()==data['NumFixedVerts'] and (particles[:,3]>=0).all()
         settings=section['settings']
-        free=solver(data,settings,particles,motion,np.zeros((len(f),0,4),dtype='<f'))
+        shield=separation(data,particles,inv)
+        if VERSION=='685':
+            assert shield is not None and np.isclose(shield[:,3].max(),72.)
+        free=solver(data,settings,particles,motion,np.zeros((len(f),0,4),dtype='<f'),shield)
         for spread in (5.5,6.,6.5,7.,7.5,8.):
             sweep=capsules(joints,measured,spread,f)
-            contact=solver(data,settings,particles,motion,sweep)
+            contact=solver(data,settings,particles,motion,sweep,shield)
             d0=signed_distance(free,sweep)
             d1=signed_distance(contact,sweep)
             delta=np.linalg.norm(contact-free,axis=2)
@@ -256,8 +281,8 @@ def trial():
     final['passed']=len(rec)==18 and all(
         r['penetrations_with']==0 and r['triangle_hits_with']==0 and r['displaced_gt_1cm']>0
         and all(pair[0]>0 and pair[1]==0 for pair in r['per_arm'].values()) for r in rec)
-    (OUT/'elbow684.json').write_text(json.dumps(final,indent=2),encoding='utf-8')
-    assert final['passed'], 'Contact test failed, see elbow684.json'
+    (OUT/f'elbow{VERSION}.json').write_text(json.dumps(final,indent=2),encoding='utf-8')
+    assert final['passed'], f'Contact test failed, see elbow{VERSION}.json'
     print('Particle-frame intersects without and with arm capsules',final['total_without'],final['total_with'])
 
 

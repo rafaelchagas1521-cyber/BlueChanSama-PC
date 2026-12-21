@@ -1,4 +1,4 @@
-# The installer swaps only the trios for modules 02 and 05.
+# V6.8.3/4 allow outfit and Noble comparisons. V6.8.5 swaps face and Noble together.
 [CmdletBinding()]
 param(
     [ValidateSet('Menu','Estado','Teste','Cabelo','Roupa','Voltar')]
@@ -21,6 +21,11 @@ $versions=@{
     '03_Face'=@('67')
     '04_Hair'=@('82')
     '05_Noble'=@('@OLD_HAIR@','@CURRENT@')
+}
+$joint='@CURRENT@' -eq '85'
+if($joint){
+    $versions['02_Outfit']=@('@OLD_BODY@')
+    $versions['03_Face']=@('67','@CURRENT@')
 }
 $extensions='pak','ucas','utoc'
 function Confirm-DragonPath([string]$Path){
@@ -58,10 +63,13 @@ function Get-DragonState {
             $current[$key]=$known[0]
         }
     }
+    if($joint -and (($current['03_Face'] -eq '@CURRENT@') -ne ($current['05_Noble'] -eq '@CURRENT@'))){
+        throw 'Versões de rosto e cabelo incompatíveis. Troca bloqueada.'
+    }
     return $current
 }
 function Show-DragonState($State){
-    $labels=@{'67'='V6.7';'68'='V6.8';'82'='V6.8.2';'83'='V6.8.3';'84'='V6.8.4'}
+    $labels=@{'67'='V6.7';'68'='V6.8';'82'='V6.8.2';'83'='V6.8.3';'84'='V6.8.4';'85'='V6.8.5'}
     foreach($key in '02_Outfit','03_Face','04_Hair','05_Noble'){
         Write-Host ('  {0,-14} {1}' -f $key,$labels[$State[$key]])
     }
@@ -87,23 +95,40 @@ $state=Get-DragonState
 Write-Host 'D | Estado atual'
 Show-DragonState $state
 if($Modo -eq 'Menu'){
-    Write-Host @"
+    if($joint){
+        Write-Host @"
+1   Testar rosto e cabelo Noble @NEW_VERSION@ juntos
+4   Voltar ao conjunto @OLD_VERSION@
+0   Sair sem mudar nada
+"@
+    }else{
+        Write-Host @"
 1   Testar cabelo Noble e roupa @NEW_VERSION@
 2   Só cabelo novo com a roupa anterior
 3   Só roupa nova com o Noble anterior
 4   Voltar ao conjunto @OLD_VERSION@
 0   Sair sem mudar nada
 "@
+    }
     $choice=Read-Host 'Escolha'
+    if($joint -and $choice -notin '1','4'){return}
     if($choice -notmatch '^[1-4]$'){return}
     $Modo=@('Estado','Teste','Cabelo','Roupa','Voltar')[[int]$choice]
 }
 if($Modo -eq 'Estado'){return}
 $want=$state.Clone()
-# Each choice is an exact profile so A/B comparisons work in either order.
-$want['02_Outfit']=if($Modo -in 'Teste','Roupa'){'@CURRENT@'}else{'@OLD_BODY@'}
-$want['05_Noble']=if($Modo -in 'Teste','Cabelo'){'@CURRENT@'}else{'@OLD_HAIR@'}
-$changed=@('02_Outfit','05_Noble' | Where-Object {$want[$_] -ne $state[$_]})
+if($joint){
+    if($Modo -notin 'Teste','Voltar'){throw 'Use a troca conjunta de rosto e cabelo.'}
+    $want['03_Face']=if($Modo -eq 'Teste'){'@CURRENT@'}else{'67'}
+    $want['05_Noble']=if($Modo -eq 'Teste'){'@CURRENT@'}else{'@OLD_HAIR@'}
+    $changed=@('03_Face','05_Noble' | Where-Object {$want[$_] -ne $state[$_]})
+    if($changed.Count -eq 1){throw 'A troca deve incluir os dois módulos.'}
+}else{
+    # Each choice is an exact profile so A/B comparisons work in either order.
+    $want['02_Outfit']=if($Modo -in 'Teste','Roupa'){'@CURRENT@'}else{'@OLD_BODY@'}
+    $want['05_Noble']=if($Modo -in 'Teste','Cabelo'){'@CURRENT@'}else{'@OLD_HAIR@'}
+    $changed=@('02_Outfit','05_Noble' | Where-Object {$want[$_] -ne $state[$_]})
+}
 if(!$changed.Count){Write-Host 'A seleção já está ativa.';return}
 Confirm-GameClosed
 $stamp=Get-Date -Format 'yyyyMMdd-HHmmss-fff'
@@ -131,7 +156,7 @@ $jobs=foreach($folder in $groups.Keys){
         }
     }
 }
-# File moves keep the shared materials, face and all unselected trios in place.
+# File moves preserve every unselected trio and keep backups on the same drive.
 # Share a lock with the V6.8.2 switcher.
 $lockName='Local\DragonD_682'
 if($Simular){$lockName+='_Teste6@CURRENT@'}

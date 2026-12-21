@@ -39,8 +39,10 @@ int main() {
     _setmode(_fileno(stdin),_O_BINARY);
     _setmode(_fileno(stdout),_O_BINARY);
     uint32_t spec[4]; float cfg[6]; load(spec,4); load(cfg,6);
+    const bool backstop=(spec[0] & 0x10000u)!=0;
+    spec[0]&=~0x10000u;
     const auto n=spec[0], nt=spec[1], frames=spec[2], caps=spec[3];
-    expect(n>10 && n<=10000 && nt<=20000 && frames<=301 && caps<=16);
+    expect(n>10 && n<=16000 && nt<=20000 && frames<=301 && caps<=16);
     std::vector<PxVec4> rest(n), spheres(2*caps);
     std::vector<uint32_t> tri(nt*3), ends(2*caps);
     load(rest.data(),n); load(tri.data(),tri.size());
@@ -78,6 +80,10 @@ int main() {
     solver->addCloth(cloth);
     for (uint32_t frame=0;frame<frames;frame++) {
         auto motion=cloth->getMotionConstraints(); load(motion.begin(),n);
+        if(backstop) {
+            auto constraints=cloth->getSeparationConstraints();
+            load(constraints.begin(),n);
+        }
         if (caps) {
             load(spheres.data(),spheres.size());
             for(auto& sphere:spheres) sphere.w+=cfg[4];

@@ -7,7 +7,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry import *
 import binding
 
-sides='--flux684' in sys.argv
+hip='--flux685' in sys.argv
+sides=hip or '--flux684' in sys.argv
 waist=sides or '--flux683' in sys.argv
 flux='--flux682' in sys.argv or waist
 flow_mode='--flow' in sys.argv
@@ -16,7 +17,7 @@ a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 if flux:
     import ears682,flux682
-    out=root/('build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
+    out=root/('build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
     ears682.write_maps(out/'surfaces')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 spec=json.loads((base/'exports.json').read_text())
@@ -154,7 +155,12 @@ for group in islands.values():
             p.y+=(.68*flow+.46*layer)*f+1.96*smooth((114-p.z)/17)*smooth((p.z-62)/16)*smooth((23-abs(p.x))/10)
         mesh.vertices[i].co=p
 if flux:
-    mobile,posterior=flux682.rebuild(objects['Hair'],discard,pair,waist,driver['fall'] if sides else None)
+    if hip:
+        import front685
+        discard.update(front685.remove(mesh,islands,discard))
+    mobile,posterior=flux682.rebuild(objects['Hair'],discard,pair,waist,driver['fall'] if sides else None,hip)
+    if hip:
+        fringe=front685.apply(objects['Hair'],chains,pivots)
     mesh=objects['Hair'].data
     D['Hair']=([],[],[],[],[(0,len(mesh.vertices),'head')])
     flux682.check_rest(objects['Hair'],spec['outfit'])
@@ -170,7 +176,8 @@ for i in mobile:
     p.x+=(.19 if p.x>=0 else -.19)*tip
 mesh.update()
 print('Rear cards',len(posterior),dict(counts),flush=True)
-if waist:assert 20000<len(posterior)<50000
+if hip:assert 35000<len(posterior)<63000
+elif waist:assert 20000<len(posterior)<50000
 elif flux:assert 9000<len(posterior)<16000
 else:assert len(posterior)>100000 and len(counts)==len(order)
 
@@ -199,7 +206,7 @@ def depth_sample(z):
     f=(z-k)*.5
     return ((1-f)*a['mobile']+f*b['mobile'],(1-f)*a['joint']+f*b['joint'])
 
-def cascade(result,j,u,x,z,flow,layer=None):
+def cascade(result,j,u,x,z,flow,layer=None,simulated=False):
     # At a given height the side locks leave the scalp slightly earlier
     # than those in the middle. Stagger the handoff between whole ribbons.
     lift=1.55-3.12*smooth((abs(x)-2.6)/8.5)
@@ -217,6 +224,16 @@ def cascade(result,j,u,x,z,flow,layer=None):
         if flux:
             w=1-flux682.root_fraction(z+.31*flow,min(layer,1) if waist else layer)
             level=depth_sample(z if waist else z+smooth((160-z)/48)*(100+(z-66)*60/94-z))[1]
+            if simulated:
+                # NvCloth drives the extended strips. Damp the inherited
+                # angular swing of the guide itself or a running head pitch
+                # and the last A2 joint lift the hem above the head socket.
+                # Side locks without cloth keep their full chain weights.
+                w*=1-.79*smooth((150-z)/49)
+            if hip and z<120:
+                # Keep the same motion over the shoulders. Below the shoulder
+                # blades, blend out to the last two bends before the hem.
+                level=depth_sample(z+.29*(120-z)*smooth((120-z)/24))[1]
     else:
         w,level=depth_sample(z+(lift+.52*flow)*smooth((z-126)/15))
         if flow_mode:
@@ -244,13 +261,14 @@ def cascade(result,j,u,x,z,flow,layer=None):
     # weight is present. Preserve both means with only three moving bones.
     # Once clear of the neck, ease into ordinary bilinear interpolation.
     diag=min(u,v)
-    t=diag+(u*v-diag)*smooth((130-z)/12)
+    t=diag if simulated else diag+(u*v-diag)*smooth((130-z)/12)
     left,right=chains[order[j]],chains[order[j+1]]
     for ids,baseW,tipW in ((left,1-u-v+t,v-t),(right,u-t,t)):
         result[ids[k]]+=w*baseW
         result[ids[k+1]]+=w*tipW
 
 def bind(i,p):
+    if hip and i in fringe:return fringe[i]
     if i not in mobile:return {'Root':1.}
     x,y,z=p
     a=abs(x)

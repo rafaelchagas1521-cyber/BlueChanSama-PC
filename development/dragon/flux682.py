@@ -5,7 +5,7 @@ from mathutils.bvhtree import BVHTree
 
 WAIST_COUNTS=(106,78,40)
 
-def rebuild(ob, discard, pair, waist=False, profile=None):
+def rebuild(ob, discard, pair, waist=False, profile=None, hip=False):
     if profile:from coverage684 import tuck,drape
     # Retain the swept temples, plaits, hairline and cap. Replace the whole
     # old tubular fall, including its wisps, so there is no stiff under-layer.
@@ -41,8 +41,18 @@ def rebuild(ob, discard, pair, waist=False, profile=None):
         roots[root_id(j)]=root_id(i)
     bang={root_id(i) for i in front if mesh.vertices[i].co.y< -3.25 and mesh.vertices[i].co.z<169.4}
     for f in mesh.polygons:
-        if root_id(f.vertices[0]) not in bang:continue
+        if hip:
+            if mats[f.material_index].name not in ('Ink','IrisSilk'):continue
+        elif root_id(f.vertices[0]) not in bang:continue
         band=int(8*sum(uv[j][0] for j in f.loop_indices)/len(f.loop_indices))
+        if hip and band<2:
+            # Buns have closed loops. Keep both joins inside the dense
+            # body of the same fibre shader used by the bangs and fall.
+            idx[f.index]=len(mats)
+            for j in f.loop_indices:
+                u,v=uv[j]
+                uv[j]=(.681+.108*clamp(8*u-band),.18+.60*v)
+            continue
         if not 2<=band<8:continue
         left,right=[(.678,.792),(.678,.792),(.678,.792),(.426,.478),(.483,.522),(.818,.981)][band-2]
         idx[f.index]=len(mats)
@@ -50,6 +60,11 @@ def rebuild(ob, discard, pair, waist=False, profile=None):
             u,v=uv[j]
             uv[j]=(left+(right-left)*clamp(8*u-band),.045+.92*v)
     mats.append(fringe)
+    if hip:
+        slots=sorted(set(idx))
+        mats=[mats[i] for i in slots]
+        idx=[slots.index(k) for k in idx]
+        assert all(m.name not in ('Ink','IrisSilk') for m in mats)
     rng=Random(902151)
     rear={}
     if waist:
@@ -83,6 +98,13 @@ def rebuild(ob, discard, pair, waist=False, profile=None):
                   (118,18.7,12.9),(127,18.1,13.1),(134,16.65,13.35),
                   (140,15,11.95),(146,12.6,10.7),(152,10.5,9.85),
                   (158,8.6,9.55),(164,8.2,8.9),(169,6.1,6.62),(174,2.9,3.4)]
+    if hip:
+        # The tail rises through the centre of the skirt at 105 cm.
+        # Curve *over* that crest, then drop vertically past the hem.
+        # Follow arc length for vertex spacing across the bend.
+        stations=[(62,22.4,44.7),(76,23.7,44.5),(83,24.4,43.9),(89,24.2,42.4),
+                  (95,23.3,38.3),(100,22.2,32.7),(105,21.0,25.5),
+                  (110,20.2,18.9),(114,19.7,15.1)]+stations[3:]
     def section(z):
         i=next((k for k in range(len(stations)-1) if z<stations[k+1][0]),len(stations)-2)
         a,c=stations[i:i+2]
@@ -131,12 +153,27 @@ def rebuild(ob, discard, pair, waist=False, profile=None):
                 # Keep the feathered region of each lock on the tips.
                 top=rng.uniform(.04,.124)+layer*.026
                 tail=rng.uniform(.967,.996)
+                if hip:
+                    # Stagger all three hems. Use the same random sequence as the
+                    # shorter cut so root density and layer order are invariant.
+                    end=(72.3,78.1,86.5)[layer]+.95*(end-(107,109,114)[layer])
+                    end+=4.05*a**3+2.14*sin(3.41*u+seed)+1.62*sin(seed*3)
+                    end=max(69.75+3.98*layer,end)
+                    width*=1.10
+                    n=round((base-end+10)/2.10)+1
                 j,f=pair(16.65*u+1.14*sin(seed))
             else:
                 j,f=pair(27.2*u+1.43*sin(seed))
             for row in range(n):
                 t=row/(n-1)
                 z=base+(end-base)*t
+                if hip:
+                    # Invert a smooth approximation to the arc length along
+                    # the steepest part. Both edges see the identical map.
+                    d=t*(base-end+11*smooth((117-end)/31))
+                    for _ in range(6):
+                        u0=clamp((117-z)/31)
+                        z+=(base-z+11*smooth(u0)-d)/(1+66*u0*(1-u0)/31)
                 w,y=section(z)
                 fan=smooth((154-z)/19)
                 wave=sin(8.3*t+seed)
@@ -168,8 +205,16 @@ def rebuild(ob, discard, pair, waist=False, profile=None):
                     # extra allowance where it meets the skirt piping.
                     if layer==0:
                         y-=1.3*smooth((abs(x)-11)/5)*smooth((130-z)/13)*smooth((z-105)/8)
+                    if hip:
+                        # Curl the lower hem forward at its edges. Keep room
+                        # for the tail and the lateral motion of the chains.
+                        y-=(2.3+2.5*smooth((111-z)/18))*smooth((a-.43)/.57)*smooth((122-z)/17)
+                        y+=.46*wave*smooth((114-z)/17)
+                        # The tail turns towards positive X as it drops.
+                        # Avoid adding that clearance to the opposite side.
+                        y+=5.3*smooth((x-3)/12)*smooth((105-z)/16)
                     margin=16.4-y
-                    y+=.5*(margin+sqrt(margin*margin+.09))*smooth((112-z)/4)*smooth((10-abs(x))/6)
+                    if not hip:y+=.5*(margin+sqrt(margin*margin+.09))*smooth((112-z)/4)*smooth((10-abs(x))/6)
                     half=.5*width*(.65+.35*smooth(t/.21))*(1-.79*smooth((t-.75)/.25))
                     turn=-.52*u+curl+.25*wave
                 start=len(vs)
@@ -177,7 +222,7 @@ def rebuild(ob, discard, pair, waist=False, profile=None):
                     co=(x+sign*half*cos(turn),y+sign*half*sin(turn),z+sign*curl*.13)
                     if profile and row<2:co=tuck(*co,1. if row==0 else .36)
                     vs.append(co)
-                    rear[len(vs)-1]=(j,f,sin(seed),layer)
+                    rear[len(vs)-1]=(j,f,sin(seed),layer,hip)
                 if row:
                     # Outward normal on the rear. UE texture V starts at the root.
                     fs.append((start-2,start-1,start+1,start))

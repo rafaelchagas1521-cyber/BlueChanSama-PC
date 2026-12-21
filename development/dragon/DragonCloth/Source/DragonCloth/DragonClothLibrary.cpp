@@ -10,7 +10,7 @@
 #include "Rendering/SkeletalMeshModel.h"
 #include "Rendering/SkeletalMeshLODModel.h"
 IMPLEMENT_MODULE(FDefaultModuleImpl, DragonCloth)
-bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool bWaist, bool bArms)
+bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool bWaist, bool bArms, bool bHip)
 {
     if (!Mesh || !Driver || !Driver->IsChildOf(UAnimInstance::StaticClass())) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
     if (Mesh->GetName()!=TEXT("EVE_HR_Nikke_02") || Mesh->MeshClothingAssets.Num()) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
@@ -66,7 +66,7 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool b
         C->GravityScale=.6f+.2f*L;
         // Swept elbow tests also check the space between the particles.
         // Give the middle layer the same clearance as the outer strands.
-        C->CollisionThickness=(L==0 || (bArms && L==1))?1.2f:(L==1?.8f:.5f);
+        C->CollisionThickness=(bHip || L==0 || (bArms && L==1))?1.2f:(L==1?.8f:.5f);
         C->SolverFrequency=(bArms && L==1)?90.f:60.f;
         C->StiffnessFrequency=150.f;
         C->ShearConstraint.Stiffness=.1f;
@@ -78,12 +78,25 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool b
         C->LinearInertiaScale=FVector(XY,XY,.2f-.05f*L);
         C->AngularInertiaScale=FVector(XY+.2f,XY+.2f,.2f-.05f*L);
         FClothLODDataCommon& Data=Cloth->LodData[0];
-        Data.PointWeightMaps.SetNum(1);
+        Data.PointWeightMaps.SetNum(bHip?3:1);
         FPointWeightMap& Map=Data.PointWeightMaps[0];
         Map.Name=TEXT("Fall");
         Map.CurrentTarget=(uint8)EWeightMapTargetCommon::MaxDistance;
         Map.bEnabled=true;
         Map.Values.Reset();
+        if (bHip)
+        {
+            auto& Offset=Data.PointWeightMaps[1];
+            Offset.Name=TEXT("TailOffset");
+            Offset.CurrentTarget=(uint8)EWeightMapTargetCommon::BackstopDistance;
+            Offset.bEnabled=true;
+            Offset.Values.Reset();
+            auto& Radius=Data.PointWeightMaps[2];
+            Radius.Name=TEXT("TailRadius");
+            Radius.CurrentTarget=(uint8)EWeightMapTargetCommon::BackstopRadius;
+            Radius.bEnabled=true;
+            Radius.Values.Reset();
+        }
         int32 Pinned=0;
         for (const FVector& Pos:Data.PhysicalMeshData.Vertices)
         {
@@ -101,6 +114,29 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool b
                 const float Station=FMath::Clamp((170.f-Z)*.2f,0.f,14.f);
                 const int I=FMath::Min(13,FMath::FloorToInt(Station));
                 Freedom=FMath::Lerp(Drop[L][I],Drop[L][I+1],Station-I);
+            }
+            // Preserve upper arm response. Past the last A2 bone let the
+            // solver continue the strand instead of tapering mobility to zero.
+            // The three curves are continuous at the old 100 cm cut.
+            if (bHip && Z<100.f)
+            {
+                const float Fall=FMath::Clamp(100.f-Z,0.f,32.f);
+                Freedom+=Fall*(L==0?.49f:L==1?.47f:.43f);
+            }
+            if (bHip)
+            {
+                // UE4.26 NvCloth offsets the centre, not the surface, along
+                // the skinned normal. Leave 1 to 2.5 mm before contact.
+                const float Band=FMath::SmoothStep(0.f,12.f,122.f-Z)*FMath::SmoothStep(70.f,82.f,Z);
+                const float Radius=72.f*Band;
+                const float Gap=.10f+.15f*FMath::SmoothStep(0.f,16.f,99.f-Z);
+                Data.PointWeightMaps[1].Values.Add(Radius+Gap);
+                Data.PointWeightMaps[2].Values.Add(Radius);
+                // At the bend a ribbon can slide tangentially under the
+                // tail. Limit this only in its corridor, release the tips.
+                const float X=.000132f*Pos.X+Pos.Y-.000011f*Pos.Z-.01162f;
+                const float Guard=FMath::SmoothStep(-10.f,-1.f,X)*FMath::SmoothStep(0.f,13.f,118.f-Z)*FMath::SmoothStep(70.f,81.f,Z);
+                Freedom=FMath::Lerp(Freedom,FMath::Min(Freedom,10.f),Guard);
             }
             if (Freedom<.009f) { Freedom=0; ++Pinned; }
             Map.Values.Add(Freedom);

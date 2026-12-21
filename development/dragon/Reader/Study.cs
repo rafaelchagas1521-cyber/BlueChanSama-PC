@@ -6,9 +6,15 @@ using static System.MathF;
 static class Study
 {
     const int Output=480;
-    public static void Compare(string work,Vector3[] rest,Vector3[] smile,Vector2[] uv,int[] faces,int[] brow)
+    public static void Compare(string work,Vector3[] rest,Vector3[] smile,Vector2[] uv,int[] faces,int[] brow,
+                               string? outputDirectory=null)
     {
         var color=File.ReadAllBytes(Path.Combine(work,"surfaces/Tex_P_EVE_Head_A.tga"));
+        int width=BitConverter.ToUInt16(color,12);
+        if(width is not (2048 or 4096) || BitConverter.ToUInt16(color,14)!=width ||
+           color.Length!=18+width*width*4)throw new InvalidDataException("Skin colour map");
+        int stride=4*width;
+        int density=width/2048;
         var normal=File.ReadAllBytes(Path.Combine(work,"surfaces/Tex_P_EVE_Head_N.tga"));
         var mask=File.ReadAllBytes(Path.Combine(work,"surfaces/T_Brow_O.tga"));
         var light=Vector3.Normalize(new Vector3(.28f,-.76f,.59f));
@@ -71,12 +77,12 @@ static class Study
                     n=Vector3.Normalize(n*Sqrt(Max(0,1-dx*dx-dy*dy))+across*dx+down*dy);
                     float diffuse=Sqrt(.33f+.77f*Max(0,Vector3.Dot(n,light)));
                     float spec=22*Pow(Max(0,Vector3.Dot(n,halfway)),55);
-                    float fx=t.X-.5f,fy=t.Y-.5f;
-                    int offset=18+4*((int)fy*2048+(int)fx);
+                    float fx=t.X*density-.5f,fy=t.Y*density-.5f;
+                    int offset=18+4*((int)fy*width+(int)fx);
                     fx-=(int)fx;fy-=(int)fy;
                     for(int lane=0;lane<3;lane++){
                         int j=offset+lane;
-                        float rgb=(1-fy)*((1-fx)*color[j]+fx*color[j+4])+fy*((1-fx)*color[j+8192]+fx*color[j+8196]);
+                        float rgb=(1-fy)*((1-fx)*color[j]+fx*color[j+4])+fy*((1-fx)*color[j+stride]+fx*color[j+stride+4]);
                         float tint=lane==2?1.02f:lane==1?.91f:.92f;
                         pixels[3*k+lane]=(byte)Math.Clamp(Round(rgb*diffuse*tint+spec),0,255);
                     }
@@ -117,7 +123,7 @@ static class Study
                 }
                 pixels=output;
             }
-            using var file=new BinaryWriter(File.Create(Path.Combine(work,"study-"+name+".bmp")));
+            using var file=new BinaryWriter(File.Create(Path.Combine(outputDirectory??work,"study-"+name+".bmp")));
             file.Write((ushort)0x4d42);file.Write(54+pixels.Length);file.Write(0);file.Write(54);
             file.Write(40);file.Write(Output);file.Write(-Output);file.Write((ushort)1);file.Write((ushort)24);
             file.Write(0);file.Write(pixels.Length);file.Write(new byte[16]);file.Write(pixels);

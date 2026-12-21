@@ -38,7 +38,7 @@ try {
 } finally { $p.Dispose() }
 """
 
-def read_mesh(name):
+def read_mesh(name, include_physics=False):
     out = ROOT / 'build' / name
     def read(k):
         return json.loads((out/(k+'.json')).read_text(encoding='utf-8-sig'))
@@ -91,14 +91,26 @@ def read_mesh(name):
         for v in range(len(yz)):
             groups.setdefault(find(v),[]).append(v)
         strips=[]
+        # Tucked crown corners in the long variant are vertically offset.
+        # Check the actual cross edges instead of assuming a flat root.
+        if name=='Flux685':
+            edges={tuple(sorted((i,j))) for a,b,c in np.array(data['Indices']).reshape(-1,3)
+                   for i,j in ((a,b),(b,c),(c,a))}
         for group in groups.values():
             rows=np.array(sorted(group,key=lambda i:-yz[i].imag)).reshape(-1,2)
-            assert np.max(abs(np.diff(yz[rows].imag,axis=1)))<.30
+            if name=='Flux685':
+                assert all(tuple(sorted((i,j))) in edges for i,j in rows)
+                assert np.max(abs(np.diff(yz[rows[:2]].imag,axis=1)))<.50
+                assert np.max(abs(np.diff(yz[rows[2:]].imag,axis=1)))<.30
+            else:
+                assert np.max(abs(np.diff(yz[rows].imag,axis=1)))<.30
             assert cap[rows[0]].max()==0 and cap[rows[-1]].min()>0
             strips.append(rows)
         assert len(strips)==section['topology']['islands']
         layers.append(dict(index=int(section['name'][-1]),name=section['name'], n=len(yz), yz=yz, cap=cap, strips=strips,
                            indices=indices, weights=weights, settings=section['settings']))
+        if include_physics:
+            layers[-1].update(data=data, coords=coords, origin=origin, inverse=inverse)
     return bones,pivots,depths,layers
 
 def ramp(t):

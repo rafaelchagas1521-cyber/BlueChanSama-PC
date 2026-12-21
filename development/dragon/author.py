@@ -11,15 +11,20 @@ noble='Noble67' in Path(u.Paths.project_dir()).resolve().parts
 if noble:work=root/'build/Noble67'
 a2='A268' in Path(u.Paths.project_dir()).resolve().parts
 if a2:work=root/'build/A268'
-sides='Flux684' in Path(u.Paths.project_dir()).resolve().parts
+hip='Flux685' in Path(u.Paths.project_dir()).resolve().parts
+sides=hip or 'Flux684' in Path(u.Paths.project_dir()).resolve().parts
 waist=sides or 'Flux683' in Path(u.Paths.project_dir()).resolve().parts
 flux=waist or 'Flux682' in Path(u.Paths.project_dir()).resolve().parts
 if flux:
     noble=True
-    work=root/('build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
+    work=root/('build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
 outfit683='Outfit683' in Path(u.Paths.project_dir()).resolve().parts
 outfit684='Outfit684' in Path(u.Paths.project_dir()).resolve().parts
 if outfit683 or outfit684:work=root/('build/Outfit684' if outfit684 else 'build/Outfit683')
+face685='Face685' in Path(u.Paths.project_dir()).resolve().parts
+if face685:
+    work=root/'build/Face685'
+    native_face=True
 spec=json.loads((work/'exports.json').read_text())
 lib=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
@@ -229,7 +234,9 @@ def label(chunk,name,assets):
     setprops(item,rules=rules,explicit_assets=assets,label_assets_in_my_directory=False)
     save(item)
     u.log('D_LABEL '+str(chunk)+' '+str(len(assets)))
-if outfit683 or outfit684:
+if face685:
+    exec((root/'dragon/face685_author.py').read_text(encoding='utf-8'))
+elif outfit683 or outfit684:
     assert len(spec['parts'])==2 and spec['fit']==('684' if outfit684 else '683')
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
     mats={}
@@ -283,6 +290,12 @@ elif noble or a2:
                               DyeColor=tint(.018,.012,.036),Brightness=.235,Scatter=.094,
                               DyeScatter=.094,Specular=.395,Roughness=.45,DyeRoughness=.45,
                               RandomValueVariation=.24,MipBias=-.72)
+            if hip:
+                # One dye and one fibre response, including the closed buns.
+                gain=1.
+                params.update(RootColor=tint(.013,.009,.025),TipColor=tint(.020,.014,.039),
+                              DyeColor=tint(.017,.0115,.033),RandomValueVariation=.14,
+                              Specular=.366,Roughness=.46,DyeRoughness=.46)
             mats[name]=material_instance(dst+'/MI_'+name,parent,params)
             extra.append(mats[name])
     hair=model(part)
@@ -293,7 +306,7 @@ elif noble or a2:
         driver=asset(original+'/EVE_HR_Nier_03_AnimBP',u.AnimBlueprint,factory)
         save(driver)
         shared_proxies.extend([driver,sk])
-        options=(waist, True) if sides else (waist,)
+        options=(waist,True,True) if hip else (waist, True) if sides else (waist,)
         if not u.DragonClothLibrary.bind_layers(hair,u.load_class(None,driver.get_path_name()+'_C'),*options):
             raise RuntimeError('Unable to bind all three D layers')
         save(hair)

@@ -1,5 +1,5 @@
 # Editor-only build. No game writes. Run from the project folder.
-param([switch]$CheckOnly,[switch]$Waist,[switch]$Sides,
+param([switch]$CheckOnly,[switch]$Waist,[switch]$Sides,[switch]$Hip,
       [string]$Engine='C:\GameDev\Unreal\UE_4.26',
       [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade',
       [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe')
@@ -10,8 +10,9 @@ $env:DOTNET_CLI_HOME="$root\.local"
 $env:NUGET_PACKAGES="$root\.local\nuget"
 $env:DOTNET_ROOT="$root\.local\sdk"
 $dotnet="$env:DOTNET_ROOT\dotnet.exe"
+if($Hip){$Sides=$true}
 if($Sides){$Waist=$true}
-$name=if($Sides){'Flux684'}elseif($Waist){'Flux683'}else{'Flux682'}
+$name=if($Hip){'Flux685'}elseif($Sides){'Flux684'}elseif($Waist){'Flux683'}else{'Flux682'}
 $out="$root\build\$name"
 $profile=$name.ToLowerInvariant()
 $buildFlags=@{$name=$true}
@@ -67,7 +68,7 @@ if(!$l.ok -or $l.layers.Count -ne 3 -or $l.files.Count -ne 8){throw 'Layer test'
 $cards=if($Waist){224}else{174}
 if($Waist){
     $counts=106,78,40
-    $reaches=35,31,25
+    $reaches=if($Hip){55,48,36}else{35,31,25}
     for($k=0;$k -lt 3;$k++){
         $topology=$l.layers[$k].topology
         if($topology.islands -ne $counts[$k] -or $topology.maxDistanceCm -lt $reaches[$k]){throw "Invalid movement range on layer $k"}

@@ -4,6 +4,16 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## V6.8.2 · Noble com três camadas e corpo proporcional
+
+No salão, escolha **Noble Elegance**. Para conferir o corpo, use **Planet Diving Suit (7th)**. O YoRHa Type A No.2 continua original. A variante do Noble usa os recursos locais do A2 como dependências e exige ambos os penteados. O pacote 05 contém a malha da D no Noble, cinco instâncias de material e dois mapas da orelha. O módulo de edição em C++ fica fora do jogo.
+
+O [seletor da V6.8.2](build/Teste-V6.8.2/Escolher.cmd) funciona com o jogo fechado. A opção 1 ativa o corpo proporcional e os dois cabelos atualizados. As opções 2 e 3 alternam só o corpo, 4 e 5 alternam só os cabelos e as orelhas. A opção 6 restaura o corpo V6.7 e os penteados V6.8.1. Use essa opção antes de voltar ao seletor da V6.8.1. As trocas preservam os módulos 01 e 03.
+
+A [vista de perfil no Blender](build/Ears682/V6.8.2-perfil.png) mostra o novo encaixe. Confira no jogo o lóbulo dos dois lados e a abertura da franja acima dos olhos. Ao correr, frear e virar, observe a altura da nuca e a folga das pontas em relação à cauda.
+
+Para reproduzir a partir da cena V6.8 local e do Unreal 4.26 com ferramentas de C++, execute `./dragon/flux682.ps1`. Para conferir a compilação atual sem reimportar, use `./dragon/flux682.ps1 -CheckOnly`. O teste do seletor em arquivos isolados usa `./dragon/test_kit682.ps1`. A montagem por `python -B dragon/kit682.py` exige uma pasta de saída livre e o kit V6.8.1 intacto.
+
 ## V6.8.1 · Noble e orelhas
 
 O **Noble Elegance** usa as mechas da D com a queda inspirada no YoRHa Type A No.2 Style. A vaga do YoRHa permanece original. Os cabelos base e Noble têm material próprio para as orelhas, com cor e relevo de 1024 × 1024.

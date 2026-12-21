@@ -1,0 +1,103 @@
+#include "DragonClothLibrary.h"
+#include "Modules/ModuleManager.h"
+#include "Engine/SkeletalMesh.h"
+#include "SkeletalMeshTypes.h"
+#include "Animation/AnimInstance.h"
+#include "ClothingSystemEditorInterfaceModule.h"
+#include "ClothingAssetFactoryInterface.h"
+#include "ClothingAsset.h"
+#include "ClothConfigNv.h"
+#include "Rendering/SkeletalMeshModel.h"
+#include "Rendering/SkeletalMeshLODModel.h"
+IMPLEMENT_MODULE(FDefaultModuleImpl, DragonCloth)
+bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver)
+{
+    if (!Mesh || !Driver || !Driver->IsChildOf(UAnimInstance::StaticClass())) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+    if (Mesh->GetName()!=TEXT("EVE_HR_Nikke_02") || Mesh->MeshClothingAssets.Num()) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+    auto& Module=FModuleManager::LoadModuleChecked<FClothingSystemEditorInterfaceModule>(TEXT("ClothingSystemEditorInterface"));
+    UClothingAssetFactoryBase* Factory=Module.GetClothingAssetFactory();
+    if (!Factory) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+    // Keep Persona from rebuilding the LOD until its source section
+    // records contain the same clothing references as the render data.
+    FScopedSkeletalMeshPostEditChange Scope(Mesh);
+    Mesh->Modify();
+    Mesh->PostProcessAnimBlueprint=Driver;
+    // Release the ends progressively. Reduce the inner envelope where
+    // D's tail and the back of her skirt are closer than on the short cut.
+    const float Reach[3][11]={
+        {0,0,.08f,.35f,1.47f,3.7f,6.8f,10.8f,16.2f,23.4f,31.7f},
+        {0,0,.07f,.26f,.83f,2.1f,4.2f,7.6f,12.8f,19.3f,26.f},
+        {0,0,.01f,.68f,2.5f,5.2f,7.1f,9.f,12.f,15.f,18.f}
+    };
+    for (int32 L=0;L<3;++L)
+    {
+        FString Slot=FString::Printf(TEXT("DLayer%d"),L);
+        FSkeletalMeshLODModel& Lod=Mesh->GetImportedModel()->LODModels[0];
+        int32 Index=INDEX_NONE;
+        for(int32 S=0; S<Lod.Sections.Num(); ++S)
+        {
+            const auto& M=Mesh->Materials[Lod.Sections[S].MaterialIndex];
+            if (M.MaterialSlotName.ToString()==Slot)
+            {
+                if (Index!=INDEX_NONE) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+                Index=S;
+            }
+        }
+        if (Index==INDEX_NONE) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+        FSkeletalMeshClothBuildParams Params;
+        Params.LodIndex=0;
+        Params.SourceSection=Index;
+        Params.AssetName=TEXT("DFlow_")+Slot;
+        Params.bRemoveFromMesh=false;
+        auto* Cloth=Cast<UClothingAssetCommon>(Factory->CreateFromSkeletalMesh(Mesh,Params));
+        if (!Cloth || Cloth->LodData.Num()!=1) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+        Mesh->AddClothingAsset(Cloth);
+        auto* C=Cloth->GetClothConfig<UClothConfigNv>();
+        if (!C) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+        C->Damping=FVector(.5f+.05f*L);
+        C->GravityScale=.6f+.2f*L;
+        C->CollisionThickness=L==0?1.2f:(L==1?.8f:.5f);
+        C->SolverFrequency=60.f;
+        C->StiffnessFrequency=150.f;
+        C->ShearConstraint.Stiffness=.1f;
+        C->ShearConstraint.StiffnessMultiplier=.1f;
+        C->ShearConstraint.StretchLimit=.1f;
+        C->LinearDrag=FVector(.1f);
+        C->AngularDrag=FVector(.2f,.2f,.1f);
+        const float XY=L==0?.5f:.4f;
+        C->LinearInertiaScale=FVector(XY,XY,.2f-.05f*L);
+        C->AngularInertiaScale=FVector(XY+.2f,XY+.2f,.2f-.05f*L);
+        FClothLODDataCommon& Data=Cloth->LodData[0];
+        Data.PointWeightMaps.SetNum(1);
+        FPointWeightMap& Map=Data.PointWeightMaps[0];
+        Map.Name=TEXT("Fall");
+        Map.CurrentTarget=(uint8)EWeightMapTargetCommon::MaxDistance;
+        Map.bEnabled=true;
+        Map.Values.Reset();
+        int32 Pinned=0;
+        for (const FVector& Pos:Data.PhysicalMeshData.Vertices)
+        {
+            const float Z=151.7655f+.078457f*Pos.X+.996915f*Pos.Z;
+            const float Y=.996919f*Pos.X-.078456f*Pos.Z-.052f;
+            const float T=FMath::Clamp((160.f-Z)/7.85f,0.f,10.f);
+            const int K=FMath::Min(9,FMath::FloorToInt(T));
+            float Freedom=FMath::Lerp(Reach[L][K],Reach[L][K+1],T-K);
+            const float Edge=FMath::SmoothStep(13.f,24.f,FMath::Abs(Pos.Y));
+            const float Sweep=FMath::SmoothStep(0.f,24.f,112.f-Z);
+            const float Back=FMath::Max(0.f,Y-(15.f+Sweep*25.f));
+            Freedom=FMath::Min(Freedom,Back+Edge*9.f+1.2f+2.f*Sweep);
+            if (Freedom<.009f) { Freedom=0; ++Pinned; }
+            Map.Values.Add(Freedom);
+        }
+        if (Pinned<10 || Pinned>=Map.Values.Num()) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+        Cloth->ApplyParameterMasks();
+        if (!Cloth->BindToSkeletalMesh(Mesh,0,Index,0)) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
+        auto& Src=Lod.UserSectionsData.FindOrAdd(Lod.Sections[Index].OriginalDataSectionIndex);
+        Src.CorrespondClothAssetIndex=Mesh->MeshClothingAssets.Find(Cloth);
+        Src.ClothingData.AssetGuid=Cloth->GetAssetGuid();
+        Src.ClothingData.AssetLodIndex=0;
+        UE_LOG(LogTemp, Display, TEXT("D_FLOW %s verts %d pinned %d"),*Slot, Map.Values.Num(),Pinned);
+    }
+    Mesh->MarkPackageDirty();
+    return Mesh->MeshClothingAssets.Num()==3;
+}

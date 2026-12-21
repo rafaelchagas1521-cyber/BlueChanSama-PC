@@ -9,6 +9,11 @@ out=root/'build/Motion65/face6'
 spec=json.loads((base/'exports.json').read_text())
 b.ops.wm.open_mainfile(filepath=str(base/'D-attachments.blend'))
 objects={n:b.data.objects[n] for n in spec['hair']}
+if '--fit682' in sys.argv:
+    import ears682
+    ears682.update_points(objects['Points'])
+    b.context.preferences.filepaths.save_version=0
+    b.ops.wm.save_as_mainfile(filepath=str(out/'D-attachments.blend'))
 for name,ob in objects.items():
     D[name]=([],[],[],[],[(0,len(ob.data.vertices),'head')])
 mesh=objects['Hair'].data
@@ -54,5 +59,6 @@ def bind(i,p):
 binding.out=out
 part=binding.export(objects,'EVE_HR_01',spec['hair'],hair_space=space,hair_weights=bind)
 assert part==spec['parts'][2]
+if '--fit682' in sys.argv:spec['ear_fit']='682'
 (out/'exports.json').write_text(json.dumps(spec,indent=2))
 (out/'pivots.json').write_text(json.dumps({k:list(v) for k,v in pivots.items()}))

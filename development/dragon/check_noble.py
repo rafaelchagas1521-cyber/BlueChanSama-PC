@@ -9,27 +9,32 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from landmarks import root, skeleton
-a2='--a2' in sys.argv
+flux='--flux682' in sys.argv
+a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
+if flux:
+    out=root/'build/Flux682'
+    rig='EVE_HR_Nikke_02'
+source='EVE_HR_Nier_03' if flux else rig
 def read(name):return json.loads((out/(name+'.json')).read_text())
 spec=read('exports')
 meta=read('export-'+rig)
 driver=read('rig')
-bones,rest,_=skeleton(rig,out)
+bones,rest,_=skeleton(source,out)
 cooked,pose,_=skeleton('export-'+rig,out)
 assert len(bones)==len(cooked)==(144 if a2 else 225)
 assert all((a['name'],a['parent'])==(c['name'],c['parent']) for a,c in zip(bones,cooked))
 err=float(np.abs(np.array(rest)-np.array(pose)).max())
 print('Bind error',err)
 assert err<.002
-assert meta['skeleton']==read(rig)['skeleton']
+assert meta['skeleton']==read(source)['skeleton']
 part=spec['parts'][0]
 files=read('cooked-materials')['files']
 flow=spec.get('motion_reference')=='A2'
 expected={part['path'].replace('/Game/','SB/Content/')+'.uasset'}
-if flow:
-    assert not a2 and rig=='EVE_HR_Nikke_02' and 'DLC_2/' in part['path']
+if flow or flux:
+    assert (flux or not a2) and rig=='EVE_HR_Nikke_02' and 'DLC_2/' in part['path']
     expected.update('SB/Content/DragonD/'+n+'.uasset' for n in ('MI_NobleAuricle','T_NobleAuricle_A','T_NobleAuricle_N'))
     ear=read('cooked-materials')['instances']['MI_NobleAuricle']
     assert ear['Parent']['ObjectName'].startswith("MaterialInstanceConstant'")
@@ -41,12 +46,27 @@ if flow:
         m=read(name)
         assert (m['SizeX'],m['SizeY'],m['format'],m['SRGB'])==(1024,1024,fmt,srgb),m
         assert (out/(name+'.bin')).stat().st_size==1024*1024
-assert {f for f,c in files.items() if c==('pakchunk8246' if a2 else 'pakchunk8245')}==expected,files
+cloth_slots=('DLayer0','DLayer1','DLayer2','DFringe')
+if flux:
+    assert read('layers')['ok']
+    for mat in cloth_slots:
+        expected.add('SB/Content/DragonD/MI_'+mat+'.uasset')
+        mi=read('cooked-materials')['instances']['MI_'+mat]
+        assert mi['Parent']['ObjectName']=="MaterialInstanceConstant'MI_CH_EVE_HR_A2'"
+        assert not mi.get('TextureParameterValues')
+        colors={v['ParameterInfo']['Name']:v['ParameterValue'] for v in mi['VectorParameterValues']}
+        for key in ('RootColor','TipColor','DyeColor'):
+            c=colors[key]
+            assert c['B']>c['R']>c['G']>0 and c['B']<.21
+    for suffix in ('A','N'):
+        assert (out/f'T_NobleAuricle_{suffix}.bin').read_bytes()==(root/'build/Motion65/face6'/f'T_BaseAuricle_{suffix}.bin').read_bytes()
+assert {f for f,c in files.items() if c==('pakchunk8246' if a2 and not flux else 'pakchunk8245')}==expected,files
 shared=json.loads((root/'.local/cooked-materials.json').read_text())['files']
 hair=json.loads((root/'build/face6/cooked-materials.json').read_text())['files']
 for material in part['triangles']:
     asset=f'SB/Content/DragonD/MI_{material}.uasset'
-    if flow and material=='Auricle':continue
+    if flux and material in cloth_slots:continue
+    if (flow or flux) and material=='Auricle':continue
     if material in ('Ink','IrisSilk'):assert hair[asset]=='pakchunk8244'
     else:assert shared[asset]=='pakchunk8241'
 space=Matrix(spec['hair_space']).inverted()
@@ -83,22 +103,25 @@ for sec in read('sections-'+rig):
     path=meta['materials'][sec['slot']]
     key=path.split('.')[-1].rstrip("'")[3:]
     assert path==f"MaterialInstanceConstant'/Game/DragonD/MI_{key}.MI_{key}'"
-    if flow:
+    if flow or flux:
         assert key!='Auricle'
         if key=='NobleAuricle':key='Auricle'
     start=sec['index']//3
     tri=indices[start:start+sec['triangles']]
     slots[key]=slots.get(key,0)+len(tri)
     if key in ('Auricle','Porcelain'):ears.extend(tri.tolist())
-    if key not in ('Ink','IrisSilk'):
+    if flux and key.startswith('DLayer'):
+        assert uv[tri,0].min()>=.42 and uv[tri,0].max()<=.8
+    if key not in ('Ink','IrisSilk')+cloth_slots:
         assert np.all(fixed[tri]==1),key
     else:
         back_tri.extend(tri[(rear[tri]>0).any(axis=1)].tolist())
         front_tri.extend(tri[front[tri].any(axis=1)].tolist())
-assert slots==part['triangles'] and len(slots)==9
+assert slots==part['triangles'] and len(slots)==(13 if flux else 9)
 assert ears and front_tri and back_tri
 ear=BVHTree.FromPolygons(xyz.tolist(),ears,all_triangles=True)
-b.ops.wm.open_mainfile(filepath=str(out/'D-attachments.blend'))
+scene=root/'build/history/v6.7-preserved/face' if '--oldbody' in sys.argv else out
+b.ops.wm.open_mainfile(filepath=str(scene/'D-attachments.blend'))
 graph=b.context.evaluated_depsgraph_get()
 targets={n:BVHTree.FromObject(b.data.objects[n],graph) for n in spec['outfit']}
 targets['ears']=ear
@@ -188,21 +211,25 @@ print('Head influence at 156,150,144,138,130 cm',nape)
 if flow:
     assert .55<nape[0]<.8 and .23<nape[1]<.45 and .05<nape[2]<.18 and nape[4]<.01
     assert all(a>b for a,b in zip(nape,nape[1:]))
+elif flux:
+    assert .14<nape[0]<.4 and .02<nape[1]<.17 and nape[2]<.05 and max(nape[3:])<.01
+    assert nape[0]>nape[1]>nape[2]>=nape[3]>=nape[4]
 elif a2:
     assert .29<nape[0]<.58 and .09<nape[1]<.36 and nape[2]<.12 and max(nape[3:])<.01
     assert nape[0]>nape[1]>nape[2]>=nape[3]>=nape[4]
 else:
     assert .76<nape[0]<.98 and .42<nape[1]<.78 and .15<nape[2]<.44 and nape[4]<.01
     assert all(a>b for a,b in zip(nape,nape[1:]))
-report=dict(flow=flow,sprint=sprint,nape=nape,vertices=len(z),triangles=len(indices),bind_error=err,chains=len(driver['chains']),branches=len(driver.get('branches',[])),
+report_path=out/('check-original.json' if '--oldbody' in sys.argv else 'check.json')
+report=dict(flux=flux,flow=flow,sprint=sprint,nape=nape,vertices=len(z),triangles=len(indices),bind_error=err,chains=len(driver['chains']),branches=len(driver.get('branches',[])),
             rear_vertices=int(np.count_nonzero(rear)),front_vertices=int(front.sum()),
             cards=sum(spec['rear_cards'].values()),poses=poses)
-(out/'check.json').write_text(json.dumps(report,indent=2))
+report_path.write_text(json.dumps(report,indent=2))
 assert all(not p['contacts'] and .85<p['edge_ratio'][0] and p['edge_ratio'][1]<1.15 for p in poses)
 print(rig,'hair, rest and six artificial stress poses PASS')
 
 if '--sequence' in sys.argv:
     (out/'sequence').mkdir(exist_ok=True)
     report['cycle']=[test('Y',1.5,frame) for frame in range(60)]
-    (out/'check.json').write_text(json.dumps(report,indent=2))
+    report_path.write_text(json.dumps(report,indent=2))
     print('60 controlled bends PASS')

@@ -11,6 +11,10 @@ noble='Noble67' in Path(u.Paths.project_dir()).resolve().parts
 if noble:work=root/'build/Noble67'
 a2='A268' in Path(u.Paths.project_dir()).resolve().parts
 if a2:work=root/'build/A268'
+flux='Flux682' in Path(u.Paths.project_dir()).resolve().parts
+if flux:
+    noble=True
+    work=root/'build/Flux682'
 spec=json.loads((work/'exports.json').read_text())
 lib=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
@@ -211,12 +215,13 @@ if noble or a2:
     # Existing materials stay in 01 and 04. A dedicated ear material,
     # when requested, belongs only to this salon slot.
     part,=spec['parts']
-    assert (part['name'],part['bones'])==(('EVE_HR_Nier_03',144) if a2 else ('EVE_HR_Nikke_02',225))
+    assert (part['name'],part['bones'])==(('EVE_HR_Nier_03',144) if a2 else ('EVE_HR_Nikke_02',144 if flux else 225))
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
     mats={}
     detailed=noble and spec.get('ear_version')=='NobleAuricle'
     for name in sorted(part['triangles']):
         if detailed and name=='Auricle':continue
+        if flux and (name.startswith('DLayer') or name=='DFringe'):continue
         mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         ed.set_material_instance_parent(mi,dummy)
         ed.update_material_instance(mi)
@@ -228,7 +233,29 @@ if noble or a2:
         mats['Auricle']=ear_material('NobleAuricle')
         shared_proxies.extend(textures.pop(k) for k in ('T_Skin_M','T_Zero'))
         extra=[mats['Auricle']]+list(textures.values())
+    if flux:
+        # These four local instances inherit the installed A2 maps, sampler
+        # and static permutation. The salon slot and the DLC stay independent.
+        original=part['skeleton'].rsplit('/',1)[0]
+        parent=original+'/Materials/MI_CH_EVE_HR_A2'
+        for name,gain in [('DLayer0',1.16),('DLayer1',.94),('DLayer2',.78),('DFringe',.98)]:
+            def tint(r,g,b):
+                return (r*gain,g*gain,b*gain,1.)
+            mats[name]=material_instance(dst+'/MI_'+name,parent,{
+                'RootColor':tint(.032,.021,.074),'TipColor':tint(.062,.044,.134),
+                'DyeColor':tint(.061,.039,.141),'Brightness':.405})
+            extra.append(mats[name])
     hair=model(part)
+    if flux:
+        sk=hair.get_editor_property('skeleton')
+        factory=u.AnimBlueprintFactory()
+        setprops(factory,target_skeleton=sk)
+        driver=asset(original+'/EVE_HR_Nier_03_AnimBP',u.AnimBlueprint,factory)
+        save(driver)
+        shared_proxies.extend([driver,sk])
+        if not u.DragonClothLibrary.bind_layers(hair,u.load_class(None,driver.get_path_name()+'_C')):
+            raise RuntimeError('Unable to bind all three D layers')
+        save(hair)
     label(8240,'EditorReferences',list(parents.values())+shared_proxies)
     label(8246 if a2 else 8245,'A2' if a2 else 'Noble',[hair]+extra)
 elif native_face:

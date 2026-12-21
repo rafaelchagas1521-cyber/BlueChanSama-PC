@@ -7,10 +7,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry import *
 import binding
 
+flux='--flux682' in sys.argv
 flow_mode='--flow' in sys.argv
 base=root/'build/face6'
-a2='--a2' in sys.argv
+a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
+if flux:
+    import ears682,flux682
+    out=root/'build/Flux682'
+    ears682.write_maps(out/'surfaces')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 spec=json.loads((base/'exports.json').read_text())
 driver=json.loads((out/'rig.json').read_text())
@@ -30,6 +35,7 @@ if flow_mode:
         return (1-f)*sample[lo][k]+f*sample[lo+2][k]
 b.ops.wm.open_mainfile(filepath=str(base/'D-attachments.blend'))
 objects={n:b.data.objects[n] for n in spec['hair']}
+if flux:ears682.update_points(objects['Points'])
 for name,ob in objects.items():
     D[name]=([],[],[],[],[(0,len(ob.data.vertices),'head')])
 mesh=objects['Hair'].data
@@ -97,6 +103,7 @@ def clearance(x,y,z):
     return y
 
 counts=Counter()
+discard=set()
 for group in islands.values():
     points=[mesh.vertices[i].co.copy() for i in group]
     low=min(p.z for p in points)
@@ -105,6 +112,9 @@ for group in islands.values():
     if not band:band=sorted(points,key=lambda p:p.z)[:max(2,len(points)//5)]
     if sum(p.y for p in band)/len(band)<0:continue
     x=sum(p.x for p in band)/len(band)
+    if flux:
+        discard.update(group)
+        continue
     # Keep the layers of a lock coherent, but avoid coupling adjacent
     # locks to the same lateral pair in exactly the same proportion.
     depth=sum(p.y for p in band)/len(band)
@@ -141,6 +151,12 @@ for group in islands.values():
             p.z+=1.42*layer*f
             p.y+=(.68*flow+.46*layer)*f+1.96*smooth((114-p.z)/17)*smooth((p.z-62)/16)*smooth((23-abs(p.x))/10)
         mesh.vertices[i].co=p
+if flux:
+    mobile,posterior=flux682.rebuild(objects['Hair'],discard,pair)
+    mesh=objects['Hair'].data
+    D['Hair']=([],[],[],[],[(0,len(mesh.vertices),'head')])
+    flux682.check_rest(objects['Hair'],spec['outfit'])
+    counts={k:n for k,n in zip(('DLayer0','DLayer1','DLayer2'),(85,68,21))}
 # On a quarter turn the two outer wisps can graze the upper lid even if
 # the extreme poses are clear. Feather their tips away from the eye.
 for i in mobile:
@@ -152,7 +168,8 @@ for i in mobile:
     p.x+=(.19 if p.x>=0 else -.19)*tip
 mesh.update()
 print('Rear cards',len(posterior),dict(counts),flush=True)
-assert len(posterior)>100000 and len(counts)==len(order)
+if flux:assert 9000<len(posterior)<16000
+else:assert len(posterior)>100000 and len(counts)==len(order)
 
 def follow(result,key,z,factor):
     if factor<=.002:return
@@ -179,7 +196,7 @@ def depth_sample(z):
     f=(z-k)*.5
     return ((1-f)*a['mobile']+f*b['mobile'],(1-f)*a['joint']+f*b['joint'])
 
-def cascade(result,j,u,x,z,flow):
+def cascade(result,j,u,x,z,flow,layer=None):
     # At a given height the side locks leave the scalp slightly earlier
     # than those in the middle. Stagger the handoff between whole ribbons.
     lift=1.55-3.12*smooth((abs(x)-2.6)/8.5)
@@ -194,6 +211,9 @@ def cascade(result,j,u,x,z,flow):
         # near the parting disappear on import, creating tiny ridges.
         w*=smooth((165-z)/6.5)
         level=depth_sample(100+(z-60)*66/106)[1]
+        if flux:
+            w=1-flux682.root_fraction(z+.31*flow,layer)
+            level=depth_sample(z+smooth((160-z)/48)*(100+(z-66)*60/94-z))[1]
     else:
         w,level=depth_sample(z+(lift+.52*flow)*smooth((z-126)/15))
         if flow_mode:
@@ -233,8 +253,8 @@ def bind(i,p):
     a=abs(x)
     result=defaultdict(float)
     if i in posterior:
-        j,u,flow=posterior[i]
-        cascade(result,j,u,x,z,flow)
+        j,u,flow,*other=posterior[i]
+        cascade(result,j,u,x,z,flow,*other)
     elif y< -3.57 and z<168.2:
         side='L' if x>=0 else 'R'
         bangs=.255*smooth((168.2-z)/5)*smooth((z-156.8)/2.6)*smooth((-y-5.6)/2.6)
@@ -271,7 +291,12 @@ b.context.preferences.filepaths.save_version=0
 b.ops.wm.save_as_mainfile(filepath=str(out/'D-attachments.blend'))
 binding.out=out
 part=binding.export(objects,rig,spec['hair'],hair_space=space,hair_weights=bind,rig_dir=out)
-assert part['triangles']==spec['parts'][2]['triangles']
+if flux:
+    slot='EVE_HR_Nikke_02'
+    (out/(slot+'.fbx')).write_bytes((out/(rig+'.fbx')).read_bytes())
+    part.update(name=slot,path=f'/Game/DLC_2/Art/Character/PC/00_HR/{slot}/{slot}')
+    spec.update(ear_version='NobleAuricle',motion_reference='A2Nv')
+else:assert part['triangles']==spec['parts'][2]['triangles']
 if flow_mode:spec.update(motion_reference='A2',ear_version='NobleAuricle')
 spec.update(parts=[part],hair_space=[list(row) for row in space],rear_cards=dict(counts))
 (out/'exports.json').write_text(json.dumps(spec,indent=2))

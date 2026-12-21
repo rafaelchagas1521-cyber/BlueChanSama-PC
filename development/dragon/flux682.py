@@ -1,0 +1,141 @@
+"""D's longer three-layer cut. All ribbons authored in D's head space."""
+from geometry import *
+import bmesh
+from mathutils.bvhtree import BVHTree
+
+def rebuild(ob, discard, pair):
+    # Retain the swept temples, plaits, hairline and cap. Replace the whole
+    # old tubular fall, including its wisps, so there is no stiff under-layer.
+    mesh=ob.data
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm,geom=[bm.verts[i] for i in discard],context='VERTS')
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    old=len(mesh.vertices)
+    vs=[tuple(v.co) for v in mesh.vertices]
+    fs=[tuple(f.vertices) for f in mesh.polygons]
+    idx=[f.material_index for f in mesh.polygons]
+    uv=[tuple(q.uv) for q in mesh.uv_layers.active.data]
+    mats=list(mesh.materials)
+    front={i for f in mesh.polygons if mats[f.material_index].name in ('Ink','IrisSilk') for i in f.vertices}
+    # D's fringe now uses the native fibre atlas too. Leave the cap and
+    # closed braid loops in the existing dark, tightly woven finish.
+    fringe=b.data.materials.new('DFringe')
+    fringe.diffuse_color=(.041,.027,.085,1)
+    # Work on complete ribbon islands. A change halfway down a lock
+    # produces a visible step in density and breaks the grain at the join.
+    roots=list(range(old))
+    def root_id(i):
+        while roots[i]!=i:
+            roots[i]=roots[roots[i]]
+            i=roots[i]
+        return i
+    for edge in mesh.edges:
+        i,j=edge.vertices
+        roots[root_id(j)]=root_id(i)
+    bang={root_id(i) for i in front if mesh.vertices[i].co.y< -3.25 and mesh.vertices[i].co.z<169.4}
+    for f in mesh.polygons:
+        if root_id(f.vertices[0]) not in bang:continue
+        band=int(8*sum(uv[j][0] for j in f.loop_indices)/len(f.loop_indices))
+        if not 2<=band<8:continue
+        left,right=[(.678,.792),(.678,.792),(.678,.792),(.426,.478),(.483,.522),(.818,.981)][band-2]
+        idx[f.index]=len(mats)
+        for j in f.loop_indices:
+            u,v=uv[j]
+            uv[j]=(left+(right-left)*clamp(8*u-band),.045+.92*v)
+    mats.append(fringe)
+    rng=Random(902151)
+    rear={}
+    # Height, half-span and centre depth. The tail needs extra room at
+    # hip level. The outer edges roll forward over the shoulder blades.
+    stations=[(62,17,49),(76,21,49),(89,24.7,43.5),(100,26.6,35),
+              (116,25,25),(132,19.8,18.9),(143,14.9,15.9),(151,10.5,13.3),
+              (157,8.1,10.9),(164,7.4,9.1),(169,6.1,7.7),(174,2.9,4.6)]
+    def section(z):
+        i=next((k for k in range(len(stations)-1) if z<stations[k+1][0]),len(stations)-2)
+        a,c=stations[i:i+2]
+        t=clamp((z-a[0])/(c[0]-a[0]))
+        l=stations[max(0,i-1)]
+        r=stations[min(len(stations)-1,i+2)]
+        def coord(j):
+            h=c[0]-a[0]
+            m=(c[j]-l[j])*h/(c[0]-l[0]); n=(r[j]-a[j])*h/(r[0]-a[0])
+            return a[j]+m*t+(3*(c[j]-a[j])-2*m-n)*t*t+(2*(a[j]-c[j])+m+n)*t**3
+        return coord(1),coord(2)
+    for layer,count in enumerate((85,68,21)):
+        mat=b.data.materials.new('DLayer'+str(layer))
+        mat.diffuse_color=(.04-.008*layer,.029-.005*layer,.085-.013*layer,1)
+        mats.append(mat)
+        for k in range(count):
+            u=2*(k+rng.uniform(.15,.85))/count-1
+            a=abs(u)
+            seed=rng.random()*TAU
+            base=rng.uniform(166.1,171.4)-layer*1.8
+            end=(rng.uniform(65,80)+7*a**2 if layer==0 else rng.uniform(70,87)+5*a if layer==1 else rng.uniform(81,99))
+            fly=layer==0 and (k%4==1 or k in (0,count-1))
+            if fly:end+=rng.uniform(-3,6)
+            n=round((base-end)/2.95)+1
+            width=rng.uniform(1.89,2.94) if not fly else rng.uniform(.78,1.82)
+            curl=rng.uniform(-.31,.31)
+            offset=(2.7,0.,-2.4)[layer]+rng.uniform(-1.13,1.13)
+            left,right=(.428,.479) if fly else (.678,.792)
+            top=rng.uniform(.055,.183)+layer*.041
+            tail=rng.uniform(.914,.986)
+            j,f=pair(27.2*u+1.43*sin(seed))
+            for row in range(n):
+                t=row/(n-1)
+                z=base+(end-base)*t
+                w,y=section(z)
+                fan=smooth((154-z)/19)
+                wave=sin(8.3*t+seed)
+                sway=sin(6.7*t+u*4.7)+.46*sin(12.31*t+seed)
+                x=w*u+fan*(1.42*sway+.62*wave+2.8*curl*t**3)
+                x+=fan*(1 if u>0 else -1)*(2.3*wave+1.7)*fly
+                side=2.52*smooth((z-142)/14)+2.04*fan
+                y+=offset*(.17+.83*smooth((168-z)/26))-(side*a*a)
+                y+=fan*(.86*wave+.7*sin(6*t+seed)+.74*fly)
+                half=width*.5*(.53+.47*smooth(t/.23))*(1-.69*smooth((t-.78)/.22))
+                turn=-.47*u+curl+.21*wave
+                start=len(vs)
+                for sign in (-1,1):
+                    co=(x+sign*half*cos(turn),y+sign*half*sin(turn),z+sign*curl*.13)
+                    vs.append(co)
+                    rear[len(vs)-1]=(j,f,sin(seed),layer)
+                if row:
+                    # Outward normal on the rear. UE texture V starts at the root.
+                    fs.append((start-2,start-1,start+1,start))
+                    idx.append(len(mats)-1)
+                    v0=1-(top+(tail-top)*(row-1)/(n-1))
+                    v1=1-(top+(tail-top)*t)
+                    uv.extend([(left,v0),(right,v0),(right,v1),(left,v1)])
+    new=b.data.meshes.new('D-Noble-Fall')
+    new.from_pydata(vs,[],fs)
+    for mat in mats:new.materials.append(mat)
+    new.polygons.foreach_set('material_index',idx)
+    new.polygons.foreach_set('use_smooth',[True]*len(fs))
+    layer=new.uv_layers.new(name='UVMap')
+    layer.data.foreach_set('uv',[a for pair_uv in uv for a in pair_uv])
+    new.update()
+    assert not new.validate() and len(new.vertices)==old+len(rear)
+    ob.data=new
+    print('Flow layers',old,len(rear),len(fs),flush=True)
+    return front|set(rear),rear
+
+def root_fraction(z,layer):
+    return interp(z,[(135,0,0,0),(140,0,.01,0),(145,0,.02,.10),(150,.03,.07,.50),
+                     (155,.15,.2,.93),(160,.46,.53,1),(165,.85,.89,1),(170,1,1,1)])[layer]
+
+def check_rest(ob,targets):
+    b.context.view_layer.update()
+    graph=b.context.evaluated_depsgraph_get()
+    m=ob.data
+    tri=[tuple(p.vertices) for p in m.polygons if m.materials[p.material_index].name.startswith('DLayer')]
+    hair=BVHTree.FromPolygons([v.co for v in m.vertices],tri)
+    for name in targets+['Points']:
+        hull=BVHTree.FromObject(b.data.objects[name],graph)
+        hits=hair.overlap(hull)
+        if hits:print('CONTACT',name,len(hits),[tuple(round(c,2) for c in m.vertices[tri[i][0]].co) for i,_ in hits[:4]],flush=True)
+        assert not hits,name

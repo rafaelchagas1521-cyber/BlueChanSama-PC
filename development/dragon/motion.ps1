@@ -1,4 +1,4 @@
-param([switch]$CheckOnly,[string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe',
+param([switch]$Fit682,[switch]$CheckOnly,[string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe',
       [string]$Engine='C:\GameDev\Unreal\UE_4.26',[string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
@@ -11,12 +11,17 @@ foreach($name in 'CH_P_EVE_09.fbx','CH_P_EVE_09_NoHair.fbx','contact.json','D-at
 }
 Get-ChildItem "$base\surfaces" -File -Filter '*.tga' |Copy-Item -Destination "$out\surfaces"
 $earSource="$root\build\Noble67\surfaces"
+$extraArgs=@()
+if($Fit682){
+    $earSource="$root\build\Ears682\surfaces"
+    $extraArgs=@('--','--fit682')
+}
 foreach($channel in 'A','N'){
     $tex="$earSource\T_NobleAuricle_$channel.tga"
     if(!(Test-Path -LiteralPath $tex)){throw 'Run noble.ps1 -Flow to generate the ear maps first'}
     Copy-Item -LiteralPath $tex -Destination "$out\surfaces\T_BaseAuricle_$channel.tga"
 }
-& $Blender -b --factory-startup -t 8 --python-exit-code 1 -P "$PSScriptRoot\hair_motion.py"
+& $Blender -b --factory-startup -t 8 --python-exit-code 1 -P "$PSScriptRoot\hair_motion.py" @extraArgs
 if($LASTEXITCODE){throw 'Motion export failed'}
 & "$PSScriptRoot\build.ps1" All -NativeFace -Motion -Engine $Engine
 if($LASTEXITCODE){throw 'Motion cook failed'}

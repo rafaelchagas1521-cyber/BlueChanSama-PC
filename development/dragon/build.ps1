@@ -1,4 +1,4 @@
-param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace,[switch]$Motion,[switch]$Noble,[switch]$A2)
+param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace,[switch]$Motion,[switch]$Noble,[switch]$A2,[switch]$Flux682)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 # UE 4.26 reimport can reuse an old slot when the FBX material list changes.
@@ -23,6 +23,11 @@ if($A2){
     if($NativeFace -or $Motion -or $Noble){throw 'A2 is a standalone hair build'}
     $work="$root\build\A268\Project"
     $archive="$root\build\A268\Stage"
+}
+if($Flux682) {
+    if($NativeFace -or $Motion -or $Noble -or $A2){throw 'Flux682 builds only the Noble slot'}
+    $work="$root\build\Flux682\Project"
+    $archive="$root\build\Flux682\Stage"
 }
 $lastImport=Join-Path $work 'LastImport.txt'
 if ($Mode -ne 'Cook') {
@@ -52,6 +57,15 @@ bUseZenStore=False
 function Write-SBProject([bool]$Editing) {
     $p=@{FileVersion=3;EngineAssociation='4.26';Plugins=@()}
     if($Editing){$p.Plugins=@(@{Name='PythonScriptPlugin';Enabled=$true},@{Name='EditorScriptingUtilities';Enabled=$true},@{Name='SteamVR';Enabled=$false},@{Name='OculusVR';Enabled=$false})}
+    if($Editing -and $Flux682){
+        $p.Plugins+=@{Name='DragonCloth';Enabled=$true}
+        $plug="$dir/Plugins/DragonCloth"
+        New-Item -ItemType Directory -Force -Path "$plug/Binaries/Win64" |Out-Null
+        Copy-Item -LiteralPath "$PSScriptRoot/DragonCloth/DragonCloth.uplugin" -Destination $plug
+        foreach($f in 'UE4Editor.modules','UE4Editor-DragonCloth.dll'){
+            Copy-Item -LiteralPath "$root/build/Flux682/Tools/Plugins/DragonCloth/Binaries/Win64/$f" -Destination "$plug/Binaries/Win64"
+        }
+    }
     $p | ConvertTo-Json -Depth 5 | Set-Content $proj -Encoding ascii
 }
 if($Mode -ne 'Cook'){

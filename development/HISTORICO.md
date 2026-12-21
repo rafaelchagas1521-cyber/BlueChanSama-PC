@@ -1,5 +1,13 @@
 # Histórico curto de implementação
 
+## V6.8.2 · simulação do comprimento no Noble
+
+- A malha da D recebeu 174 faixas nas costas, com 85, 68 e 21 nas três camadas. São 10.690 partículas, das quais 2.181 ficam presas e 8.509 se movem. A franja e as três camadas herdam os mapas nativos do A2, com cores próprias. A malha aponta para o esqueleto e o controlador do A2 pelo pós-processamento. A folga é menor perto da cauda.
+- Na primeira compilação com NvCloth, o editor salvou os três simuladores sem o vínculo das seções. A ferramenta agora registra cada vínculo antes da reconstrução da malha. O leitor confere os índices renderizados, os ossos, os pesos, a liberdade das pontas e as raízes após o empacotamento.
+- Testes de deformação nos dois corpos passaram em repouso, seis inclinações, dois impulsos de corrida e 60 poses de giro. No giro artificial, a média dos deslocamentos medianos na nuca foi de 2,63 para 6,17 mm e nas pontas de 59,40 para 79,48 mm. Esses testes avaliam os ossos. O jogo ainda precisa confirmar a resposta do cabelo, a luz e as colisões em movimento.
+- A extensão cobre o lóbulo nos 134 pontos conferidos de cada lado em seis ângulos com expressão neutra e sorriso. A face visível usa cerca de 1.004 das 1.024 colunas dos mapas. As orelhas dos dois penteados usam os mesmos dados de cor e normal.
+- O conjunto de teste usa corpo V6.8, materiais e rosto V6.7 e penteados V6.8.2. O seletor confere as versões e guarda apenas os arquivos substituídos em cada troca.
+
 ## Direção visual e primeiro estudo
 
 - As duas referências do usuário definiram o traje e o rosto. A direção D combinou 70% de C com 30% de B. As vistas laterais e de costas são interpretações.

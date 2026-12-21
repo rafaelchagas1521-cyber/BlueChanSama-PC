@@ -104,7 +104,8 @@ def decode(key,size,srgb):
     cooked=Image.frombytes(mode,(size,size),(data/(key+'.bin')).read_bytes(),'bcn',7 if srgb else 5)
     source=data/'surfaces'/(key+'.tga')
     if key.startswith('T_BaseAuricle_'):
-        source=root/'build/Noble67/surfaces'/(key.replace('BaseAuricle','NobleAuricle')+'.tga')
+        fitted=json.loads((data/'exports.json').read_text()).get('ear_fit')=='682'
+        source=root/('build/Ears682/surfaces' if fitted else 'build/Noble67/surfaces')/(key.replace('BaseAuricle','NobleAuricle')+'.tga')
     with Image.open(source) as src:
         assert src.size==cooked.size
         for k in ('RGB' if srgb else 'RG'):

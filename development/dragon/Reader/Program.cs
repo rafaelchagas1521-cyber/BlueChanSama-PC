@@ -7,8 +7,8 @@ using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.MappingsProvider.Usmap;
 
-if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "test-face" or "test-fit" or "native"))
-    throw new ArgumentException("Expected source|build|maps|fit-face|test-fit|test-face|native, project directory and game path");
+if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "native"))
+    throw new ArgumentException("Expected source|build|maps|fit-face|native, project directory and game path");
 var native = args[0]=="native";
 var build = args[0]=="build" || native;
 var root = Path.GetFullPath(args[1]);
@@ -32,23 +32,12 @@ DefaultFileProvider OpenPaks(string folder)
 using var provider = OpenPaks(paks);
 
 if(args[0]=="fit-face"){Face.Fit(provider,work);return;}
-if(args[0] is "test-face" or "test-fit"){Face.Test(provider,work,args[0]=="test-face");return;}
 if(native)
 {
     local=work;
-    // 8241 lives in the shared build. The same named materials in the face
-    // editor project are empty stand-ins and must never drive a colour test.
-    using var shared = OpenPaks(Path.Combine(root,"build/DragonStage/WindowsNoEditor/SB/Content/Paks"));
-    const string prefix="SB/Content/DragonD/";
-    foreach(var id in new[]{"MI_Prism","T_Prism_A","T_Prism_M","T_Prism_N","T_Zero"})
-    {
-        if(shared.Files[prefix+id+".uasset"] is not FIoStoreEntry entry ||
-           !entry.Vfs.Name.StartsWith("pakchunk8241-"))throw new InvalidDataException(id);
-    }
-    var material=shared.LoadPackage(prefix+"MI_Prism.uasset").GetExports()
-        .Single(obj=>obj.GetType().Name=="UMaterialInstanceConstant");
-    var info=JToken.Parse(JsonConvert.SerializeObject(material))["Properties"];
-    File.WriteAllText(Path.Combine(work,"crystal-parent.json"),JsonConvert.SerializeObject(info));
+    using var source=OpenPaks(Path.Combine(args[2],"SB/Content/Paks"));
+    Face.Fit(source,work);
+    const string prefix="SB/Content/Art/Character/PC/CH_P_EVE_Head/Textures/";
     void ReadMap(DefaultFileProvider folder,string id)
     {
         var tex=folder.LoadPackage(prefix+id+".uasset").GetExports().OfType<UTexture2D>().Single();
@@ -60,9 +49,8 @@ if(native)
         }));
         Console.WriteLine($"{id} {tex.Format} {mip.SizeX}x{mip.SizeY}, sRGB={tex.SRGB}");
     }
-    ReadMap(shared,"T_Zero");
-    ReadMap(provider,"T_CheekScale_A");
-    ReadMap(provider,"T_CheekScale_M");
+    ReadMap(provider,"Tex_P_EVE_Head_A");
+    ReadMap(provider,"Tex_P_EVE_Head_N");
 }
 if(build)
 {

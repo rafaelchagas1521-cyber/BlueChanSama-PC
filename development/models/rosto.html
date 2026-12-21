@@ -33,28 +33,30 @@ input{position:absolute;width:1px;height:1px;opacity:0}
 </style>
 <main>
 <header><div><small>STELLAR BLADE &nbsp; / &nbsp; PERSONAGEM D</small><h1>Revisão do rosto</h1></div>
-<nav aria-label="Ângulo"><button>Frente</button><button>Três quartos</button><button>Perfil</button></nav></header>
+<nav aria-label="Detalhe ou expressão"><button>Frente</button><button>Sorriso leve</button><button>Sorriso aberto</button><button>Três quartos · sorriso</button><button>Perfil</button><button>Nariz e batom</button></nav></header>
 <p id="bench" aria-live="polite"></p>
 <div class="controls">
-<button id="study" aria-pressed="false">Comparar escamas sob a mesma luz</button>
-<label>Comparar captura da V6.3<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label>
+<button id="study" aria-pressed="false">Comparar expressões</button>
+<label>Comparar captura da V6.4<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label>
 <button id="back" hidden>Voltar à prévia</button></div>
 <section>
 <figure><figcaption>Conceito aprovado</figcaption><a class="square" id="ref" href="../concepts/D-face.png" target="_blank"><img alt="Estudo de rosto D"></a></figure>
-<figure><figcaption id="before">V6.2 · captura do jogo</figcaption><a class="square" id="shot" target="_blank"><img alt="Captura da V6.2"></a></figure>
-<figure><figcaption id="after">V6.3 · escamas no Blender</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Escamas no Blender"></a></figure>
+<figure><figcaption id="before">V6.3 · captura do jogo</figcaption><a class="square" id="shot" target="_blank"><img alt="Captura da V6.3"></a></figure>
+<figure><figcaption id="after">V6.4 · prévia local</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Prévia da pele"></a></figure>
 </section>
-<footer><div>Abra as imagens para ver os originais. As vistas em três quartos e de perfil da V6.2 aparecem espelhadas para acompanhar o conceito.<br>
-As duas prévias do Blender usam a mesma iluminação de estúdio. As capturas selecionadas ficam no seu navegador.</div>
-</footer>
+<footer><div>As prévias da V6.4 usam luz de estudo e expressões simuladas com os controles da EVE. A cor e o brilho finais dependem da iluminação do jogo. A íris deve ser conferida no jogo.<br>
+As vistas laterais dos prints são espelhadas para acompanhar o conceito. Abra as imagens para ver os originais. As capturas selecionadas ficam neste navegador.</div></footer>
 </main>
 <script>
 const id=k=>document.getElementById(k);
 const tabs=Array.from(document.querySelectorAll('nav button'));
 const angles=[
-  ['rosto-frente',770,135,1188,'frente','Observe a cor das íris sob a franja e a transição entre as escamas e a pele.'],
-  ['rosto-angulo',867,157,1178,'angulo','Compare os pontos brancos no centro das escamas e a intensidade do azul junto à pálpebra.'],
-  ['perfil',890,309,900,'perfil','Confira a curvatura das bordas e o acabamento das pontas na parte inferior da bochecha.']
+  ['frente',772,96,1090,0,'frente','Compare a cor da íris sob a franja e o degradê das escamas. A prévia mostra um detalhe da bochecha.'],
+  ['leve',687,101,1130,0,'leve','Observe as pontas das escamas e a posição delas em relação à pálpebra ao levantar a bochecha.'],
+  ['sorriso',687,101,1130,0,'sorriso','No sorriso aberto da V6.3, a pele cobre quase todo o desenho. Compare o movimento da V6.4 com a pose de repouso.'],
+  ['sorriso-angulo',626,62,1180,1,'sorriso-angulo','Em três quartos, observe a curvatura das escamas conforme o sorriso aproxima a pele do olho.'],
+  ['perfil',753,230,1030,2,'perfil','Observe o encaixe no perfil. A pele controla a visibilidade das escamas.'],
+  ['frente',1090,624,453,0,'batom','Compare o arco do lábio superior, o malva no centro dos lábios e a luz na ponta do nariz. O perfil da EVE foi preservado.']
 ];
 let study=false;
 const uploads=[];
@@ -72,30 +74,36 @@ function crop(link,url,x,y,w,flip){
 function select(i){
   selected=i;
   tabs.forEach((t,k)=>t.setAttribute('aria-pressed',String(i===k)));
-  const [name,x,y,w,angle,tip]=angles[i];
+  const [name,x,y,w,view,angle,tip]=angles[i];
   id('bench').textContent=tip;
-  crop(id('ref'),'../concepts/D-face.png',i*724,0,724,false);
+  const mouth=angle==='batom';
+  crop(id('ref'),'../concepts/D-face.png',mouth?251:view*724,mouth?340:0,mouth?248:724,false);
   const shot=id('shot');
   const old=shot.firstElementChild;
+  id('study').hidden=mouth||angle==='perfil';
+  study=study&&!id('study').hidden;
   id('study').setAttribute('aria-pressed',String(study));
-  id('study').textContent=study?'Ver captura do jogo':'Comparar escamas sob a mesma luz';
+  id('study').textContent=study?'Ver captura do jogo':'Comparar expressões';
   shot.classList.toggle('study',study);
   if(study){
     old.onload=old.onerror=null;
     old.removeAttribute('style');
-    old.alt=id('before').textContent='V6.2 · escamas no Blender';
-    shot.href=old.src='previews/prism-'+angle+'.png';
-    id('bench').textContent='As duas versões usam a mesma câmera e a mesma luz. Compare as bordas, o tamanho das pontas e a intensidade dos reflexos.';
+    old.alt=id('before').textContent='V6.4 · repouso simulado';
+    shot.href=old.src='../build/face6/study-'+(view===1?'angulo':'frente')+'.bmp';
+    id('bench').textContent='A câmera e a luz permanecem fixas. Observe como as escamas sobem e mudam de forma com a bochecha.';
   }else{
-    old.alt=id('before').textContent='V6.2 · captura do jogo';
-    old.onerror=()=>id('before').textContent='V6.2 · captura disponível no PC de teste';
-    crop(shot,'../tests/local/V6.2/'+name+'.jpg',x,y,w,i!==0);
+    old.alt=id('before').textContent='V6.3 · captura do jogo';
+    old.onerror=()=>id('before').textContent='V6.3 · captura disponível no PC de teste';
+    crop(shot,'../tests/local/V6.3/'+name+'.jpg',x,y,w,view!==0);
   }
   const uploaded=!study&&uploads[i];
-  const preview=uploaded||'previews/scale-'+angle+'.png';
+  const show=study&&angle==='frente'?'sorriso':angle;
+  const preview=uploaded||'../build/face6/study-'+show+'.bmp';
   const pic=id('detail').firstElementChild;
   pic.id=uploaded?'new':'sample';
-  pic.alt=id('after').textContent=uploaded?'V6.3 · captura selecionada':'V6.3 · escamas no Blender';
+  pic.alt=id('after').textContent=uploaded?'V6.4 · captura selecionada':
+    'V6.4 · '+(study?(show==='leve'?'sorriso leve simulado':'sorriso simulado'):'prévia local da pele');
+  pic.onerror=()=>id('after').textContent='V6.4 · prévia disponível após compilar no PC de teste';
   id('back').hidden=!uploaded;
   id('detail').href=pic.src=preview;
 }

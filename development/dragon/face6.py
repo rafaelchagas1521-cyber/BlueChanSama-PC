@@ -7,7 +7,6 @@ from geometry import *
 work=root/'build/face6'
 work.mkdir(exist_ok=True)
 
-cheek_scale=material('CheekScale',(.125,.226,.439),.445,.035)
 
 # Center, half width, length and lean in cm. The bottom plates curve back
 # toward the temple. Tiny offsets break the straight edges of the rows.
@@ -24,75 +23,20 @@ plates=[
     (4.167,157.892,.135,.407,.111),(4.505,158.001,.152,.436,.103),
     (4.827,158.121,.107,.374,.081)]
 
-def scale_uv(i,t,f):
-    # Nineteen separate islands. Pad all four edges for mip filtering.
-    col,row=i%4,i//4
-    return (col+.5+.419*f)/4,1-(row+.5+.831*(.5-t))/5
-
 def face_scales(contact):
-    group('Cheek','head')
+    # Drawing only. Skin.cs maps these sample locations to the native face.
     for s in (-1,1):
         for i,(cx,cz,w,h,lean) in enumerate(plates):
-            rows=[];uv=[]
             for j in range(13):
                 t=j/12
                 width=.034+.98*max(0,sin(pi*t))**.687*(.53+.897*t)
-                row=[];coords=[]
                 for u in range(11):
                     f=u/5-1
                     x=cx+lean*(2*t-1)+w*f*width+.097*w*sin(pi*t)*cos(i*.8)
                     z=cz+h*(t-.5)+width*min(1.,w/.196)*(-.076*f+.034*f*f*(1-1.8*t))
-                    # Coarse design surface. Only a signed clearance correction is
-                    # requested at these original points. No native vertices or UVs.
                     d=x-4.36
                     y=-8.03+.793*d+.327*d*d+.175*(z-156.96)**2-.17*d*(z-156.96)
                     contact.append([s*x,y,z])
-                    # Lift overlapping tips clear of the plate immediately below.
-                    # Roll the rim back into the skin. The upper row is
-                    # shallow and the lower tip overlaps the next root.
-                    lip=.013+.030*(1-t)+.015*sin(pi*t)**.72*(1-.91*abs(f)**2.1)
-                    lip+=.006*(i/18)+.004*sin(i*2.41)**2-.006*abs(f)**3*sin(pi*t)
-                    row.append(V((s*x,y-lip,z)))
-                    coords.append(scale_uv(i,t,f))
-                rows.append(row);uv.append(coords)
-            grid(rows,cheek_scale,loop=False,uv=uv,reverse=s<0)
-
-def conform(contact):
-    shifts=json.loads((work/'offsets.json').read_text())
-    coords,polys=D['Cheek'][:2]
-    assert len(coords)==len(contact)==len(shifts)
-    assert contact==json.loads((work/'contact.json').read_text())
-    for p,dy in zip(coords,shifts):p.y+=dy
-    # Each tip lies over the row below. Keep even the smallest shared edges
-    # apart, displacing only a small neighbourhood of each overlap.
-    from mathutils.bvhtree import BVHTree
-    groups=D['Cheek'][-1]
-    level={idx:n for n,(a,b,_) in enumerate(groups) for idx in range(a,b)}
-    for _ in range(24):
-        tree=BVHTree.FromPolygons(coords,polys)
-        cross=[(a,b) for a,b in tree.overlap(tree) if level[polys[a][0]]<level[polys[b][0]]]
-        if not cross:break
-        change={}
-        for a,b0 in cross:
-            for region,s in [(a,1),(b0,-1)]:
-                first,last,_=groups[level[polys[region][0]]]
-                center=sum((coords[k] for k in polys[region]),V((0,0,0)))*.25
-                for k in range(first,last):
-                    dist=(coords[k]-center).length
-                    if dist<.22:
-                        delta=s*.0038*bell(dist,.106)
-                        if abs(delta)>abs(change.get(k,0)):change[k]=delta
-        for k,dy in change.items():
-            depth=contact[k][1]+shifts[k]
-            coords[k].y=min(depth-.012,max(depth-.069,coords[k].y+dy))
-    print('Scale intersections',len(cross))
-    assert not cross,'Intersecting cheek plates'
-    checks=[tuple(v) for v in coords]
-    for face in polys:
-        a,b0,c,d=(coords[j] for j in face)
-        for p in ((a+b0+c)/3,(a+c+d)/3,(a+b0+d)/3,(b0+c+d)/3,(a+c)/2):
-            checks.append(tuple(p))
-    (work/'check.json').write_text(json.dumps(checks))
 
 def attach_ear(s):
     # Extend the helix alone. Leave the natural lobe and the concha visible.
@@ -199,7 +143,7 @@ def assemble():
     torso.update()
     b.context.preferences.filepaths.save_version=0
     b.ops.wm.save_as_mainfile(filepath=str(work/'D-attachments.blend'))
-    outfit=body_names+['Cheek']
+    outfit=body_names
     hair=['Hair','Crystal','Points']
     binding.out=work
     parts=[binding.export(objects,name,outfit) for name in [body,body+'_NoHair']]
@@ -214,6 +158,6 @@ if __name__=='__main__':
     if sys.argv[-1]=='contact':
         (work/'contact.json').write_text(json.dumps(contact))
     elif sys.argv[-1]=='assemble':
-        conform(contact)
+        assert contact==json.loads((work/'contact.json').read_text())
         assemble()
     else:raise ValueError('Pass contact or assemble')

@@ -27,14 +27,12 @@ if($Step -in 'Face','CheckFace'){
         Invoke-ModelBlender face6 @('contact')
         Read-ModelData 'fit-face'
         Invoke-ModelBlender face6 @('assemble')
-        Read-ModelData 'test-fit'
         & "$PSScriptRoot\build.ps1" All -NativeFace -Engine $Engine
     }
     Read-ModelData native
     & python "$PSScriptRoot\verify_face.py"
     if($LASTEXITCODE){throw 'Invalid native face release'}
     Invoke-ModelBlender check_geometry @('--native')
-    Read-ModelData 'test-face'
     & "$PSScriptRoot\release.ps1" Prepare -NativeFace
     return
 }

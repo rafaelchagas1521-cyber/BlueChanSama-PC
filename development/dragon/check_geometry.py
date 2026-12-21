@@ -46,10 +46,6 @@ for part in spec['parts']:
         coords=[inverse@Vector((x,-y,z)) for x,y,z in struct.iter_unpack('<fff',data)]
     else:
         coords=[(sign*y,sign*x,z+dz) for x,y,z in struct.iter_unpack('<fff',data)]
-    if native and not dz:
-        sys.path.insert(0,str(root/'dragon'))
-        from landmarks import accessory_space
-        to_face=accessory_space(name,out).inverted()
     slots=json.loads((local/('export-'+name+'.json')).read_text())['materials']
     sections=json.loads((local/('sections-'+name+'.json')).read_text())
     # Each triangle must reference vertices from its own material section.
@@ -67,37 +63,8 @@ for part in spec['parts']:
         assert cursor==sec['first'] and sec['vertices']>0,(name,sec)
         key=slots[sec['slot']].split('.')[-1].rstrip("'")[3:]
         end=cursor+sec['vertices']
-        if native and not dz and key=='CheekScale':
-            physical=[to_face@Vector(p) for p in coords[cursor:end]]
-            # UV0 must refer to the same scale island even after Unreal reorders
-            # the vertices. Compare at the recovered position on each cheek.
-            mesh=objs['Cheek'].data
-            assert len(physical)==len(mesh.vertices)==5434
-            by_vertex={loop.vertex_index:uv.uv.copy() for loop,uv in zip(mesh.loops,mesh.uv_layers.active.data)}
-            tree=KDTree(len(mesh.vertices))
-            for v in mesh.vertices:tree.insert(v.co,v.index)
-            tree.balance()
-            uv_bytes=(out/('uv-'+name+'.bin')).read_bytes()
-            seen=set()
-            for idx,p in enumerate(physical,cursor):
-                _,original,delta=tree.find(p)
-                seen.add(original)
-                u,v=struct.unpack_from('<ff',uv_bytes,8*idx)
-                expected=by_vertex[original]
-                assert delta<.001 and abs(u-expected.x)<.00051 and abs(1-v-expected.y)<.00051,(name,idx,u,v,expected)
-            assert len(seen)==len(physical)
-            print(name,'scale UVs at all cheek vertices PASS')
-            print(name,'corrected rest pose (max cm)',max((p-Vector(q)).length for p,q in zip(physical,coords[cursor:end])))
-            # Use the actual cooked index buffer, including the diagonal
-            # chosen by Unreal. Recheck both the corners and triangle centres.
-            pts=[tuple(p) for p in physical]
-            for j in range(sec['index'],sec['index']+3*sec['triangles'],3):
-                p,q,r=(physical[index-sec['first']] for index in indices[j:j+3])
-                pts.extend(tuple(v) for v in ((p+q+r)/3,(p+q)/2,(q+r)/2,(r+p)/2))
-            (out/('check-'+name+'.json')).write_text(json.dumps(pts))
-            cooked[key].extend(physical)
-        else:
-            cooked[key].extend(coords[cursor:end])
+        assert not native or key!='CheekScale',name
+        cooked[key].extend(coords[cursor:end])
         cursor=end
     assert cursor==len(coords) and source.keys()==cooked.keys()==part['triangles'].keys(),name
     errors=[]
@@ -118,17 +85,14 @@ if native:
     graph=b.context.evaluated_depsgraph_get()
     def surface(name):return BVHTree.FromObject(objs[name],graph)
     hair=surface('Hair')
-    scales=surface('Cheek')
-    assert not hair.overlap(scales)
+    assert 'Cheek' not in objs and 'Cheek' not in spec['outfit']
     assert not hair.overlap(surface('Points'))
-    assert not scales.overlap(scales)
-    assert all(p.normal.y<0 for p in objs['Cheek'].data.polygons)
     for s in (-1,1):
         for x in (1.81,2.1,2.65,3.18,3.45,3.87,4.12):
             for z in (158.97,159.24,159.63):
                 assert hair.ray_cast((s*x,-8.12,z),(0,-1,0))[0] is None,(s,x,z)
-    print('Eye openings, ear and cheek clearance PASS')
-    names=[k for k in spec['outfit'] if k!='Cheek']
+    print('Eye openings, ear clearance and absence of rigid scales PASS')
+    names=spec['outfit']
     with b.data.libraries.load(str(root/'models/D-sculpt.blend'),link=False) as (src,dst):
         dst.objects=list(names)
     for name,reference in zip(names,dst.objects):

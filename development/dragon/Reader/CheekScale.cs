@@ -1,62 +1,76 @@
+using System.Numerics;
 using static System.Math;
 
-// Nineteen islands per cheek, shared between sides. Work in local coordinates
-// for the rim and in head-space for the overall blue to pearl progression.
-static class CheekScale
+static partial class Skin
 {
-    static double Bell(double t) => Exp(-t*t);
-    static double Mix(double a,double b,double t) => a+(b-a)*t;
-    static double Ease(double t) { t=Clamp(t,0,1); return t*t*(3-2*t); }
-
-    public static void Draw(string folder, double[][] contact)
+    static double Ease(double t){t=Clamp(t,0,1);return t*t*(3-2*t);}
+    static double Bell(double a)=>Exp(-a*a);
+    static double Mix(double a,double b,double t)=>a+(b-a)*t;
+    // One sample per normal texel and four per colour texel. In UV space
+    // the layers share the skin's depth, occlusion and expressive motion.
+    const int X0=960,Y0=1520,W=2176,H=1280;
+    struct Layer {public float Alpha,R,G,B,Height;}
+    static Layer[] Relief(Vector2[] uv)
     {
-        Directory.CreateDirectory(folder);
-        const int size=1024, pitch=11*13;
-        if(contact.Length!=38*pitch)throw new InvalidDataException("Cheek layout");
-        var micro=new double[size,size];
-        var orm=new (double,double,double,double)[size,size];
-        var rand=new Random(6319);
-        string FileName(string suffix)=>Path.Combine(folder,"T_CheekScale_"+suffix+".tga");
-        Surfaces.Tga(FileName("A"),size,size,(x,y)=>{
-            double a=4*(x+.5)/size, b=5*(y+.5)/size;
-            int col=(int)a,row=(int)b,i=Min(18,4*row+col);
-            double s=Clamp((a-col-.5)/.419,-1,1), t=Clamp((b-row-.5)/.831+.5,0,1);
-            double z=Mix(contact[i*pitch+pitch-6][2],contact[i*pitch+5][2],t);
-            double grade=Ease((158.24-z)/3.02);
-            double seed=2.4*i;
-            double fan=s+.07*Sin(4*t+seed)-.07*(t-.5);
-            double rib=Sin(32*fan+8*t+seed+2*Sin(12*fan-3*t));
-            double arcs=Cos(58*t+7*s*s+1.8*Sin(6*t+seed));
-            double pores=rand.NextDouble()-.5;
-            double silk=.67*rib+.33*arcs;
-            double rim=Max(Pow(Abs(s),5),Max(Pow(1-t,6),Pow(t,8)));
-            double lip=Bell((Abs(s)-.84)/.10)*Sin(PI*t)+.45*Bell((t-.885)/.037);
-            double root=Ease((.42-t)/.42);
-            double axis=Bell((fan-.12*Sin(seed))/.45)*Bell((t-.56)/.40);
-            double color=Clamp(grade*.82+t*.18+.032*Sin(seed)+.02*silk,0,1);
-            double frost=Ease((color-.44)/.56);
-            // Dusty indigo roots, cool blue centres, grey-blue outer tips.
-            // Warm undertones in the border soften the cut against the skin.
-            double r=80-8*Sin(PI*color)+75*frost+10*Cos(seed);
-            double g=86+102*color+6*Sin(seed);
-            double blue=164+23*Sin(PI*color)+29*color;
-            double edge=.39*rim+.17*root+.035*frost;
-            double light=.961+.057*t-.186*root-.131*rim+.016*silk+.036*pores;
-            double pearl=(.77+.23*Sin(5*s+seed))*(33*lip+16*axis);
-            micro[y,x]=.86*lip-.82*rim+.64*axis+.05*silk+.022*pores;
-            orm[y,x]=(.985-.11*root-.044*rim,
-                      .403+.088*rim+.06*root-.073*axis-.018*lip+.017*silk+.027*pores,
-                      .028+.042*axis+.01*lip,1);
-            return ((Mix(r,167,edge)*light+.96*pearl)/255,
-                    (Mix(g,124,edge)*light+1.08*pearl)/255,
-                    (Mix(blue,141,edge)*light+pearl)/255,1);
-        });
-        Surfaces.Tga(FileName("M"),size,size,(x,y)=>orm[y,x]);
-        Surfaces.Tga(FileName("N"),size,size,(x,y)=>{
-            double dx=.32*(micro[y,Max(0,x-1)]-micro[y,Min(size-1,x+1)]);
-            double dy=.32*(micro[Max(0,y-1),x]-micro[Min(size-1,y+1),x]);
-            double k=.5/Sqrt(1+dx*dx+dy*dy);
-            return (.5+k*dx,.5+k*dy,.5+k,1);
-        });
+        Layer[] field=new Layer[W*H];
+        Vector2 At(int n)=>uv[n]*2-new Vector2(X0,Y0);
+        Vector2 Local(int n)=>new((n%Pitch%11)/5f-1,(n%Pitch/11)/12f);
+        void Triangle(int i,int j,int k)
+        {
+            var a=At(i);var b=At(j);var c=At(k);
+            var d=b-a;var e=c-a;
+            var lo=Vector2.Min(a,Vector2.Min(b,c));
+            var hi=Vector2.Max(a,Vector2.Max(b,c));
+            float det=d.X*e.Y-d.Y*e.X;
+            if(Abs(det)<1e-7)throw new InvalidDataException("Degenerate UV");
+            int plate=i/Pitch%19;
+            double seed=plate*2.4;
+            for(int y=(int)lo.Y;y<=hi.Y;y++)
+            for(int x=(int)lo.X;x<=hi.X;x++)
+            {
+                var p=new Vector2(x+.5f,y+.5f)-a;
+                float u=(p.X*e.Y-p.Y*e.X)/det,v=(p.Y*d.X-p.X*d.Y)/det;
+                if(u<-.00001||v<-.00001||u+v>1.00001)continue;
+                var st=Local(i)*(1-u-v)+Local(j)*u+Local(k)*v;
+                double f=st.X,t=Clamp(st.Y,0,1);
+                // Distance to the rim in millimetre-scale strips. The free
+                // tip overlaps the root below. Fade the upper seam into skin.
+                double rim=Min((1-Abs(f))*(.14+.86*Pow(Sin(PI*t),.65)),2.5*Min(t,1-t));
+                double mask=Ease(rim/.136);
+                double grade=Ease((y+Y0-1590)/641.0);
+                double shade=Clamp(.85*grade+.15*(1-t)+.03*Sin(seed),0,1);
+                double edge=Bell((rim-.085)/.06);
+                double glint=Bell((rim-.199)/.073)*(.54+.46*Sin(4*t+seed+f));
+                double center=Bell((f-.12*Sin(seed))/.46)*Bell((t-.47)/.36);
+                double vein=.6*Sin(25*f+4*t+seed+Sin(13*f))+.4*Sin(47*t+8*f*f);
+                double dusk=Ease((t-.63)/.37);
+                double tip=Ease((shade-.47)/.53);
+                double violet=Bell((shade-.32)/.20)*(.51+.49*Cos(seed));
+                double r=68+61*tip+43*violet+7*Sin(seed);
+                double g=90+94*shade+6*Cos(seed)-12*violet;
+                double blue=186+33*Sin(PI*shade)+24*shade;
+                double value=1-.165*edge-.118*dusk+.018*vein+.03*center;
+                double pearl=30*glint+16*center;
+                double alpha=mask*(.92-.24*tip-.095*dusk);
+                ref var pix=ref field[y*W+x];
+                var old=pix;
+                double total=alpha+(1-alpha)*old.Alpha;
+                if(total<=0)continue;
+                float Blend(float prev,double next)=>(float)Mix(prev,next,alpha/total);
+                pix.R=Blend(old.R,r*value+pearl);
+                pix.G=Blend(old.G,g*value+pearl);
+                pix.B=Blend(old.B,blue*value+pearl);
+                pix.Alpha=(float)total;
+                double lift=(.43+.44*center+.11*glint-.13*dusk+.028*vein)*(.72+.28*Sin(t*PI));
+                pix.Height=(float)Mix(old.Height,lift,mask);
+            }
+        }
+        for(int n=0;n<38;n++)
+        for(int row=0;row<12;row++)
+        for(int col=0;col<10;col++){
+            int i=n*Pitch+11*row+col;
+            Triangle(i,i+1,i+12);Triangle(i,i+12,i+11);
+        }
+        return field;
     }
 }

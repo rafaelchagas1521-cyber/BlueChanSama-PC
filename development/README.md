@@ -4,13 +4,13 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
-## V6.3 · acabamento das escamas e olhar
+## V6.4 · escamas durante o sorriso
 
-O [comparativo do rosto](models/rosto.html) reúne o conceito aprovado, os três prints locais da V6.2 e as vistas da V6.3 em [frente](models/previews/scale-frente.png), [três quartos](models/previews/scale-angulo.png) e [perfil](models/previews/scale-perfil.png). Use **Comparar escamas sob a mesma luz** para alternar entre a captura do jogo e a prévia anterior do Blender. A comparação em estúdio usa as mesmas câmeras e luzes nas duas versões.
+O [comparativo do rosto](models/rosto.html) reúne o conceito aprovado, os cinco prints locais da V6.3 e estudos da pele na V6.4. Em **Comparar expressões**, o enquadramento e a iluminação permanecem fixos. As imagens da V6.4 são simulações locais da pele. A íris e a iluminação final precisam ser avaliadas no jogo.
 
-As 19 escamas de cada bochecha têm bordas mais finas e acabamento acetinado. O azul clareia até um tom perolado nas pontas. A cor da íris e das sobrancelhas foi ajustada com as texturas originais do jogo. A cabeça, a pele, a mandíbula, os cílios, as pálpebras e as expressões continuam sendo os da EVE.
+O desenho de 19 escamas em cada lado usa a cor e o relevo da própria pele e acompanha a bochecha nas expressões. O lábio superior recebeu um malva frio, e o inferior tem o centro mais claro. Um ajuste de luz e relevo define a ponta e as laterais do nariz. A malha, o perfil, os controles faciais, as pálpebras e as texturas dos olhos continuam sendo os da EVE. A pupila está um pouco menor e a íris magenta, mais clara.
 
-**Teste no jogo** · Use o Planet Diving Suit (7th) original e o primeiro penteado. No modo foto, oculte a interface com H. Compare de frente, a 45° e de perfil na luz da V6.2. Confira a intensidade do reflexo na bochecha, a leitura da íris sob a franja e as bordas das escamas em repouso e num sorriso leve. A confirmação visual no jogo está pendente.
+**Teste no jogo** · Com o Planet Diving Suit (7th) e o primeiro penteado, oculte a interface com H no modo foto. Compare repouso, sorriso leve e sorriso aberto na mesma posição. Confira as duas bochechas em três quartos, a abertura da boca e a cor do batom sob luz neutra e sob a luz quente da V6.3.
 
 ## Arquivo da V5
 
@@ -24,18 +24,18 @@ As 19 escamas de cada bochecha têm bordas mais finas e acabamento acetinado. O 
 
 As prévias mostram a geometria em estúdio no Blender. As imagens de conceito e as capturas de jogo são referências de comparação separadas. A cena editável inclui roupa, rosto, cabelo, cauda, materiais, luzes e câmera. A pele do rosto usa a referência D. As íris, pálpebras, cílios e escamas têm geometria própria. O arquivo editável inclui as texturas do rosto, dos olhos e do tule. As mangas usam uma camada externa de tecido com bordados e um braço de pele por dentro. O estúdio aproxima a transparência com um canal alfa. No jogo, o material nativo usa opacidade conforme o ângulo de visão e um mapa de normais para o relevo da trama. Os desenhos de referência foram mantidos em [references](references).
 
-## Instalação da V6.3
+## Instalação da V6.4
 
-Os ajustes das íris e sobrancelhas também podem aparecer em outros trajes que usam esses materiais. O traje controla as escamas e o penteado controla os chifres e as extensões das orelhas.
+As mudanças na pele, nos olhos e nas sobrancelhas também podem aparecer em outros trajes que compartilhem esses recursos da EVE. Outros mods de rosto que alterem os mesmos mapas podem entrar em conflito. O penteado controla os chifres e as extensões das orelhas.
 
 | Módulo | Conteúdo |
 | --- | --- |
 | 01 Materials | Instâncias e texturas comuns preservadas da V5. |
-| 02 Outfit | Duas variantes do traje com as escamas ligadas à cabeça. As áreas de cada escama ficam em um mapa próprio. |
-| 03 Face | Acabamento das escamas, ajuste da íris e tom das sobrancelhas. |
+| 02 Outfit | As duas variantes do traje com as peças rígidas das bochechas removidas. |
+| 03 Face | Mapas locais de cor e relevo com escamas, batom e contorno nasal. Instâncias da íris e das sobrancelhas. |
 | 04 Hair | Penteado, chifres e pontas das orelhas. |
 
-Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. O módulo 02 depende de 01 e 03. O módulo 03 herda a máscara do cristal de 01. Os chifres em 04 conservam o cristal de 01. Mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
+Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. O módulo 02 depende de 01. O módulo 03 usa os materiais de pele e olhos do jogo. Os chifres em 04 conservam o cristal de 01. Mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
 
 | Objetivo | Comando no PowerShell, na raiz do projeto |
 | --- | --- |
@@ -48,7 +48,7 @@ O script interrompe a troca se encontrar conteúdo estranho na pasta da instala�
 
 ## Reproduzir a compilação
 
-Ambiente usado no Windows com PowerShell 7, Python 3 com Pillow para leitura da textura BC1, Blender 5.2, Unreal Engine 4.26.2, ferramentas C++ MSVC v142, SDK do Windows 10, Git e .NET SDK 10. A variável de caminho para a Unreal tem valor padrão `C:\GameDev\Unreal\UE_4.26`. O jogo fica em `C:\GameDev\SteamLibrary\steamapps\common\StellarBlade`. Os parâmetros `-Game`, `-Blender` e `-Engine` permitem definir outros caminhos no script principal.
+Ambiente usado no Windows com PowerShell 7, Python 3 com Pillow 13 para leitura de BC5 e BC7, Blender 5.2, Unreal Engine 4.26.2, ferramentas C++ MSVC v142, SDK do Windows 10, Git e .NET SDK 10. A variável de caminho para a Unreal tem valor padrão `C:\GameDev\Unreal\UE_4.26`. O jogo fica em `C:\GameDev\SteamLibrary\steamapps\common\StellarBlade`. Os parâmetros `-Game`, `-Blender` e `-Engine` permitem definir outros caminhos no script principal.
 
 ```powershell
 ./tools/setup.ps1 -PortableSdk
@@ -59,9 +59,9 @@ Ambiente usado no Windows com PowerShell 7, Python 3 com Pillow para leitura da 
 
 Omitir `-PortableSdk` usa um SDK já disponível. A primeira compilação restaura CUE4Parse via NuGet. A compatibilidade depende do mapeamento da versão instalada. Guarde alterações manuais fora de `build`, pois a geração substitui as saídas anteriores.
 
-A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.3. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
+A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.4. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
 
-Após a montagem, `dragon/preview_scales.py` pode ser executado no Blender em modo de fundo. Ele lê os mapas de `build/face6/surfaces` e grava três vistas em `build/face6`. A validação do pacote lê separadamente a textura comprimida e as coordenadas de cada escama diretamente dos arquivos compilados. O resultado mede cor antes da iluminação.
+Durante a compilação, `Skin.cs` projeta os pontos das escamas em UV0 da EVE e prepara os dois mapas modificados a partir da instalação local. `Study.cs` gera sete estudos em `build/face6/study-*.bmp` para a comparação. A validação relê o pacote da Unreal, confere os parâmetros dos olhos, verifica os 38 centros de escama e compara os mapas BC7 e BC5 com os arquivos de entrada. Os estudos e os mapas ficam no computador de teste.
 
 A cena local `build/face6/D-attachments.blend` contém as peças próprias e deixa livre a área da cabeça. A face original aparece no jogo. A compilação usa os diretórios `build/NativeFace` e `build/FaceStage`. O instalador anterior permanece compatível com a estrutura de 12 arquivos.
 
@@ -77,7 +77,7 @@ Os comandos de estudo em `project.ps1` e `tools/test_ue.ps1` pertencem à etapa 
 
 ## Limites atuais
 
-A cor final dos olhos depende do material, da iluminação e da cena. As escamas acompanham a rotação da cabeça. Um sorriso pode mover a pele por baixo, pois as peças ainda não seguem a deformação individual das bochechas. A verificação de encaixe usa a expressão neutra. O corpo abaixo do pescoço, o vestido e a cauda permanecem como na V5. Busto e coxas serão revistos separadamente após a aprovação da face.
+A iluminação da cena afeta o batom e a íris. As escamas seguem a deformação da pele e podem se alongar com expressões intensas. O relevo vem do mapa de normais e não altera a silhueta. O corpo abaixo do pescoço, o vestido e a cauda permanecem como na V5.
 
 A instalação do jogo, as cópias de testes, os arquivos de compatibilidade, a cena com esqueleto, as capturas, as ferramentas externas e os pacotes compilados permanecem locais. Antes de qualquer distribuição, confirme as permissões aplicáveis às referências e aos arquivos.
 

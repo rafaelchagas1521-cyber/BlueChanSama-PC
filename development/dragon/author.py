@@ -42,7 +42,7 @@ def texture(key):
         # Only the game supplies the eyebrow mask. The temporary texture
         # establishes its import class and path in excluded chunk 8240.
         if key not in parents:
-            t=import_file(key,work/'surfaces/T_CheekScale_M.tga')
+            t=import_file(key,work/'surfaces/Tex_P_EVE_Head_A.tga')
             setprops(t,compression_settings=u.TextureCompressionSettings.TC_MASKS,srgb=False)
             save(t)
             parents[key]=t
@@ -193,36 +193,43 @@ if native_face:
     # needed by the importer. Place all editor stand-ins in the excluded 8240.
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
     mats={}
-    for name in sorted({m for part in spec['parts'] for m in part['triangles']} - {'CheekScale'}):
+    for name in sorted({m for part in spec['parts'] for m in part['triangles']}):
         mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         ed.set_material_instance_parent(mi,dummy)
         ed.update_material_instance(mi)
         save(mi)
         mats[name]=mi
-    # Prism is also the parent of the cheek finish, listed once in parents.
-    shared_proxies=[mi for name,mi in mats.items() if name!='Prism']
+    shared_proxies=list(mats.values())
     pc='/Game/Art/Character/PC/'
     eye=pc+'CH_P_EVE_Head/Materials/MI_EyeRefractive1'
     # Both stock instances use the same iris, normals, optics and pupil.
     # The sibling has its own precompiled eye shader, so no parent cycle.
     eyes=material_instance(eye,eye+'_Cin',{
-        'IrisHueShift':.84,'IrisHueTint':(1.22,.296,.975,1.),'IrisBrightness':6.78,
+        'IrisHueShift':.84,'IrisHueTint':(1.23,.342,1.018,1.),'IrisBrightness':7.18,
+        'PupilScale':.817,
         'SecondaryEnvBalance':(.126,.126,.13,1.),'EyeGlowColor':(0.,0.,0.,1.),
         'SpecularityIris':0.,'SpecularityScelera':0.,'ShadowRadius':.23})
     head=pc+'CH_P_EVE_Head/'
     brow=material_instance(head+'Materials/MI_EyeBrow1',head+'Materials/testmaterial_eyebrow',{
         'BaseColour':(.0089,.00465,.0102,0.),'RefractionDepthBias':0.,
         'Mask':head+'Textures/Tex_P_EVE_eyebrow_O'},direct=True)
-    # Inherit the working, zero-alpha detail mask from Prism. A white alpha
-    # selects the original suit's metallic-flake layer on the entire face.
-    mats['CheekScale']=material_instance(dst+'/MI_CheekScale',dst+'/MI_Prism',{
-        'Basecolor':'T_CheekScale_A','Baked NormalMap':'T_CheekScale_N','ORM':'T_CheekScale_M',
-        'ML_MetallicFlake_CH':(0.,0.,0.,0.),'HDRITint':(.16,.175,.21,1.),'HDR_Intensity':.075})
+    # Keep the two native head materials, their shader permutations and
+    # all expression controls. The skin samples both maps through UV0.
+    face_maps=[]
+    for suffix in ('A','N'):
+        key='Tex_P_EVE_Head_'+suffix
+        t=import_file(head+'Textures/'+key,work/'surfaces'/(key+'.tga'))
+        c=u.TextureCompressionSettings
+        setprops(t,compression_settings=c.TC_BC7 if suffix=='A' else c.TC_NORMALMAP,
+                 srgb=suffix=='A',mip_gen_settings=u.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE,
+                 flip_green_channel=False)
+        save(t)
+        face_maps.append(t)
     objects=[model(part) for part in spec['parts']]
     assert len(objects)==3
     label(8240,'EditorReferences',list(parents.values())+shared_proxies)
     label(8242,'Outfit',objects[:2])
-    label(8243,'Face',[eyes,brow,mats['CheekScale']]+list(textures.values()))
+    label(8243,'Face',[eyes,brow]+face_maps)
     label(8244,'Hair',objects[2:])
     (work/'instances.json').write_text(json.dumps(links,indent=2))
 else:

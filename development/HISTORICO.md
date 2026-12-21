@@ -92,8 +92,16 @@ O traje, as botas, a cauda, os chifres e as orelhas apareceram no jogo. Seis cap
 - As posições, os índices e as coordenadas de textura fora das escamas, assim como os esqueletos, coincidem com os da V6.2. A importação repetiu os avisos de pose e de normais das etapas anteriores. O módulo 04 foi reaproveitado da compilação anterior antes de repetir `CheckFace`. Só os módulos 02 e 03 mudaram.
 - Os 12 arquivos em uso correspondem a `build/history/v6.3/D-Experimental.zip`. A instalação anterior está em `build/history/installed-20261220-224043-544`. Os outros 156 arquivos de mods conservaram caminho, tamanho e data de modificação.
 
+## V6.4 · integração à pele e sorriso
+
+- As cinco capturas da V6.3 em `tests/local/V6.3` mostram o desaparecimento das escamas com o sorriso. Em Jali3, uma simulação com cinco controles moveu a pele de 1,56 a 5,66 mm na região do desenho. O avanço frontal médio foi de 1,10 mm, acima da folga mediana de 0,41 mm da V6.3. Essa combinação de controles é uma aproximação de teste.
+- As 38 escamas foram projetadas em UV0 com 5.434 amostras. A diferença máxima de posição na textura entre Jali3 e 003 foi de 4,25 pixels em 2.048. Os 9.120 triângulos das peças rígidas saíram de cada traje. As posições, índices, UVs e esqueletos restantes coincidem com os da V6.3. A compilação local usa o módulo 04 exato da V6.3 e o módulo 01 original.
+- A cor em BC7 a 2.048² e o relevo em BC5 a 4.096² usam os caminhos nativos do rosto. O batom malva acompanha a pigmentação da boca e clareia no centro do lábio inferior. O contorno da ponta do nariz foi ajustado por cor e normais. A malha e as expressões continuam nativas. O desenho das escamas pode aparecer em outros trajes da EVE.
+- A íris manteve matiz 0,84, com brilho de 6,78 para 7,18 e pupila de 0,861905 para 0,817. A sobrancelha permanece como na V6.3. Os materiais compilados e os 38 centros do desenho passaram na validação. Dos 169 controles em Jali3 e 53 em 003, 90 e 41 moveram pontos das bochechas, respectivamente.
+- Cinco testes negativos rejeitaram cor verde, perda de uma amostra, bochecha imóvel, relevo plano e cor de batom incorreta. Os 12 arquivos instalados conferem com `build/history/v6.4/D-Experimental.zip`. A instalação da V6.3 ficou em `build/history/installed-20261220-232654-874`. Os 156 outros arquivos de mods preservaram caminho, tamanho e data de modificação.
+
 ## Próxima revisão visual
 
-No [comparativo do rosto](models/rosto.html), conferir o reflexo das bochechas em três quartos, a cor das pontas na sombra, a leitura do magenta e o tom das sobrancelhas. Repetir a iluminação da V6.2 e observar a transição para a pele durante um sorriso. Manter o foco no rosto e deixar a cauda para o fim.
+No [comparativo](models/rosto.html), comparar repouso, sorriso leve e sorriso aberto. No jogo, observar se as escamas permanecem legíveis nas duas bochechas. Verificar as íris sob a franja, o malva em diferentes luzes e os cantos dos lábios em três quartos. A confirmação visual da V6.4 no jogo está pendente.
 
 [Referência sobre instâncias de material](https://github.com/Stellar-Blade-Modding-Team/Stellar-Blade-Modding-Guide/wiki/Creating-A-Material-Instance)

@@ -48,14 +48,21 @@ if(native)
     var material=shared.LoadPackage(prefix+"MI_Prism.uasset").GetExports()
         .Single(obj=>obj.GetType().Name=="UMaterialInstanceConstant");
     var info=JToken.Parse(JsonConvert.SerializeObject(material))["Properties"];
-    var tex=shared.LoadPackage(prefix+"T_Prism_A.uasset").GetExports().OfType<UTexture2D>().Single();
-    var mip=tex.GetFirstMip() ?? throw new InvalidDataException("Missing crystal colour");
-    var pixels=mip.BulkData?.Data ?? throw new InvalidDataException("Empty crystal mip");
-    File.WriteAllBytes(Path.Combine(work,"prism.bin"),pixels);
-    File.WriteAllText(Path.Combine(work,"prism.json"),JsonConvert.SerializeObject(new {
-        material=info, format=tex.Format.ToString(), tex.SRGB, mip.SizeX, mip.SizeY
-    }));
-    Console.WriteLine($"Shared crystal {tex.Format} {mip.SizeX}x{mip.SizeY}, sRGB={tex.SRGB}, {pixels.Length} bytes");
+    File.WriteAllText(Path.Combine(work,"crystal-parent.json"),JsonConvert.SerializeObject(info));
+    void ReadMap(DefaultFileProvider folder,string id)
+    {
+        var tex=folder.LoadPackage(prefix+id+".uasset").GetExports().OfType<UTexture2D>().Single();
+        var mip=tex.GetFirstMip() ?? throw new InvalidDataException(id+" has no mip");
+        var pixels=mip.BulkData?.Data ?? throw new InvalidDataException(id+" missing colour data");
+        File.WriteAllBytes(Path.Combine(work,id+".bin"),pixels);
+        File.WriteAllText(Path.Combine(work,id+".json"),JsonConvert.SerializeObject(new {
+            format=tex.Format.ToString(), tex.SRGB, mip.SizeX, mip.SizeY
+        }));
+        Console.WriteLine($"{id} {tex.Format} {mip.SizeX}x{mip.SizeY}, sRGB={tex.SRGB}");
+    }
+    ReadMap(shared,"T_Zero");
+    ReadMap(provider,"T_CheekScale_A");
+    ReadMap(provider,"T_CheekScale_M");
 }
 if(build)
 {
@@ -63,7 +70,7 @@ if(build)
         .Where(file => file.IsUePackage && file.Vfs.Name.StartsWith("pakchunk824"))
         .ToDictionary(file => file.Path, file => file.Vfs.Name.Split('-')[0], StringComparer.OrdinalIgnoreCase);
     var instances = new Dictionary<string,JToken>();
-    foreach(var file in files.Where(x => x.Key.Contains("/DragonD/MI_") || (native && x.Key.EndsWith("/MI_EyeRefractive1.uasset"))))
+    foreach(var file in files.Where(x => x.Key.Contains("/DragonD/MI_") || (native && (x.Key.EndsWith("/MI_EyeRefractive1.uasset") || x.Key.EndsWith("/MI_EyeBrow1.uasset")))))
     {
         var obj = provider.LoadPackage(file.Key).GetExports().Single(x => x.GetType().Name=="UMaterialInstanceConstant");
         instances.Add(obj.Name, JToken.Parse(JsonConvert.SerializeObject(obj))["Properties"]!);

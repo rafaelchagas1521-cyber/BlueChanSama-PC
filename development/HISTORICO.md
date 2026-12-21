@@ -83,8 +83,17 @@ O traje, as botas, a cauda, os chifres e as orelhas apareceram no jogo. Seis cap
 - A comparação com a V6.1 confirmou posições, índices, esqueletos e coordenadas de textura fora das bochechas idênticos. O importador refez as poses de referência e registrou avisos de normais já observados na V6.1. Todas as 9.120 faces triangulares das escamas por traje continuam presentes. Os módulos 01 e 04 conservam os arquivos exatos da V6.1. Para isso, a montagem final usou o módulo 04 da compilação anterior e repetiu `CheckFace`.
 - Os 12 arquivos instalados correspondem a `build/history/v6.2/D-Experimental.zip`. O backup da V6.1 está em `build/history/installed-20261220-180130-469`. Os outros 156 arquivos de mods conservaram caminho, tamanho e data de modificação.
 
+## V6.3 · integração das escamas à bochecha
+
+- As capturas da V6.2 em `tests/local/V6.2` confirmaram que o material de cristal corrigiu o preto e o verde da etapa anterior. No rosto, o ciano das pontas e o reflexo concentrado da vista em três quartos destacavam as peças da pele.
+- O acabamento das bochechas agora herda de `MI_Prism` a máscara de detalhe com alfa zero. Os mapas próprios de cor, relevo e acabamento têm 1024 × 1024 pixels e uma região independente por escama. A rugosidade média lida nos vértices é 0,437. A intensidade do reflexo HDR caiu de 0,25 para 0,075 na instância das bochechas. As médias sRGB nas quatro faixas, antes da iluminação, foram `#585C94`, `#586BA3`, `#6083B0` e `#8999AC`.
+- As duas bochechas mantêm 38 escamas e 9.120 triângulos ao todo por traje. A soma das áreas dos triângulos caiu de 13,75 para 10,05 cm². Os dois rostos passaram no teste de 83.828 pontos em repouso por variante. A folga mediana caiu de 0,67 para 0,41 mm em Jali3 e de 0,81 para 0,56 mm em 003. A menor folga em repouso foi 0,062 mm. Um sorriso ainda pode encobrir as bordas.
+- A íris conserva matiz 0,84, pupila, refração e emissão desativada. O brilho passou de 6,35 para 6,78. As sobrancelhas receberam um castanho mais frio com leve violeta. O pacote referencia o material base e a máscara de fios da instalação. A forma do rosto e as texturas da pele permanecem nativas.
+- As posições, os índices e as coordenadas de textura fora das escamas, assim como os esqueletos, coincidem com os da V6.2. A importação repetiu os avisos de pose e de normais das etapas anteriores. O módulo 04 foi reaproveitado da compilação anterior antes de repetir `CheckFace`. Só os módulos 02 e 03 mudaram.
+- Os 12 arquivos em uso correspondem a `build/history/v6.3/D-Experimental.zip`. A instalação anterior está em `build/history/installed-20261220-224043-544`. Os outros 156 arquivos de mods conservaram caminho, tamanho e data de modificação.
+
 ## Próxima revisão visual
 
-No [comparativo do rosto](models/rosto.html), conferir o reflexo das escamas em três quartos, a gradação azul de frente e de perfil e a leitura do magenta sob a franja. Repetir a luz da V6.1 para distinguir o efeito do material. Manter a prioridade no rosto e deixar a cauda para o fim.
+No [comparativo do rosto](models/rosto.html), conferir o reflexo das bochechas em três quartos, a cor das pontas na sombra, a leitura do magenta e o tom das sobrancelhas. Repetir a iluminação da V6.2 e observar a transição para a pele durante um sorriso. Manter o foco no rosto e deixar a cauda para o fim.
 
 [Referência sobre instâncias de material](https://github.com/Stellar-Blade-Modding-Team/Stellar-Blade-Modding-Guide/wiki/Creating-A-Material-Instance)

@@ -52,6 +52,15 @@ static class Face
     }
     public static void Fit(DefaultFileProvider game,string work)
     {
+        var brow=game.LoadPackage(Head+"Materials/MI_EyeBrow1.uasset").GetExports()
+            .Single(o=>o.GetType().Name=="UMaterialInstanceConstant");
+        var props=JToken.Parse(JsonConvert.SerializeObject(brow))["Properties"]!;
+        const string head="/Game/Art/Character/PC/CH_P_EVE_Head/";
+        if(props["Parent"]!["ObjectPath"]!.ToString()!=head+"Materials/testmaterial_eyebrow.0" ||
+           props["TextureParameterValues"]!.Single()!["ParameterValue"]!["ObjectPath"]!.ToString()!=head+"Textures/Tex_P_EVE_eyebrow_O.0" ||
+           props["bHasStaticPermutationResource"]?.Value<bool>()==true)
+            throw new InvalidDataException("Unexpected eyebrow shader or mask");
+        Console.WriteLine("Original eyebrow mask and parent PASS");
         var eyes=new[]{"MI_EyeRefractive1","MI_EyeRefractive1_Cin"}.Select(id=>{
             var mi=game.LoadPackage(Head+"Materials/"+id+".uasset").GetExports()
                 .Single(o=>o.GetType().Name=="UMaterialInstanceConstant");
@@ -80,6 +89,7 @@ static class Face
         if(spread>.08 || adjust.Max(x=>Abs(x))>1.5)throw new InvalidDataException($"Unexpected fit {spread}, {adjust.Min()}..{adjust.Max()}");
         Console.WriteLine($"Fitting {points.Length} D points. Difference between neutral variants {spread:F5} cm");
         File.WriteAllText(Path.Combine(work,"offsets.json"),JsonConvert.SerializeObject(adjust));
+        CheekScale.Draw(Path.Combine(work,"surfaces"),points);
         Console.WriteLine($"Stock IrisBrightness {eyes[0]["IrisBrightness"]}");
     }
     public static void Test(DefaultFileProvider game,string work, bool packaged)

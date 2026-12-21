@@ -1,4 +1,4 @@
-"""Isolated studio check of D's cheek scales with the shared horn maps."""
+"""Isolated studio check of D's cheek scales with the satin finish."""
 from pathlib import Path
 from math import sin,cos,radians
 import bpy as b
@@ -6,7 +6,7 @@ from mathutils import Vector as V
 
 root=Path(__file__).resolve().parents[1]
 work=root/'build/face6'
-maps=root/'build/dragon/surfaces'
+maps=work/'surfaces'
 b.ops.wm.open_mainfile(filepath=str(work/'D-attachments.blend'))
 sc=b.context.scene
 for obj in sc.objects:
@@ -23,13 +23,13 @@ bm.to_mesh(mesh)
 bm.free()
 mesh.update()
 material=mesh.materials[0]
-assert material.name=='Prism'
+assert material.name=='CheekScale'
 material.use_nodes=True
 nt=material.node_tree
 bs=nt.nodes['Principled BSDF']
 def texture(key):
     node=nt.nodes.new('ShaderNodeTexImage')
-    node.image=b.data.images.load(str(maps/('T_Prism_'+key+'.tga')))
+    node.image=b.data.images.load(str(maps/('T_CheekScale_'+key+'.tga')))
     if key!='A':node.image.colorspace_settings.name='Non-Color'
     return node.outputs[0]
 
@@ -70,5 +70,5 @@ for name,degrees in [('angulo',42),('frente',0),('perfil',86)]:
     a=radians(degrees)
     cam.location=center+V((sin(a),-cos(a),0))*45
     cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
-    sc.render.filepath=str(work/('prism-'+name+'.png'))
+    sc.render.filepath=str(work/('scale-'+name+'.png'))
     b.ops.render.render(write_still=True)

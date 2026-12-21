@@ -4,13 +4,13 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
-## V6.2 · olhos e escamas
+## V6.3 · acabamento das escamas e olhar
 
-O [comparativo do rosto](models/rosto.html) reúne o conceito aprovado, as três capturas locais da V6.1 e as prévias das escamas da V6.2 em [frente](models/previews/prism-frente.png), [três quartos](models/previews/prism-angulo.png) e [perfil](models/previews/prism-perfil.png). Cada aba permite abrir uma captura do jogo para a nova versão. A prévia isolada foi renderizada no Blender com os mapas dos chifres.
+O [comparativo do rosto](models/rosto.html) reúne o conceito aprovado, os três prints locais da V6.2 e as vistas da V6.3 em [frente](models/previews/scale-frente.png), [três quartos](models/previews/scale-angulo.png) e [perfil](models/previews/scale-perfil.png). Use **Comparar escamas sob a mesma luz** para alternar entre a captura do jogo e a prévia anterior do Blender. A comparação em estúdio usa as mesmas câmeras e luzes nas duas versões.
 
-A V6.2 mantém a cabeça, a pele, a mandíbula, os cílios, os olhos e as expressões da EVE. O ajuste da íris preserva o magenta e aumenta o brilho na sombra. As 19 escamas de cada lado usam o material dos chifres. O azul cobalto abaixo dos olhos clareia até o ciano nas pontas.
+As 19 escamas de cada bochecha têm bordas mais finas e acabamento acetinado. O azul clareia até um tom perolado nas pontas. A cor da íris e das sobrancelhas foi ajustada com as texturas originais do jogo. A cabeça, a pele, a mandíbula, os cílios, as pálpebras e as expressões continuam sendo os da EVE.
 
-**Teste no jogo** · Use o Planet Diving Suit (7th) original e o primeiro penteado. No modo foto, oculte a interface com H. Compare as bochechas de frente, a 45° e de perfil sob a mesma luz da V6.1. Confira o azul na sombra, o reflexo das bordas e o detalhe da íris sob a franja. A confirmação visual no jogo está pendente.
+**Teste no jogo** · Use o Planet Diving Suit (7th) original e o primeiro penteado. No modo foto, oculte a interface com H. Compare de frente, a 45° e de perfil na luz da V6.2. Confira a intensidade do reflexo na bochecha, a leitura da íris sob a franja e as bordas das escamas em repouso e num sorriso leve. A confirmação visual no jogo está pendente.
 
 ## Arquivo da V5
 
@@ -24,18 +24,18 @@ A V6.2 mantém a cabeça, a pele, a mandíbula, os cílios, os olhos e as expres
 
 As prévias mostram a geometria em estúdio no Blender. As imagens de conceito e as capturas de jogo são referências de comparação separadas. A cena editável inclui roupa, rosto, cabelo, cauda, materiais, luzes e câmera. A pele do rosto usa a referência D. As íris, pálpebras, cílios e escamas têm geometria própria. O arquivo editável inclui as texturas do rosto, dos olhos e do tule. As mangas usam uma camada externa de tecido com bordados e um braço de pele por dentro. O estúdio aproxima a transparência com um canal alfa. No jogo, o material nativo usa opacidade conforme o ângulo de visão e um mapa de normais para o relevo da trama. Os desenhos de referência foram mantidos em [references](references).
 
-## Instalação da V6.2
+## Instalação da V6.3
 
-O tom da íris pode aparecer em outros trajes que usam o mesmo material. O traje controla as escamas e o penteado controla os chifres e as extensões das orelhas.
+Os ajustes das íris e sobrancelhas também podem aparecer em outros trajes que usam esses materiais. O traje controla as escamas e o penteado controla os chifres e as extensões das orelhas.
 
 | Módulo | Conteúdo |
 | --- | --- |
 | 01 Materials | Instâncias e texturas comuns preservadas da V5. |
-| 02 Outfit | Duas variantes do traje com as escamas ligadas à cabeça. A textura usa as mesmas facetas azuis dos chifres. |
-| 03 Face | Ajuste do tom e do brilho da íris original. |
+| 02 Outfit | Duas variantes do traje com as escamas ligadas à cabeça. As áreas de cada escama ficam em um mapa próprio. |
+| 03 Face | Acabamento das escamas, ajuste da íris e tom das sobrancelhas. |
 | 04 Hair | Penteado, chifres e pontas das orelhas. |
 
-Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. Os módulos 02 e 04 usam o material de cristal do módulo 01. Mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
+Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. O módulo 02 depende de 01 e 03. O módulo 03 herda a máscara do cristal de 01. Os chifres em 04 conservam o cristal de 01. Mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
 
 | Objetivo | Comando no PowerShell, na raiz do projeto |
 | --- | --- |
@@ -59,9 +59,9 @@ Ambiente usado no Windows com PowerShell 7, Python 3 com Pillow para leitura da 
 
 Omitir `-PortableSdk` usa um SDK já disponível. A primeira compilação restaura CUE4Parse via NuGet. A compatibilidade depende do mapeamento da versão instalada. Guarde alterações manuais fora de `build`, pois a geração substitui as saídas anteriores.
 
-A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.2. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
+A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.3. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
 
-Após a montagem, `dragon/preview_scales.py` pode ser executado no Blender em modo de fundo. Ele lê os mapas de `build/dragon/surfaces` e grava três vistas em `build/face6`. A validação do pacote lê separadamente a textura comprimida e as coordenadas de cada escama diretamente dos arquivos compilados. O resultado mede cor antes da iluminação.
+Após a montagem, `dragon/preview_scales.py` pode ser executado no Blender em modo de fundo. Ele lê os mapas de `build/face6/surfaces` e grava três vistas em `build/face6`. A validação do pacote lê separadamente a textura comprimida e as coordenadas de cada escama diretamente dos arquivos compilados. O resultado mede cor antes da iluminação.
 
 A cena local `build/face6/D-attachments.blend` contém as peças próprias e deixa livre a área da cabeça. A face original aparece no jogo. A compilação usa os diretórios `build/NativeFace` e `build/FaceStage`. O instalador anterior permanece compatível com a estrutura de 12 arquivos.
 

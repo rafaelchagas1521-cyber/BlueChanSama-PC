@@ -21,33 +21,42 @@ p,footer{color:#bfcae2}
 #bench{margin:18px 0 28px;color:#b4c7eb}
 footer{margin-top:22px;border-top:1px solid #293346;padding-top:18px;font-size:.92rem}
 a{color:#abe7ff}
-#sample{object-fit:contain;width:100%;height:100%}
+#sample,#shot.study img{object-fit:contain;width:100%;height:100%;background:#303030}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:12px 0 22px}
+.controls button,.controls label{font-size:.93rem}
+
 #new{width:100%;height:100%;object-fit:contain}
 label:focus-within,:focus-visible{outline:2px solid #baf1ff}
 input{position:absolute;width:1px;height:1px;opacity:0}
 @media(max-width:880px){section{grid-template-columns:repeat(2,minmax(0,1fr))}figure:last-child{grid-column:1/-1;max-width:390px;width:100%;justify-self:center}}
+@media(max-width:620px){section{display:flex;flex-direction:column}figure:last-child{max-width:none}}
 </style>
 <main>
 <header><div><small>STELLAR BLADE &nbsp; / &nbsp; PERSONAGEM D</small><h1>Revisão do rosto</h1></div>
 <nav aria-label="Ângulo"><button>Frente</button><button>Três quartos</button><button>Perfil</button></nav></header>
 <p id="bench" aria-live="polite"></p>
+<div class="controls">
+<button id="study" aria-pressed="false">Comparar escamas sob a mesma luz</button>
+<label>Comparar captura da V6.3<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label>
+<button id="back" hidden>Voltar à prévia</button></div>
 <section>
 <figure><figcaption>Conceito aprovado</figcaption><a class="square" id="ref" href="../concepts/D-face.png" target="_blank"><img alt="Estudo de rosto D"></a></figure>
-<figure><figcaption id="before">V6.1 · captura do jogo</figcaption><a class="square" id="shot" target="_blank"><img alt="Captura da V6.1"></a></figure>
-<figure><figcaption id="after">V6.2 · escamas no Blender</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Escamas no Blender"></a></figure>
+<figure><figcaption id="before">V6.2 · captura do jogo</figcaption><a class="square" id="shot" target="_blank"><img alt="Captura da V6.2"></a></figure>
+<figure><figcaption id="after">V6.3 · escamas no Blender</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Escamas no Blender"></a></figure>
 </section>
-<footer><div>Abra as imagens para ver os originais. A vista de perfil da V6.1 aparece espelhada para acompanhar o conceito.<br>
-A prévia isolada usa luz de estúdio. As capturas selecionadas ficam no seu navegador.</div>
-<label>Comparar uma captura da V6.2<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label><button id="back" hidden>Voltar às escamas</button></footer>
+<footer><div>Abra as imagens para ver os originais. As vistas em três quartos e de perfil da V6.2 aparecem espelhadas para acompanhar o conceito.<br>
+As duas prévias do Blender usam a mesma iluminação de estúdio. As capturas selecionadas ficam no seu navegador.</div>
+</footer>
 </main>
 <script>
 const id=k=>document.getElementById(k);
 const tabs=Array.from(document.querySelectorAll('nav button'));
 const angles=[
-  ['rosto-frente',652,0,1410,'frente','Confira o detalhe magenta ao redor da pupila na sombra da franja e a simetria do azul nas duas bochechas.'],
-  ['rosto-angulo',710,265,958,'angulo','Observe o reflexo na maçã do rosto. Procure a passagem do azul intenso perto dos olhos ao ciano claro nas pontas.'],
-  ['perfil',905,300,905,'perfil','Confira se as escamas continuam azuis na sombra e se as pontas acompanham a curva da bochecha.']
+  ['rosto-frente',770,135,1188,'frente','Observe a cor das íris sob a franja e a transição entre as escamas e a pele.'],
+  ['rosto-angulo',867,157,1178,'angulo','Compare os pontos brancos no centro das escamas e a intensidade do azul junto à pálpebra.'],
+  ['perfil',890,309,900,'perfil','Confira a curvatura das bordas e o acabamento das pontas na parte inferior da bochecha.']
 ];
+let study=false;
 const uploads=[];
 let selected=0;
 function crop(link,url,x,y,w,flip){
@@ -66,17 +75,32 @@ function select(i){
   const [name,x,y,w,angle,tip]=angles[i];
   id('bench').textContent=tip;
   crop(id('ref'),'../concepts/D-face.png',i*724,0,724,false);
-  id('before').textContent='V6.1 · captura do jogo';
-  id('shot').firstElementChild.onerror=()=>id('before').textContent='V6.1 · captura disponível no PC de teste';
-  crop(id('shot'),'../tests/local/V6.1/'+name+'.jpg',x,y,w,i===2);
-  const preview=uploads[i]||`previews/prism-${angle}.png`;
+  const shot=id('shot');
+  const old=shot.firstElementChild;
+  id('study').setAttribute('aria-pressed',String(study));
+  id('study').textContent=study?'Ver captura do jogo':'Comparar escamas sob a mesma luz';
+  shot.classList.toggle('study',study);
+  if(study){
+    old.onload=old.onerror=null;
+    old.removeAttribute('style');
+    old.alt=id('before').textContent='V6.2 · escamas no Blender';
+    shot.href=old.src='previews/prism-'+angle+'.png';
+    id('bench').textContent='As duas versões usam a mesma câmera e a mesma luz. Compare as bordas, o tamanho das pontas e a intensidade dos reflexos.';
+  }else{
+    old.alt=id('before').textContent='V6.2 · captura do jogo';
+    old.onerror=()=>id('before').textContent='V6.2 · captura disponível no PC de teste';
+    crop(shot,'../tests/local/V6.2/'+name+'.jpg',x,y,w,i!==0);
+  }
+  const uploaded=!study&&uploads[i];
+  const preview=uploaded||'previews/scale-'+angle+'.png';
   const pic=id('detail').firstElementChild;
-  pic.id=uploads[i]?'new':'sample';
-  pic.alt=id('after').textContent=uploads[i]?'V6.2 · captura selecionada':'V6.2 · escamas no Blender';
-  id('back').hidden=!uploads[i];
+  pic.id=uploaded?'new':'sample';
+  pic.alt=id('after').textContent=uploaded?'V6.3 · captura selecionada':'V6.3 · escamas no Blender';
+  id('back').hidden=!uploaded;
   id('detail').href=pic.src=preview;
 }
 tabs.forEach((t,i)=>t.onclick=()=>select(i));
+id('study').onclick=()=>{study=!study;select(selected)};
 id('back').onclick=()=>{
   URL.revokeObjectURL(uploads[selected]);
   uploads[selected]=null;
@@ -85,6 +109,7 @@ id('back').onclick=()=>{
 id('file').onchange=event=>{
   const file=event.target.files[0];
   if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))return;
+  study=false;
   if(uploads[selected])URL.revokeObjectURL(uploads[selected]);
   uploads[selected]=URL.createObjectURL(file);
   event.target.value='';

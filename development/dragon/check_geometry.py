@@ -67,8 +67,26 @@ for part in spec['parts']:
         assert cursor==sec['first'] and sec['vertices']>0,(name,sec)
         key=slots[sec['slot']].split('.')[-1].rstrip("'")[3:]
         end=cursor+sec['vertices']
-        if native and key=='Nacre':
+        if native and not dz and key=='Prism':
             physical=[to_face@Vector(p) for p in coords[cursor:end]]
+            # UV0 must refer to the same horn facet even after Unreal reorders
+            # the vertices. Compare at the recovered position on each cheek.
+            mesh=objs['Cheek'].data
+            assert len(physical)==len(mesh.vertices)==5434
+            by_vertex={loop.vertex_index:uv.uv.copy() for loop,uv in zip(mesh.loops,mesh.uv_layers.active.data)}
+            tree=KDTree(len(mesh.vertices))
+            for v in mesh.vertices:tree.insert(v.co,v.index)
+            tree.balance()
+            uv_bytes=(out/('uv-'+name+'.bin')).read_bytes()
+            seen=set()
+            for idx,p in enumerate(physical,cursor):
+                _,original,delta=tree.find(p)
+                seen.add(original)
+                u,v=struct.unpack_from('<ff',uv_bytes,8*idx)
+                expected=by_vertex[original]
+                assert delta<.001 and abs(u-expected.x)<.00051 and abs(1-v-expected.y)<.00051,(name,idx,u,v,expected)
+            assert len(seen)==len(physical)
+            print(name,'crystal UVs at all cheek vertices PASS')
             print(name,'corrected rest pose (max cm)',max((p-Vector(q)).length for p,q in zip(physical,coords[cursor:end])))
             # Use the actual cooked index buffer, including the diagonal
             # chosen by Unreal. Recheck both the corners and triangle centres.

@@ -33,20 +33,20 @@ input{position:absolute;width:1px;height:1px;opacity:0}
 <p id="bench" aria-live="polite"></p>
 <section>
 <figure><figcaption>Conceito aprovado</figcaption><a class="square" id="ref" href="../concepts/D-face.png" target="_blank"><img alt="Estudo de rosto D"></a></figure>
-<figure><figcaption id="before">V5 · captura do jogo</figcaption><a class="square" id="shot" target="_blank"><img alt="Captura da V5"></a></figure>
-<figure><figcaption id="after">V6.1 · escamas isoladas no Blender</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Escamas no Blender"></a></figure>
+<figure><figcaption id="before">V6.1 · captura do jogo</figcaption><a class="square" id="shot" target="_blank"><img alt="Captura da V6.1"></a></figure>
+<figure><figcaption id="after">V6.2 · escamas no Blender</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Escamas no Blender"></a></figure>
 </section>
-<footer><div>Abra as imagens para ver os originais. A captura da V5 em três quartos aparece espelhada.<br>
-A luz do Blender difere da luz do jogo. As capturas selecionadas ficam no seu navegador.</div>
-<label>Comparar uma captura da V6.1<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label></footer>
+<footer><div>Abra as imagens para ver os originais. A vista de perfil da V6.1 aparece espelhada para acompanhar o conceito.<br>
+A prévia isolada usa luz de estúdio. As capturas selecionadas ficam no seu navegador.</div>
+<label>Comparar uma captura da V6.2<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label><button id="back" hidden>Voltar às escamas</button></footer>
 </main>
 <script>
 const id=k=>document.getElementById(k);
-const tabs=Array.from(document.querySelectorAll('button'));
+const tabs=Array.from(document.querySelectorAll('nav button'));
 const angles=[
-  ['rosto-frente',724,70,1370,'Compare a largura da mandíbula e a abertura das pálpebras. Observe se as pupilas acompanham o olhar.'],
-  ['rosto-angulo',850,190,1250,'Observe a transição das escamas para a pele e a sombra logo abaixo dos olhos.'],
-  ['perfil',654,142,1130,'Confira a linha do queixo até o pescoço, a ponta da orelha e as mechas da têmpora.']
+  ['rosto-frente',652,0,1410,'frente','Confira o detalhe magenta ao redor da pupila na sombra da franja e a simetria do azul nas duas bochechas.'],
+  ['rosto-angulo',710,265,958,'angulo','Observe o reflexo na maçã do rosto. Procure a passagem do azul intenso perto dos olhos ao ciano claro nas pontas.'],
+  ['perfil',905,300,905,'perfil','Confira se as escamas continuam azuis na sombra e se as pontas acompanham a curva da bochecha.']
 ];
 const uploads=[];
 let selected=0;
@@ -63,19 +63,25 @@ function crop(link,url,x,y,w,flip){
 function select(i){
   selected=i;
   tabs.forEach((t,k)=>t.setAttribute('aria-pressed',String(i===k)));
-  const [name,x,y,w,tip]=angles[i];
+  const [name,x,y,w,angle,tip]=angles[i];
   id('bench').textContent=tip;
   crop(id('ref'),'../concepts/D-face.png',i*724,0,724,false);
-  id('before').textContent='V5 · captura do jogo';
-  id('shot').firstElementChild.onerror=()=>id('before').textContent='V5 · captura disponível no PC de teste';
-  crop(id('shot'),'../tests/local/V5/'+name+'.jpg',x,y,w,i===1);
-  const preview=uploads[i]||'previews/nacre.png';
+  id('before').textContent='V6.1 · captura do jogo';
+  id('shot').firstElementChild.onerror=()=>id('before').textContent='V6.1 · captura disponível no PC de teste';
+  crop(id('shot'),'../tests/local/V6.1/'+name+'.jpg',x,y,w,i===2);
+  const preview=uploads[i]||`previews/prism-${angle}.png`;
   const pic=id('detail').firstElementChild;
   pic.id=uploads[i]?'new':'sample';
-  pic.alt=id('after').textContent=uploads[i]?'V6.1 · captura selecionada':'V6.1 · escamas isoladas no Blender';
+  pic.alt=id('after').textContent=uploads[i]?'V6.2 · captura selecionada':'V6.2 · escamas no Blender';
+  id('back').hidden=!uploads[i];
   id('detail').href=pic.src=preview;
 }
 tabs.forEach((t,i)=>t.onclick=()=>select(i));
+id('back').onclick=()=>{
+  URL.revokeObjectURL(uploads[selected]);
+  uploads[selected]=null;
+  select(selected);
+};
 id('file').onchange=event=>{
   const file=event.target.files[0];
   if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))return;

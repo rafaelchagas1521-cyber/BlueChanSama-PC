@@ -74,8 +74,17 @@ O traje, as botas, a cauda, os chifres e as orelhas apareceram no jogo. Seis cap
 - As 83.828 amostras de cada face incluem os dois trajes, os vértices, os meios das arestas e os centros dos triângulos do pacote. Folga medida no eixo frontal de 0,14 a 0,91 mm em Jali3 e de 0,21 a 1,11 mm em 003. Em repouso, as peças de bochecha não se atravessam, as pontas das orelhas não cruzam o cabelo e a franja deixa livres os 42 raios no espaço dos olhos. As escamas seguem apenas `Bip001-Head`. O movimento das bochechas durante um sorriso ainda pode ocultar ou afastar uma borda.
 - Os 12 arquivos instalados correspondem a `build/history/v6.1/D-Experimental.zip`. O módulo 01 manteve os mesmos hashes. O caminho, o tamanho e a data dos outros 156 arquivos permaneceram iguais. A instalação anterior da V5 está em `build/history/installed-20261220-173156-705`, e a da V6 em `build/history/installed-20261220-173610-543`. O jogo ficou fechado.
 
+## V6.2 · olhos e escamas sobre a base da EVE
+
+- Os três originais em `tests/local/V6.1` mostram boa aproximação do contorno facial e da cor dos olhos. As escamas ficam quase pretas de frente e de perfil, com reflexos verdes em três quartos. A captura de perfil aparece espelhada apenas na comparação.
+- O material dos olhos preserva o deslocamento de matiz em 0,84 e a emissão desativada. O brilho da íris passou de 5 para 6,35 e o multiplicador RGB de (1,08, 0,22, 0,98) para (1,15, 0,255, 0,98). Pupila, refração, pálpebras, cílios e texturas nativas continuam iguais.
+- As 38 escamas agora apontam para o mesmo `MI_Prism` dos chifres. Cada escama recebe uma faceta do cristal. As bordas acompanham a curvatura e a fileira inferior usa as regiões mais claras da textura. O módulo 03 contém apenas a instância do material dos olhos. As coordenadas das escamas ficam nas duas variantes do módulo 02.
+- A leitura do pacote recuperou as coordenadas de textura de todos os 5.434 vértices das bochechas por traje. No mapa BC1, as médias por faixa de cima para baixo foram `#2B40F8`, `#346CFD`, `#65B7FF` e `#91F5FF` dos dois lados. Esses valores antecedem a iluminação do jogo. O teste de contato repetiu 83.828 amostras por face em repouso e encontrou as mesmas folgas da V6.1.
+- A comparação com a V6.1 confirmou posições, índices, esqueletos e coordenadas de textura fora das bochechas idênticos. O importador refez as poses de referência e registrou avisos de normais já observados na V6.1. Todas as 9.120 faces triangulares das escamas por traje continuam presentes. Os módulos 01 e 04 conservam os arquivos exatos da V6.1. Para isso, a montagem final usou o módulo 04 da compilação anterior e repetiu `CheckFace`.
+- Os 12 arquivos instalados correspondem a `build/history/v6.2/D-Experimental.zip`. O backup da V6.1 está em `build/history/installed-20261220-180130-469`. Os outros 156 arquivos de mods conservaram caminho, tamanho e data de modificação.
+
 ## Próxima revisão visual
 
-Usar o [comparativo do rosto](models/rosto.html). No Planet Diving Suit (7th) original e primeiro penteado, comparar frente neutra, três quartos e perfil em luz difusa. Conferir a linha sob o queixo, o tamanho dos olhos e a cor das escamas. Observar as bochechas com um sorriso leve. Adiar busto e coxas até aprovar a face e manter a cauda para o fim.
+No [comparativo do rosto](models/rosto.html), conferir o reflexo das escamas em três quartos, a gradação azul de frente e de perfil e a leitura do magenta sob a franja. Repetir a luz da V6.1 para distinguir o efeito do material. Manter a prioridade no rosto e deixar a cauda para o fim.
 
 [Referência sobre instâncias de material](https://github.com/Stellar-Blade-Modding-Team/Stellar-Blade-Modding-Guide/wiki/Creating-A-Material-Instance)

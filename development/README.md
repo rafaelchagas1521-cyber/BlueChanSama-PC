@@ -4,11 +4,13 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
-## V6.1 · rosto nativo
+## V6.2 · olhos e escamas
 
-[Revisão de rosto](models/rosto.html) com o conceito aprovado, os registros da V5 e uma prévia isolada das escamas. O botão de captura permite abrir o resultado do jogo localmente para cada ângulo. A versão atual mantém as malhas de cabeça, mandíbula, olhos, pele e expressões da instalação do jogador. A cor das íris usa uma instância do material de olhos do jogo. As escamas novas seguem o osso da cabeça. O cabelo, as pontas das orelhas e os chifres foram ajustados para as dimensões da cabeça nativa.
+O [comparativo do rosto](models/rosto.html) reúne o conceito aprovado, as três capturas locais da V6.1 e as prévias das escamas da V6.2 em [frente](models/previews/prism-frente.png), [três quartos](models/previews/prism-angulo.png) e [perfil](models/previews/prism-perfil.png). Cada aba permite abrir uma captura do jogo para a nova versão. A prévia isolada foi renderizada no Blender com os mapas dos chifres.
 
-**Teste desta etapa** · Use Planet Diving Suit (7th) original e o primeiro penteado. Inicie pela Steam, abra o modo foto e oculte a interface com H. Priorize frente em repouso, rosto a 45° e perfil na altura dos olhos, em luz difusa. Um sorriso leve no lugar de uma quarta pose serve para conferir a borda das escamas. A validação visual no jogo está pendente.
+A V6.2 mantém a cabeça, a pele, a mandíbula, os cílios, os olhos e as expressões da EVE. O ajuste da íris preserva o magenta e aumenta o brilho na sombra. As 19 escamas de cada lado usam o material dos chifres. O azul cobalto abaixo dos olhos clareia até o ciano nas pontas.
+
+**Teste no jogo** · Use o Planet Diving Suit (7th) original e o primeiro penteado. No modo foto, oculte a interface com H. Compare as bochechas de frente, a 45° e de perfil sob a mesma luz da V6.1. Confira o azul na sombra, o reflexo das bordas e o detalhe da íris sob a franja. A confirmação visual no jogo está pendente.
 
 ## Arquivo da V5
 
@@ -22,18 +24,18 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 As prévias mostram a geometria em estúdio no Blender. As imagens de conceito e as capturas de jogo são referências de comparação separadas. A cena editável inclui roupa, rosto, cabelo, cauda, materiais, luzes e câmera. A pele do rosto usa a referência D. As íris, pálpebras, cílios e escamas têm geometria própria. O arquivo editável inclui as texturas do rosto, dos olhos e do tule. As mangas usam uma camada externa de tecido com bordados e um braço de pele por dentro. O estúdio aproxima a transparência com um canal alfa. No jogo, o material nativo usa opacidade conforme o ângulo de visão e um mapa de normais para o relevo da trama. Os desenhos de referência foram mantidos em [references](references).
 
-## Instalação da V6.1
+## Instalação da V6.2
 
 O tom da íris pode aparecer em outros trajes que usam o mesmo material. O traje controla as escamas e o penteado controla os chifres e as extensões das orelhas.
 
 | Módulo | Conteúdo |
 | --- | --- |
 | 01 Materials | Instâncias e texturas comuns preservadas da V5. |
-| 02 Outfit | Duas variantes do traje com escamas ligadas à cabeça e o topo interno do pescoço recolhido sob a gola. |
-| 03 Face | Cor dos olhos, material e mapas das escamas. |
+| 02 Outfit | Duas variantes do traje com as escamas ligadas à cabeça. A textura usa as mesmas facetas azuis dos chifres. |
+| 03 Face | Ajuste do tom e do brilho da íris original. |
 | 04 Hair | Penteado, chifres e pontas das orelhas. |
 
-Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. O módulo 02 precisa de 01 e 03. Mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
+Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. Os módulos 02 e 04 usam o material de cristal do módulo 01. Mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
 
 | Objetivo | Comando no PowerShell, na raiz do projeto |
 | --- | --- |
@@ -46,7 +48,7 @@ O script interrompe a troca se encontrar conteúdo estranho na pasta da instala�
 
 ## Reproduzir a compilação
 
-Ambiente usado no Windows com PowerShell 7, Python 3, Blender 5.2, Unreal Engine 4.26.2, ferramentas C++ MSVC v142, SDK do Windows 10, Git e .NET SDK 10. A variável de caminho para a Unreal tem valor padrão `C:\GameDev\Unreal\UE_4.26`. O jogo fica em `C:\GameDev\SteamLibrary\steamapps\common\StellarBlade`. Os parâmetros `-Game`, `-Blender` e `-Engine` permitem definir outros caminhos no script principal.
+Ambiente usado no Windows com PowerShell 7, Python 3 com Pillow para leitura da textura BC1, Blender 5.2, Unreal Engine 4.26.2, ferramentas C++ MSVC v142, SDK do Windows 10, Git e .NET SDK 10. A variável de caminho para a Unreal tem valor padrão `C:\GameDev\Unreal\UE_4.26`. O jogo fica em `C:\GameDev\SteamLibrary\steamapps\common\StellarBlade`. Os parâmetros `-Game`, `-Blender` e `-Engine` permitem definir outros caminhos no script principal.
 
 ```powershell
 ./tools/setup.ps1 -PortableSdk
@@ -57,7 +59,9 @@ Ambiente usado no Windows com PowerShell 7, Python 3, Blender 5.2, Unreal Engine
 
 Omitir `-PortableSdk` usa um SDK já disponível. A primeira compilação restaura CUE4Parse via NuGet. A compatibilidade depende do mapeamento da versão instalada. Guarde alterações manuais fora de `build`, pois a geração substitui as saídas anteriores.
 
-A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.1. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
+A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.2. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
+
+Após a montagem, `dragon/preview_scales.py` pode ser executado no Blender em modo de fundo. Ele lê os mapas de `build/dragon/surfaces` e grava três vistas em `build/face6`. A validação do pacote lê separadamente a textura comprimida e as coordenadas de cada escama diretamente dos arquivos compilados. O resultado mede cor antes da iluminação.
 
 A cena local `build/face6/D-attachments.blend` contém as peças próprias e deixa livre a área da cabeça. A face original aparece no jogo. A compilação usa os diretórios `build/NativeFace` e `build/FaceStage`. O instalador anterior permanece compatível com a estrutura de 12 arquivos.
 

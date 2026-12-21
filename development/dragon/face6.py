@@ -6,27 +6,43 @@ from geometry import *
 
 work=root/'build/face6'
 work.mkdir(exist_ok=True)
-nacre=material('Nacre',(.15,.43,.77),.34,.16)
 
-# Center, half width, length, lean, atlas column. The tips follow the
-# cheekbone. The lower two rows taper into shell instead of black stamps.
+# Center, half width, length and lean in cm. Keep the V6.1 fit on both cheeks.
 plates=[
-    (4.14,155.09,.112,.62,.087,3),(4.56,155.42,.122,.667,.108,3),
-    (4.24,155.63,.196,.92,.16,3),(4.695,155.94,.174,.89,.13,3),
-    (4.047,156.26,.251,.969,.161,3),(4.494,156.447,.221,1.014,.147,3),
-    (4.894,156.676,.19,.931,.126,3),
-    (3.868,156.906,.291,.887,.202,1),(4.32,157.075,.264,.913,.157,0),
-    (4.74,157.177,.216,.828,.148,1),(5.082,157.396,.163,.781,.108,3),
-    (3.474,157.185,.264,.642,.201,2),(3.942,157.465,.291,.734,.18,0),
-    (4.403,157.554,.253,.762,.171,0),(4.804,157.742,.206,.721,.127,1),
-    (5.127,157.945,.154,.62,.115,0),
-    (4.088,157.947,.196,.515,.121,1),(4.464,158.068,.191,.518,.119,2),
-    (4.808,158.245,.14,.431,.105,1)]
+    (4.14,155.09,.112,.62,.087),(4.56,155.42,.122,.667,.108),
+    (4.24,155.63,.196,.92,.16),(4.695,155.94,.174,.89,.13),
+    (4.047,156.26,.251,.969,.161),(4.494,156.447,.221,1.014,.147),
+    (4.894,156.676,.19,.931,.126),
+    (3.868,156.906,.291,.887,.202),(4.32,157.075,.264,.913,.157),
+    (4.74,157.177,.216,.828,.148),(5.082,157.396,.163,.781,.108),
+    (3.474,157.185,.264,.642,.201),(3.942,157.465,.291,.734,.18),
+    (4.403,157.554,.253,.762,.171),(4.804,157.742,.206,.721,.127),
+    (5.127,157.945,.154,.62,.115),
+    (4.088,157.947,.196,.515,.121),(4.464,158.068,.191,.518,.119),
+    (4.808,158.245,.14,.431,.105)]
+
+# One existing horn facet per scale, from the clear base to the
+# cobalt apex. The cheek pieces are numbered from bottom to top.
+facets=[(6,3),(6,4),(6,3),(6,4), (5,4),(5,4),(5,3),
+       (5,5),(4,3),(4,4),(4,3), (4,4),(4,3),(4,2),(3,4),
+       (3,3),(3,5),(3,4),(2,3)]
+
+assert len(facets)==len(plates)
+
+def crystal_uv(i,t,f):
+    row,col=facets[i]
+    # Follow the six edges of a single T_Prism_A crystal. Catch the
+    # fine bright seam on the edge rather than across the scale.
+    dy=(.5-t)*1.386
+    half=min(.517,(.704-abs(dy))/.75)
+    u=(col+.5-.5*(row%2)+f*half)/8
+    v=(row+.5+dy)/7.38
+    return u,1-v  # Blender's V axis is opposite to the cooked UV channel.
 
 def face_scales(contact):
     group('Cheek','head')
     for s in (-1,1):
-        for i,(cx,cz,w,h,lean,k) in enumerate(plates):
+        for i,(cx,cz,w,h,lean) in enumerate(plates):
             rows=[];uv=[]
             for j in range(13):
                 t=j/12
@@ -45,9 +61,9 @@ def face_scales(contact):
                     lip=.016+.047*(1-t)+.026*sin(pi*t)**.72*(1-.91*abs(f)**2.74)
                     lip+=.011*(i/18)+.01*sin(i*2.41)**2
                     row.append(V((s*x,y-lip,z)))
-                    coords.append(((k+.5+.426*f)/4,.064+.872*t))
+                    coords.append(crystal_uv(i,t,f))
                 rows.append(row);uv.append(coords)
-            grid(rows,nacre,loop=False,uv=uv,reverse=s<0)
+            grid(rows,prism,loop=False,uv=uv,reverse=s<0)
 
 def conform(contact):
     shifts=json.loads((work/'offsets.json').read_text())

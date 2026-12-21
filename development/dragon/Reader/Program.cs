@@ -4,6 +4,7 @@ using Newtonsoft.Json.Linq;
 using CUE4Parse.FileProvider;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
+using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.MappingsProvider.Usmap;
 
 if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "test-face" or "test-fit" or "native"))
@@ -19,15 +20,43 @@ var paks = Path.Combine(build ? Path.Combine(root, native ? "build/FaceStage/Win
                         "SB/Content/Paks");
 var map = Directory.GetFiles(Path.Combine(local, "Stellar-Blade-Modding-Guide"),
                              "*.usmap", SearchOption.AllDirectories).Single();
-var provider = new DefaultFileProvider(paks, SearchOption.TopDirectoryOnly,
-    new VersionContainer(EGame.GAME_UE4_26), StringComparer.OrdinalIgnoreCase);
-provider.Initialize();
-provider.Mount();
-provider.MappingsContainer = new FileUsmapTypeMappingsProvider(map);
+DefaultFileProvider OpenPaks(string folder)
+{
+    var files = new DefaultFileProvider(folder, SearchOption.TopDirectoryOnly,
+        new VersionContainer(EGame.GAME_UE4_26), StringComparer.OrdinalIgnoreCase);
+    files.Initialize();
+    files.Mount();
+    files.MappingsContainer = new FileUsmapTypeMappingsProvider(map);
+    return files;
+}
+using var provider = OpenPaks(paks);
 
 if(args[0]=="fit-face"){Face.Fit(provider,work);return;}
 if(args[0] is "test-face" or "test-fit"){Face.Test(provider,work,args[0]=="test-face");return;}
-if(native)local=work;
+if(native)
+{
+    local=work;
+    // 8241 lives in the shared build. The same named materials in the face
+    // editor project are empty stand-ins and must never drive a colour test.
+    using var shared = OpenPaks(Path.Combine(root,"build/DragonStage/WindowsNoEditor/SB/Content/Paks"));
+    const string prefix="SB/Content/DragonD/";
+    foreach(var id in new[]{"MI_Prism","T_Prism_A","T_Prism_M","T_Prism_N","T_Zero"})
+    {
+        if(shared.Files[prefix+id+".uasset"] is not FIoStoreEntry entry ||
+           !entry.Vfs.Name.StartsWith("pakchunk8241-"))throw new InvalidDataException(id);
+    }
+    var material=shared.LoadPackage(prefix+"MI_Prism.uasset").GetExports()
+        .Single(obj=>obj.GetType().Name=="UMaterialInstanceConstant");
+    var info=JToken.Parse(JsonConvert.SerializeObject(material))["Properties"];
+    var tex=shared.LoadPackage(prefix+"T_Prism_A.uasset").GetExports().OfType<UTexture2D>().Single();
+    var mip=tex.GetFirstMip() ?? throw new InvalidDataException("Missing crystal colour");
+    var pixels=mip.BulkData?.Data ?? throw new InvalidDataException("Empty crystal mip");
+    File.WriteAllBytes(Path.Combine(work,"prism.bin"),pixels);
+    File.WriteAllText(Path.Combine(work,"prism.json"),JsonConvert.SerializeObject(new {
+        material=info, format=tex.Format.ToString(), tex.SRGB, mip.SizeX, mip.SizeY
+    }));
+    Console.WriteLine($"Shared crystal {tex.Format} {mip.SizeX}x{mip.SizeY}, sRGB={tex.SRGB}, {pixels.Length} bytes");
+}
 if(build)
 {
     var files = provider.Files.Values.OfType<FIoStoreEntry>()
@@ -76,6 +105,14 @@ foreach (var target in targets)
         var vertices = lod.bUseFullPrecisionUVs
             ? lod.VertsFloat.Select(v => v.Pos)
             : lod.VertsHalf.Select(v => v.Pos);
+        if(native)
+        {
+            var uvs = lod.bUseFullPrecisionUVs
+                ? lod.VertsFloat.Select(v => v.UVs[0])
+                : lod.VertsHalf.Select(v => v.UVs[0]);
+            using var sw = new BinaryWriter(File.Create(Path.Combine(local, $"uv-{id}.bin")));
+            foreach(var uv in uvs) { sw.Write(uv.U); sw.Write(uv.V); }
+        }
         using var writer = new BinaryWriter(File.Create(Path.Combine(local, $"positions-{id}.bin")));
         foreach (var v in vertices) { writer.Write(v.X); writer.Write(v.Y); writer.Write(v.Z); }
     }

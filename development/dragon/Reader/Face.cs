@@ -80,7 +80,7 @@ static class Face
         if(spread>.08 || adjust.Max(x=>Abs(x))>1.5)throw new InvalidDataException($"Unexpected fit {spread}, {adjust.Min()}..{adjust.Max()}");
         Console.WriteLine($"Fitting {points.Length} D points. Difference between neutral variants {spread:F5} cm");
         File.WriteAllText(Path.Combine(work,"offsets.json"),JsonConvert.SerializeObject(adjust));
-        Nacre.Draw(Path.Combine(work,"surfaces"));
+        Console.WriteLine($"Stock IrisBrightness {eyes[0]["IrisBrightness"]}");
     }
     public static void Test(DefaultFileProvider game,string work, bool packaged)
     {

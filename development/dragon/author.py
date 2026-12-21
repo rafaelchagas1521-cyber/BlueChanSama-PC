@@ -184,7 +184,7 @@ if native_face:
     # needed by the importer. Place all editor stand-ins in the excluded 8240.
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
     mats={}
-    for name in sorted({m for part in spec['parts'] for m in part['triangles']} - {'Nacre'}):
+    for name in sorted({m for part in spec['parts'] for m in part['triangles']}):
         mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         ed.set_material_instance_parent(mi,dummy)
         ed.update_material_instance(mi)
@@ -196,17 +196,15 @@ if native_face:
     # Both stock instances use the same iris, normals, optics and pupil.
     # The sibling has its own precompiled eye shader, so no parent cycle.
     eyes=material_instance(eye,eye+'_Cin',{
-        'IrisHueShift':.84,'IrisHueTint':(1.08,.22,.98,1.),
+        'IrisHueShift':.84,'IrisHueTint':(1.15,.255,.98,1.),'IrisBrightness':6.35,
         'SecondaryEnvBalance':(.126,.126,.13,1.),'EyeGlowColor':(0.,0.,0.,1.),
         'SpecularityIris':0.,'SpecularityScelera':0.,'ShadowRadius':.23})
-    mats['Nacre']=material_instance(dst+'/MI_Nacre',pc+'CH_P_EVE_09/Materials/MI_CH_P_EVE_09_Suit',{
-        'Basecolor':'T_Nacre_A','Baked NormalMap':'T_Nacre_N','ORM':'T_Nacre_M','Mask':'T_Clear_M',
-        'Pattern01_NormalIntensity':0.,'Pattern01_BasecolorIntensity':0.,'HDR_Intensity':0.})
+    # Cheek and Crystal both resolve to the existing MI_Prism in 8241.
     objects=[model(part) for part in spec['parts']]
     assert len(objects)==3
     label(8240,'EditorReferences',list(parents.values())+shared_proxies)
     label(8242,'Outfit',objects[:2])
-    label(8243,'Face',[eyes,mats['Nacre']]+list(textures.values()))
+    label(8243,'Face',[eyes])
     label(8244,'Hair',objects[2:])
     (work/'instances.json').write_text(json.dumps(links,indent=2))
 else:

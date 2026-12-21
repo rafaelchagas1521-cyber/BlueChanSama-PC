@@ -38,7 +38,7 @@ def face_scales(contact):
                     y=-8.03+.793*d+.327*d*d+.175*(z-156.96)**2-.17*d*(z-156.96)
                     contact.append([s*x,y,z])
 
-from ears67 import attach_ear
+from ears68 import attach_ear
 
 def frame():
     import head
@@ -140,6 +140,10 @@ def assemble():
             v.co.y=(y-.42)*(1-.52*t)+.42-.58*t
             v.co.z-=max(z-150,0)*.677
     torso.update()
+    study='--study-body' in sys.argv
+    if study:
+        import body68
+        body68.apply(objects)
     b.context.preferences.filepaths.save_version=0
     b.ops.wm.save_as_mainfile(filepath=str(work/'D-attachments.blend'))
     outfit=body_names
@@ -148,7 +152,7 @@ def assemble():
     parts=[binding.export(objects,name,outfit) for name in [body,body+'_NoHair']]
     transform=head_space()
     parts.append(binding.export(objects,'EVE_HR_01',hair,hair_space=transform))
-    spec=dict(parts=parts,bundles=bundles,outfit=outfit,hair=hair,hair_space=[list(row) for row in transform])
+    spec=dict(body_study=study,parts=parts,bundles=bundles,outfit=outfit,hair=hair,hair_space=[list(row) for row in transform])
     (work/'exports.json').write_text(json.dumps(spec,indent=2))
 
 if __name__=='__main__':

@@ -193,7 +193,15 @@ static partial class Skin
                 }
             }
             double powder=BrowShade(w,y+.5);
-            r-=7.2*powder;g-=6.8*powder;b-=4.8*powder;
+            r-=46*powder;g-=38*powder;b-=23*powder;
+            // A faint rose transition on the high cheek. Leave the eye
+            // margins, scales, nose and lower face untouched.
+            if(w>114 && w<292 && y>830 && y<1052){
+                double flush=Bell((w-229)/69)*Bell((y-921+.18*(w-200))/58)
+                            *Ease((w-114)/46)*Ease((292-w)/32)
+                            *Ease((y-830)/36)*Ease((1052-y)/49);
+                r+=2.5*flush;g-=4.6*flush;b-=1.1*flush;
+            }
             if(w<193 && y>=1150 && y<1376){
                 var (mask,bottom,light)=Lip(w,y+.5);
                 double a=mask*(.87+.13*Ease((red-green-34)/40));

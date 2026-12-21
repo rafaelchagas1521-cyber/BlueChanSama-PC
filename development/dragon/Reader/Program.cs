@@ -7,18 +7,20 @@ using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.MappingsProvider.Usmap;
 
-if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "native" or "motion" or "noble-rig" or "noble"))
-    throw new ArgumentException("Expected source|build|maps|fit-face|native|motion|noble-rig|noble, project directory and game path");
+if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "native" or "motion" or "noble-rig" or "noble" or "a2-rig" or "a2"))
+    throw new ArgumentException("Expected source|build|maps|fit-face|native|motion|noble-rig|noble|a2-rig|a2, project directory and game path");
 var motion=args[0]=="motion";
 var native = args[0]=="native" || motion;
 var noble=args[0] is "noble-rig" or "noble";
-var build = args[0]=="build" || native || args[0]=="noble";
+var a2=args[0] is "a2-rig" or "a2";
+var hairAddon=noble || a2;
+var build = args[0]=="build" || native || args[0]=="noble" || args[0]=="a2";
 var root = Path.GetFullPath(args[1]);
 if (args[0]=="maps") { Surfaces.Build(root); return; }
 if (args[0]=="source") Surfaces.PreviewMaps(root);
 var local = Path.Combine(root, ".local");
-var work = Path.Combine(root,noble?"build/Noble67":motion?"build/Motion65/face6":"build/face6");
-var paks = Path.Combine(build ? Path.Combine(root, noble ? "build/Noble67/Stage/WindowsNoEditor" : motion ? "build/Motion65/Stage/WindowsNoEditor" : native ? "build/FaceStage/WindowsNoEditor" : "build/DragonStage/WindowsNoEditor") : args[2],
+var work = Path.Combine(root,a2?"build/A268":noble?"build/Noble67":motion?"build/Motion65/face6":"build/face6");
+var paks = Path.Combine(build ? Path.Combine(root, a2 ? "build/A268/Stage/WindowsNoEditor" : noble ? "build/Noble67/Stage/WindowsNoEditor" : motion ? "build/Motion65/Stage/WindowsNoEditor" : native ? "build/FaceStage/WindowsNoEditor" : "build/DragonStage/WindowsNoEditor") : args[2],
                         "SB/Content/Paks");
 var map = Directory.GetFiles(Path.Combine(local, "Stellar-Blade-Modding-Guide"),
                              "*.usmap", SearchOption.AllDirectories).Single();
@@ -33,10 +35,11 @@ DefaultFileProvider OpenPaks(string folder)
 }
 using var provider = OpenPaks(paks);
 
-if(noble){
+if(hairAddon){
     local=work;
     Directory.CreateDirectory(work);
-    if(!build)Noble.CheckDriver(provider,work);
+    if(!build && noble)Noble.CheckDriver(provider,work);
+    if(!build && a2)A2.CheckDriver(provider,work);
 }
 if(args[0]=="fit-face"){Face.Fit(provider,work);return;}
 if(native)
@@ -82,10 +85,11 @@ string[] targets = [
     "00_HR/EVE_HR_01/EVE_HR_01"
 ];
 if(noble)targets=[Noble.Id];
+if(a2)targets=[A2.Id];
 foreach (var target in targets)
 {
     if(native && target.Contains("CH_P_EVE_Head/")) continue;
-    var path = noble ? Noble.PathName : $"SB/Content/Art/Character/PC/{target}.uasset";
+    var path = a2 ? A2.PathName : noble ? Noble.PathName : $"SB/Content/Art/Character/PC/{target}.uasset";
     var mesh = provider.LoadPackage(path).GetExports().OfType<USkeletalMesh>().Single();
     string id = Path.GetFileName(target);
     if (mesh.Name != id) throw new InvalidDataException(path);
@@ -100,7 +104,7 @@ foreach (var target in targets)
             index = section.BaseIndex,
             first = section.BaseVertexIndex,
             vertices = section.NumVertices,
-            bones = native || noble ? section.BoneMap.Select(i=>mesh.ReferenceSkeleton.FinalRefBoneInfo[i].Name.ToString()).ToArray() : null
+            bones = native || hairAddon ? section.BoneMap.Select(i=>mesh.ReferenceSkeleton.FinalRefBoneInfo[i].Name.ToString()).ToArray() : null
         });
         File.WriteAllText(Path.Combine(local,$"sections-{id}.json"),JsonConvert.SerializeObject(sections));
         var indices = mesh.LODModels![0].Indices?.Buffer ?? throw new InvalidDataException(id + " has no indices");
@@ -110,7 +114,7 @@ foreach (var target in targets)
         var vertices = lod.bUseFullPrecisionUVs
             ? lod.VertsFloat.Select(v => v.Pos)
             : lod.VertsHalf.Select(v => v.Pos);
-        if(native || noble)
+        if(native || hairAddon)
         {
             var uvs = lod.bUseFullPrecisionUVs
                 ? lod.VertsFloat.Select(v => v.UVs[0])
@@ -118,7 +122,7 @@ foreach (var target in targets)
             using var sw = new BinaryWriter(File.Create(Path.Combine(local, $"uv-{id}.bin")));
             foreach(var uv in uvs) { sw.Write(uv.U); sw.Write(uv.V); }
         }
-        if(noble || (motion && id=="EVE_HR_01"))
+        if(hairAddon || (motion && id=="EVE_HR_01"))
         {
             using var sw = new BinaryWriter(File.Create(Path.Combine(local,"weights.bin")));
             int mobile=0;
@@ -131,13 +135,13 @@ foreach (var target in targets)
                     int w=inf.BoneWeight[k];
                     if(w==0)continue;
                     var bone=section.BoneMap[inf.BoneIndex[k]];
-                    if(bone>(noble?224:20))throw new InvalidDataException("Invalid hair bone");
+                    if(bone>(a2?143:noble?224:20))throw new InvalidDataException("Invalid hair bone");
                     sw.Write((byte)bone);sw.Write((byte)w);
                     total+=w;count++;
                 }
                 if(total!=255 || count>4)throw new InvalidDataException($"Invalid hair weights {total}/{count}");
                 for(int k=count;k<4;k++)sw.Write((ushort)0);
-                if(count>1 || (noble && section.BoneMap[inf.BoneIndex[0]]!=0))mobile++;
+                if(count>1 || (hairAddon && section.BoneMap[inf.BoneIndex[0]]!=0))mobile++;
             }
             Console.WriteLine($"{mobile} mobile vertices in the optional hair");
         }

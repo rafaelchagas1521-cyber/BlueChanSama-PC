@@ -150,8 +150,19 @@ No primeiro teste no jogo, o cabelo deixou de atravessar o corpo, mas fez uma do
 
 A instalação usou `release.ps1 Update -NativeFace -Motion -HeadOnly` e `install_noble.ps1 -Update`. Os 15 arquivos conferem com os registros de `build/history/v6.7-motion` e `build/history/v6.7-noble`. O primeiro conjunto anterior está em `build/history/installed-20261221-105457-686` e o adicional anterior em `build/history/noble-20261221-105458-603/previous`. Para restaurar o teste anterior, com o jogo fechado, guarde as duas pastas ativas fora de Paks e copie as anteriores para `DragonD_Experimental` e `DragonD_Noble_Experimental`, respectivamente.
 
+## V6.8 · preparação isolada para o jogo
+
+As vistas da V6.7 estão em `tests/local/V6.7/teste`. Os 15 arquivos anteriores foram conferidos por SHA-256 e preservados em `build/history/v6.7-preserved` antes de montar o kit. A preparação e o ensaio de troca mantiveram a V6.7 ativa.
+
+- **Corpo**. O módulo 02 recebeu o estudo de proporção do traje. Na seção a 116 cm, a largura do espartilho passou de 23,27 para 21,15 cm. A 80 cm, as coxas juntas passaram de 39,91 para 36,32 cm. As medidas são larguras de seção. O corpo e o vestido mudam juntos. Cauda, botas, mãos e junção do pescoço foram preservados.
+- **Pele e expressão**. O módulo 03 usa dois grupos de fios afinados e um fundo violeta sob o arco, com leve rubor nas maçãs. Dos 13 mapas de autoria, mudaram a máscara das sobrancelhas e o albedo da cabeça. A diferença do albedo ficou restrita às duas regiões de trabalho. O relevo, o batom e o queixo continuam iguais aos da V6.7.
+- **Orelhas**. A nova forma nos três penteados alonga a ponta em 1,74 cm de cada lado e acentua a linha do rebordo e a dobra interna. O comparativo do Blender mantém câmera e luz para as duas versões.
+- **Cabelo**. O módulo 05 conserva a distribuição do Noble. O 06 utiliza o espaço `EVE_HR_Nier_03` e o controlador da instalação local. A leitura confirmou 144 ossos, 20 controles, seis cadeias longas e duas ramificações. O penteado da D usa 1.083 mechas traseiras nos dois espaços. A variante nova distribui o movimento dos dez níveis de cada cadeia por todo o comprimento, deixa a nuca acompanhar o giro mais cedo e reserva folga para a cauda. O pacote contém só a malha da D nesse espaço. O controlador e o arquivo `_Cloth` continuam no jogo.
+- **Validação**. Em 60 poses de giro, a média das medianas de deslocamento nas pontas foi de 59,38 mm no Noble e 73,90 mm no A2. O A2 passou pela pose neutra, seis inclinações, dois impulsos e o ciclo de giro sobre os dois corpos. A verificação de contato considera a roupa, as orelhas e a cauda nas poses avaliadas. O movimento real depende da simulação do jogo.
+- **Troca**. Em uma instalação simulada, o menu passou pelas trocas independentes, ativação completa e retorno ao conjunto original. Uma pasta de teste com arquivo inesperado bloqueou a troca. Os arquivos de jogo e capturas ficam locais.
+
 ## Próxima revisão visual
 
-No salão, selecionar **Noble Elegance**. Observar a cobertura sobre a orelha no sol e na sombra. Correr de perfil, frear e virar para conferir a curva da nuca e a separação das pontas. Verificar a gola e a base da cauda. Testar as expressões em diálogo e em repouso.
+Comparar Noble e A2 na mesma corrida, frear e virar de perfil. Conferir o encontro da camada interna com a cauda e se as pontas dobram em conjunto. Verificar axilas, mangas, saia e cintura do módulo 02. Observar a curva das sobrancelhas em diálogo e a visibilidade do rebordo de frente e em três quartos.
 
 [Referência sobre instâncias de material](https://github.com/Stellar-Blade-Modding-Team/Stellar-Blade-Modding-Guide/wiki/Creating-A-Material-Instance)

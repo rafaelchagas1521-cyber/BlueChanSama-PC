@@ -1,4 +1,4 @@
-param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace,[switch]$Motion,[switch]$Noble)
+param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace,[switch]$Motion,[switch]$Noble,[switch]$A2)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 # UE 4.26 reimport can reuse an old slot when the FBX material list changes.
@@ -18,6 +18,11 @@ if($Noble){
     if($NativeFace -or $Motion){throw 'Noble is a standalone hair build'}
     $work="$root\build\Noble67\Project"
     $archive="$root\build\Noble67\Stage"
+}
+if($A2){
+    if($NativeFace -or $Motion -or $Noble){throw 'A2 is a standalone hair build'}
+    $work="$root\build\A268\Project"
+    $archive="$root\build\A268\Stage"
 }
 $lastImport=Join-Path $work 'LastImport.txt'
 if ($Mode -ne 'Cook') {

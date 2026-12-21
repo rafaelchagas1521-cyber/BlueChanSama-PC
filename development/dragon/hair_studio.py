@@ -5,8 +5,9 @@ from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 out=Path(__file__).resolve().parents[1]/'build/face6'
-noble='--noble' in sys.argv
-target=out.parent/'Noble67' if noble else out
+a2='--a2' in sys.argv
+addon=a2 or '--noble' in sys.argv
+target=out.parent/('A268' if a2 else 'Noble67') if addon else out
 b.ops.wm.open_mainfile(filepath=str(target/'D-attachments.blend'))
 sc=b.context.scene
 o=b.data.objects['Hair']
@@ -19,7 +20,7 @@ for s in (-1,1):
         for z in (158.97,159.24,159.63):
             assert hair.ray_cast((s*x,-8.12,z),(0,-1,0))[0] is None,(s,x,z)
 sc.render.engine='CYCLES'
-sc.cycles.samples=8 if noble else 16
+sc.cycles.samples=8 if addon else 16
 sc.cycles.max_bounces=2
 sc.cycles.transparent_max_bounces=16
 sc.cycles.use_denoising=True
@@ -30,6 +31,7 @@ sc.render.image_settings.file_format='PNG'
 image=b.data.images.load(str(out/'surfaces/T_Fibre_M.tga'))
 image.colorspace_settings.name='Non-Color'
 image.alpha_mode='CHANNEL_PACKED'
+image.pack()
 for mat in o.data.materials:
     color=tuple(mat.diffuse_color)
     if not mat.node_tree:mat.use_nodes=True
@@ -73,7 +75,7 @@ for loc,power,c,size in [((-24,-36,191),18700,(1,.83,.83),21),((25,-9,170),10290
 b.ops.object.camera_add()
 cam=sc.camera=b.context.object
 cam.data.type='ORTHO'
-if noble:
+if addon:
     import numpy as np
     from mathutils.kdtree import KDTree
     neutral=np.load(target/'pose-0.npy')

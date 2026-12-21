@@ -10,8 +10,9 @@ root=Path(__file__).resolve().parents[1]
 native='--native' in sys.argv
 motion='--motion' in sys.argv
 noble='--noble' in sys.argv
-if noble:assert native and not motion
-out=root/('build/Noble67' if noble else 'build/Motion65/face6' if motion else 'build/face6' if native else 'build/dragon')
+a2='--a2' in sys.argv
+if noble or a2:assert native and not motion and not (noble and a2)
+out=root/('build/A268' if a2 else 'build/Noble67' if noble else 'build/Motion65/face6' if motion else 'build/face6' if native else 'build/dragon')
 b.ops.wm.open_mainfile(filepath=str(out/('D-attachments.blend' if native else 'D-rig.blend')))
 sc=b.context.scene
 sc.frame_set(1)
@@ -28,7 +29,7 @@ def distances(samples,target):
 results={}
 for part in spec['parts']:
     name=part['name']
-    if native:names=spec['hair'] if name in ('EVE_HR_01','EVE_HR_Nikke_02') else spec['outfit']
+    if native:names=spec['hair'] if name in ('EVE_HR_01','EVE_HR_Nikke_02','EVE_HR_Nier_03') else spec['outfit']
     elif name.startswith('EVE_HR'):names=['Hair']
     elif 'Face' in name:names=['Visage','Crystal']
     else:names=[k for k in objs if k not in ['Hair','Visage','Crystal']]
@@ -42,7 +43,7 @@ for part in spec['parts']:
             source[mesh.materials[slot].name].extend(mesh.vertices[i].co.copy() for i in indices)
     local=out if native else root/'.local'
     data=(local/('positions-'+name+'.bin')).read_bytes()
-    dz=151.77 if name in ('EVE_HR_01','EVE_HR_Nikke_02') else 0
+    dz=151.77 if name in ('EVE_HR_01','EVE_HR_Nikke_02','EVE_HR_Nier_03') else 0
     sign=1 if dz else -1
     if native and dz:
         inverse=Matrix(spec['hair_space']).inverted()
@@ -98,11 +99,16 @@ if native:
     names=spec['outfit']
     with b.data.libraries.load(str(root/'models/D-sculpt.blend'),link=False) as (src,dst):
         dst.objects=list(names)
+    study=spec.get('body_study',False)
+    if study:
+        sys.path.insert(0,str(root/'dragon'))
+        import body68
+        body68.validate(objs,dict(zip(names,dst.objects)))
     for name,reference in zip(names,dst.objects):
         a=reference.data
         c=objs[name].data
         assert (len(a.vertices),len(a.polygons),len(a.loops))==(len(c.vertices),len(c.polygons),len(c.loops))
-        assert all(p.co==q.co for p,q in zip(a.vertices,c.vertices) if name!='Torso' or p.co.z<=147.1),name
+        if not study:assert all(p.co==q.co for p,q in zip(a.vertices,c.vertices) if name!='Torso' or p.co.z<=147.1),name
         assert all(p.uv==q.uv for p,q in zip(a.uv_layers.active.data,c.uv_layers.active.data)),name
         for source,target,field in [(a.loops,c.loops,'vertex_index'),(a.polygons,c.polygons,'material_index')]:
             l=array('i',[0])*len(source)
@@ -110,7 +116,7 @@ if native:
             source.foreach_get(field,l)
             target.foreach_get(field,r)
             assert l==r,(name,field)
-    print('V5 outfit, tail and body below neck unchanged PASS')
+    if not study:print('V5 outfit, tail and body below neck unchanged PASS')
 else:
     before=sample()
     sc.frame_set(2)

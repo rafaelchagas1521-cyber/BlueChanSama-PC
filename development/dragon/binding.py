@@ -123,7 +123,7 @@ def export(objects,target,names,hair_space=None,hair_weights=None,rig_dir=local)
     info,world,_=skeleton(target,rig_dir)
     reflect=Matrix.Diagonal((1,-1,1,1))
     orient=Matrix.Rotation(pi/2,4,'Z')
-    is_hair=target in ('EVE_HR_01','EVE_HR_Nikke_02')
+    is_hair=target in ('EVE_HR_01','EVE_HR_Nikke_02','EVE_HR_Nier_03')
     b.ops.object.select_all(action='DESELECT')
     b.ops.object.armature_add(enter_editmode=True)
     rig=b.context.object

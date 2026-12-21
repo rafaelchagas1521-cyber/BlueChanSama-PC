@@ -9,15 +9,16 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from landmarks import root, skeleton
-out=root/'build/Noble67'
-rig='EVE_HR_Nikke_02'
+a2='--a2' in sys.argv
+out=root/('build/A268' if a2 else 'build/Noble67')
+rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 def read(name):return json.loads((out/(name+'.json')).read_text())
 spec=read('exports')
 meta=read('export-'+rig)
 driver=read('rig')
 bones,rest,_=skeleton(rig,out)
 cooked,pose,_=skeleton('export-'+rig,out)
-assert len(bones)==len(cooked)==225
+assert len(bones)==len(cooked)==(144 if a2 else 225)
 assert all((a['name'],a['parent'])==(c['name'],c['parent']) for a,c in zip(bones,cooked))
 err=float(np.abs(np.array(rest)-np.array(pose)).max())
 print('Bind error',err)
@@ -25,7 +26,7 @@ assert err<.002
 assert meta['skeleton']==read(rig)['skeleton']
 part=spec['parts'][0]
 files=read('cooked-materials')['files']
-assert [f for f,c in files.items() if c=='pakchunk8245']==[part['path'].replace('/Game/','SB/Content/')+'.uasset']
+assert [f for f,c in files.items() if c==('pakchunk8246' if a2 else 'pakchunk8245')]==[part['path'].replace('/Game/','SB/Content/')+'.uasset']
 shared=json.loads((root/'.local/cooked-materials.json').read_text())['files']
 hair=json.loads((root/'build/face6/cooked-materials.json').read_text())['files']
 for material in part['triangles']:
@@ -46,13 +47,14 @@ weights=skin[:,:,1]/255
 assert np.allclose(weights.sum(axis=1),1.) and joint.max()<len(bones)
 names=[n['name'] for n in bones]
 assert names[0]=='Root'
-long=np.array([n.startswith('Ab_LongHair') for n in names])
+prefix="Ab-Long-" if a2 else "Ab_LongHair"
+long=np.array([n.startswith(prefix) for n in names])
 rear=(weights*long[joint]).sum(axis=1)
 fixed=(weights*(joint==0)).sum(axis=1)
 z=xyz[:,2]
 used={names[i] for i in np.unique(joint) if i}
-assert {n[:-2]+'01' for n in used if n.startswith('Ab_LongHair')}==set(driver['chains'])
-assert all(n[:-2]+'01' in driver['drivers'] for n in used)
+assert {n[:-2]+'01' for n in used if n.startswith(prefix)}==set(driver['chains']+driver.get('branches',[]))
+assert all(n[:-2]+'01' in driver['drivers']+driver.get('branches',[]) for n in used)
 print('Range',xyz.min(axis=0),xyz.max(axis=0),'rear',np.count_nonzero(rear),'rigid below shoulders',np.count_nonzero((z<130)&(rear<.999)))
 front=(fixed<1)&(rear==0)
 print('Front',np.count_nonzero(front),xyz[front].min(axis=0),xyz[front].max(axis=0))
@@ -102,6 +104,8 @@ def test(axis,degrees,frame=None,run=False):
         if long[k]:
             # Stagger the bends across the width and down the chains.
             depth=int(names[k][-2:])
+            if names[k].startswith('Ab-Long-R-BB-'):depth+=5
+            if names[k].startswith('Ab-Long-Bk-BB-'):depth+=6
             offset=pivots[names.index(names[k][:-2]+'01')].x
             angle=degrees*(.89+.21*sin(offset*.29+depth*.38))
             if run:
@@ -162,14 +166,18 @@ for axis,angle in [('Y',1.5),('X',.68),('Z',1.05)]:
 sprint=[test('X',angle,run=True) for angle in (30,42)]
 nape=[round(float(np.mean(fixed[(rear>0)&(np.abs(z-h)<1)])),4) for h in (156,150,144,138,130)]
 print('Head influence at 156,150,144,138,130 cm',nape)
-assert .76<nape[0]<.98 and .42<nape[1]<.78 and .15<nape[2]<.44 and nape[4]<.01
-assert all(a>b for a,b in zip(nape,nape[1:]))
-report=dict(sprint=sprint,nape=nape,vertices=len(z),triangles=len(indices),bind_error=err,chains=len(driver['chains']),
+if a2:
+    assert .29<nape[0]<.58 and .09<nape[1]<.36 and nape[2]<.12 and max(nape[3:])<.01
+    assert nape[0]>nape[1]>nape[2]>=nape[3]>=nape[4]
+else:
+    assert .76<nape[0]<.98 and .42<nape[1]<.78 and .15<nape[2]<.44 and nape[4]<.01
+    assert all(a>b for a,b in zip(nape,nape[1:]))
+report=dict(sprint=sprint,nape=nape,vertices=len(z),triangles=len(indices),bind_error=err,chains=len(driver['chains']),branches=len(driver.get('branches',[])),
             rear_vertices=int(np.count_nonzero(rear)),front_vertices=int(front.sum()),
             cards=sum(spec['rear_cards'].values()),poses=poses)
 (out/'check.json').write_text(json.dumps(report,indent=2))
 assert all(not p['contacts'] and .85<p['edge_ratio'][0] and p['edge_ratio'][1]<1.15 for p in poses)
-print('Noble hair, rest and six artificial stress poses PASS')
+print(rig,'hair, rest and six artificial stress poses PASS')
 
 if '--sequence' in sys.argv:
     (out/'sequence').mkdir(exist_ok=True)

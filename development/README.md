@@ -4,6 +4,35 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## V6.8 · teste independente
+
+Abra o [comparativo](build/Teste-V6.8/Comparar.html) e, com o jogo fechado, o [seletor local](build/Teste-V6.8/Escolher.cmd). Os atalhos numerados também funcionam diretamente na pasta `build/Teste-V6.8`. O kit parte da V6.7 com Noble instalado. Ele verifica cada conjunto de três arquivos e conserva as pastas substituídas em `copias`, fora de Paks.
+
+| Opção | Efeito |
+| --- | --- |
+| 1 ou 2 | Alterna só o módulo 02 entre o estudo proporcional e o corpo anterior. |
+| 3 | Atualiza as sobrancelhas e a pele no módulo 03 e as orelhas dos penteados 04 e 05. |
+| 4 ou 5 | Ativa ou retira o cabelo da D em **YoRHa Type A No.2 Style** no salão. O módulo 06 inclui as orelhas novas e requer o penteado do DLC. |
+| 6 | Reúne as mudanças da V6.8. Tanto Noble quanto A2 continuam selecionáveis. |
+| 7 | Restaura os 15 arquivos da V6.7, incluindo o Noble anterior, e retira o módulo 06. |
+
+O [vídeo comparativo](build/Teste-V6.8/previas/Comparar.mp4) usa rotações de teste nos esqueletos compilados. O movimento no jogo depende da física de cada penteado. A roupa nova usa as proporções do estudo a 100% e conserva o encaixe do pescoço. Os ZIPs de corpo e de cabelo ficam separados em `Pacotes-manuais`.
+
+### Reproduzir o teste local
+
+Com o arquivo `build/BodyStudy67/D-estudo.blend` e a instalação de desenvolvimento, execute os comandos abaixo na raiz do projeto. Para usar o corpo anterior na compilação, omita `-StudyBody`.
+
+```powershell
+./dragon/pipeline.ps1 Face -StudyBody
+./dragon/motion.ps1
+./dragon/noble.ps1
+./dragon/noble.ps1 -A2 -Preview
+python dragon/kit68.py
+```
+
+O último comando reúne a variante com o corpo de estudo. Ele requer o histórico local da V6.7, as vistas de `build/BodyStudy67` e `build/Ears68/compare`, o vídeo do Noble e uma pasta de destino livre. Preserve qualquer kit anterior em outra pasta fora do jogo. Para testar todas as trocas em uma cópia temporária, use `./dragon/test_kit68.ps1`. O modelo HTML recebe as prévias durante a montagem.
+
+
 ## V6.7 · cabelo, orelhas e maquiagem
 
 O [comparativo local](models/cabeca-v67.html) reúne a curva da nuca, o balanço das pontas, a cobertura das têmporas, as orelhas e o batom em três expressões. Os testes de movimento usam ângulos definidos no Blender. O resultado na corrida depende da física do jogo.
@@ -119,7 +148,7 @@ Os comandos de estudo em `project.ps1` e `tools/test_ue.ps1` pertencem à etapa 
 
 ## Limites atuais
 
-A iluminação da cena afeta o batom e a íris. As escamas seguem a deformação da pele e podem se alongar com expressões intensas. O relevo vem do mapa de normais e não altera a silhueta. O corpo abaixo do pescoço, o vestido e a cauda permanecem como na V5.
+A iluminação da cena afeta o batom e a íris. As escamas seguem a deformação da pele e podem se alongar com expressões intensas. O relevo vem do mapa de normais e não altera a silhueta. A V6.8 oferece uma alternativa de corpo e vestido. A cauda permanece como na V5.
 
 A instalação do jogo, as cópias de testes, os arquivos de compatibilidade, a cena com esqueleto, as capturas, as ferramentas externas e os pacotes compilados permanecem locais. Antes de qualquer distribuição, confirme as permissões aplicáveis às referências e aos arquivos.
 

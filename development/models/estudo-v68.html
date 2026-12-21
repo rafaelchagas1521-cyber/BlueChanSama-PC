@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D · Prova de movimento e proporções · V6.8</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mist:#bdbbce;--ink:#f5f1ff;--accent:#86e7ec;--line:#353444;--glass:#1d1c2b}
+body{margin:0;background:radial-gradient(ellipse at 10% 0,#28223b,transparent 50%),#100f17;color:var(--ink);font:16px/1.55 'Segoe UI',sans-serif;min-height:100vh}
+main{max-width:1100px;margin:auto;padding:0 24px 32px}
+header,.bar,.actions,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--line);justify-content:space-between}
+h1,h2,p,figure{margin:0}
+h1{font:600 21px/1.35 'Segoe UI',sans-serif;letter-spacing:-.4px}
+h1 span{color:var(--accent);padding-left:8px;font-size:14px;letter-spacing:1px}
+button{background:transparent;color:var(--mist);font:600 15px 'Segoe UI',sans-serif;padding:10px 17px;border:1px solid transparent;border-radius:24px;cursor:pointer}
+button:hover{color:white;background:var(--glass)}
+button[aria-pressed=true]{background:#ccf6f8;color:#18212a}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.bar{justify-content:space-between;margin:20px 0 14px}
+h2{font-size:clamp(22px,3vw,32px);font-weight:500;letter-spacing:-.6px}
+p,summary{color:var(--mist);margin:12px 0;max-width:85ch}
+strong{color:var(--accent)}
+video,.body{display:block;max-width:100%;max-height:66vh;margin:auto;border-radius:12px}
+.frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#15151e;padding:5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{border-radius:13px;overflow:hidden;background:var(--glass)}
+figcaption{text-align:center;padding:10px 5px;font-size:15px;color:var(--mist);font-weight:600}
+figure+figure figcaption{color:var(--accent)}
+img{display:block;width:100%}
+.brow img{aspect-ratio:3.35;object-fit:cover;object-position:center 50%}
+summary{cursor:pointer}
+footer{border-top:1px solid var(--line);margin-top:22px;color:var(--mist);font-size:14px;padding:12px 0}
+@media(max-width:640px){main{padding:0 12px}header{padding:14px 0}button{padding:9px 11px}nav,.actions{gap:3px}.row{gap:5px}.brow img{aspect-ratio:2.45}.body{max-height:none}p{font-size:15px}}
+</style>
+<main>
+<header>
+<h1>D &nbsp; / &nbsp; Estudo de personagem <span>V6.8</span></h1>
+<nav aria-label="Estudos">
+<button data-view="corpo" aria-pressed="true">Corpo</button>
+<button data-view="cabelo" aria-pressed="false">Cabelo</button>
+<button data-view="rosto" aria-pressed="false">Rosto</button>
+<button data-view="orelhas" aria-pressed="false">Orelhas</button>
+</nav>
+</header>
+<section id="corpo">
+<div class="bar"><h2>Proporções do traje</h2>
+<div class="actions" data-group="body">
+<button aria-pressed="true" data-file="frente">Frente</button><button aria-pressed="false" data-file="tres-quartos">Três quartos</button><button aria-pressed="false" data-file="perfil">Perfil</button>
+</div></div>
+<div class="frame"><img class="body" src="previas/frente.png" alt="Corpo anterior à esquerda e estudo inspirado na EVE à direita"></div>
+<p>O estudo à direita corresponde à forma escolhida para o módulo 02. A largura do espartilho na cintura foi de 23,3 para <strong>21,1 cm</strong>. As vistas usam a cabeça do estudo anterior. Para avaliar o rosto, abra as outras abas.</p>
+</section>
+<section id="cabelo" hidden>
+<div class="bar"><h2>Da nuca às pontas</h2><div class="actions">
+<button id="speed" aria-pressed="false">Meia velocidade</button>
+</div></div>
+<div class="frame"><video src="previas/Comparar.mp4" controls playsinline muted loop preload="metadata" aria-label="Simulação comparativa no Blender"></video></div>
+<p>O mesmo giro foi aplicado aos dois penteados da D no Blender. A média do deslocamento mediano das pontas aumentou de 5,9 para <strong>7,4 cm</strong> em 60 quadros. A resposta à corrida e à frenagem depende da física do jogo.</p>
+</section>
+<section id="rosto" hidden>
+<div class="bar"><h2>Fios e contorno do arco</h2>
+<div class="actions" data-group="brow"><button aria-pressed="true" data-file="">Repouso</button><button aria-pressed="false" data-file="-sorriso">Sorriso</button></div></div>
+<div class="row brow">
+<figure><figcaption>V6.7</figcaption><img src="previas/67-brow.bmp" alt="Sobrancelha anterior"></figure>
+<figure><figcaption>V6.8</figcaption><img src="previas/68-brow.bmp" alt="Sobrancelha com fios suavizados e fundo violeta"></figure>
+</div>
+<p>As pontas dos fios afinam aos poucos e o fundo violeta preenche as falhas na curva. O alto das maçãs ganhou um toque de cor. A base animada da EVE, o nariz, os lábios e o queixo foram preservados.</p>
+<p>Estudo da textura sobre a superfície facial. O jogo aplica a luz e a transparência finais.</p>
+</section>
+<section id="orelhas" hidden>
+<div class="bar"><h2>Recorte entre as mechas</h2>
+<div class="actions" data-group="ear"><button aria-pressed="true" data-file="3-4">Três quartos</button><button aria-pressed="false" data-file="frente">Frente</button></div></div>
+<div class="row ear">
+<figure><figcaption>V6.7</figcaption><img src="previas/V6.7-3-4.png" alt="Orelha anterior"></figure>
+<figure><figcaption>V6.8</figcaption><img src="previas/V6.8-3-4.png" alt="Ponta mais visível com dobra e rebordo"></figure>
+</div>
+<p>A ponta se projeta mais para fora do cabelo. A dobra interna e a borda superior formam uma linha contínua até a ponta. As duas cenas usam a mesma câmera e iluminação no Blender.</p>
+</section>
+<footer>Com o jogo fechado, abra <strong>Escolher.cmd</strong> nesta pasta. Use 1 para testar só o corpo, 6 para testar tudo ou 7 para restaurar a V6.7.</footer>
+</main>
+<script>
+const video=document.querySelector('video')
+document.querySelectorAll('button:not(#speed)').forEach(button=>button.onclick=()=>{
+ const group=button.parentElement
+ for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',b===button)
+ const {view,file}=button.dataset
+ if(view){
+   for(const panel of document.querySelectorAll('section'))panel.hidden=panel.id!==view
+   if(view==='cabelo'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)video.play().catch(()=>{})
+   else video.pause()
+ }else{
+   const kind=group.dataset.group
+   document.querySelectorAll(kind==='body'?'img.body':'.'+kind+' img').forEach((img,i)=>{
+     const id=i?'8':'7'
+     img.src='previas/'+(kind==='body'?file+'.png':kind==='ear'?'V6.'+id+'-'+file+'.png':'6'+id+'-brow'+file+'.bmp')
+   })
+ }
+})
+document.querySelector('#speed').onclick=function(){
+ video.playbackRate=video.playbackRate===1 ? .5 : 1
+ this.setAttribute('aria-pressed',video.playbackRate===.5)
+}
+</script>
+</html>

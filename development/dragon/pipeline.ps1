@@ -1,5 +1,6 @@
 param(
     [ValidateSet('Fit','Export','Check','All','Studio','Face','CheckFace')][string]$Step='Check',
+    [switch]$StudyBody,
     [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe',
     [string]$Engine='C:\GameDev\Unreal\UE_4.26',
     [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade'
@@ -26,7 +27,8 @@ if($Step -in 'Face','CheckFace'){
     if($Step -eq 'Face'){
         Invoke-ModelBlender face6 @('contact')
         Read-ModelData 'fit-face'
-        Invoke-ModelBlender face6 @('assemble')
+        $flags=if($StudyBody){@('--study-body','assemble')}else{@('assemble')}
+        Invoke-ModelBlender face6 $flags
         & "$PSScriptRoot\build.ps1" All -NativeFace -Engine $Engine
     }
     Read-ModelData native

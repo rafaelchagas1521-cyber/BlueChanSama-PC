@@ -1,4 +1,4 @@
-"""Fit D's hair cards to the Noble Elegance slot without replacing its driver."""
+"""Fit D's hair cards to the selected salon slot without replacing its driver."""
 import sys,json
 from pathlib import Path
 from collections import Counter
@@ -8,8 +8,9 @@ from geometry import *
 import binding
 
 base=root/'build/face6'
-out=root/'build/Noble67'
-rig='EVE_HR_Nikke_02'
+a2='--a2' in sys.argv
+out=root/('build/A268' if a2 else 'build/Noble67')
+rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 spec=json.loads((base/'exports.json').read_text())
 driver=json.loads((out/'rig.json').read_text())
 b.ops.wm.open_mainfile(filepath=str(base/'D-attachments.blend'))
@@ -24,8 +25,8 @@ space=flip@world[0]@skeleton('EVE_HR_01')[1][0].inverted()@flip@Matrix(spec['hai
 pivots={bone['name']:space.inverted()@flip@m.translation for bone,m in zip(nodes,world)}
 assert max(abs(pivots['Root'][j]-v) for j,v in enumerate([0,0,151.77]))<.06
 chains={}
-for start in driver['drivers']:
-    if not start.endswith('_01'):continue
+for start in driver['drivers']+driver.get('branches',[]):
+    if not start.endswith(('_01','-01')):continue
     key=start[:-2]
     chain=[]
     while (joint:=key+f'{len(chain)+1:02}') in pivots:chain.append(joint)
@@ -46,9 +47,19 @@ islands=defaultdict(list)
 for v in sorted(mobile):islands[find(v)].append(v)
 posterior={}
 order=['Ab_LongHair_'+s+'_' for s in ('R_A','R_B','R_C','B','C','A','L_C','L_B','L_A')]+['Ab_LongHairEx_C_']
-assert set(k+'01' for k in order)==set(driver['chains'])
+marks=[-29,-22,-14,-6,0,6,14,22,28,34]
+if a2:
+    # Each fork starts part way down its parent, not at the scalp.
+    for branch in driver['branches']:
+        stem=branch[:-2]
+        parent_bone=nodes[next(i for i,n in enumerate(nodes) if n['name']==branch)]['parent']
+        link=nodes[parent_bone]['name']
+        chains[stem]=chains[link[:-2]][:int(link[-2:])]+chains[stem]
+    order=[p['chain'][:-2] for p in driver['lanes']]
+    marks=[1.78*p['x'] for p in driver['lanes']]
+    assert len(order)==8 and all(len(chains[key])==10 for key in order)
+assert set(k+'01' for k in order)==set(driver['chains']+driver.get('branches',[]))
 def pair(x):
-    marks=[-29,-22,-14,-6,0,6,14,22,28,34]
     j=min(len(marks)-2,max(0,bisect_right(marks,x)-1))
     u=smooth((x-marks[j])/(marks[j+1]-marks[j]))
     return j,u
@@ -94,6 +105,9 @@ for group in islands.values():
         p.y+=2.8*smooth((155-p.z)/20)+14.6*t+1.4*s
         p.x*=1-.047*t-.32*s
         p.y=clearance(*p)
+        if a2:
+            # The shorter rig swings the inner layer toward the tail.
+            p.y+=2.4*smooth((112-p.z)/17)*smooth((p.z-63)/17)*smooth((23-abs(p.x))/10)*smooth((56-p.y)/12)
         # Compress the rear outline gently, leaving the underlayer clear.
         p.y-=(1.15+1.12*smooth((151-p.z)/10))*smooth((158-p.z)/10)*smooth((p.z-122)/13)*smooth((p.y-11)/9)
         p.y+=flow*.74*smooth((121-p.z)/30)*smooth((p.z-75)/16)
@@ -109,7 +123,7 @@ for i in mobile:
     p.x+=(.19 if p.x>=0 else -.19)*tip
 mesh.update()
 print('Rear cards',len(posterior),dict(counts),flush=True)
-assert len(posterior)>100000 and len(counts)==10
+assert len(posterior)>100000 and len(counts)==len(order)
 
 def follow(result,key,z,factor):
     if factor<=.002:return
@@ -128,9 +142,9 @@ def follow(result,key,z,factor):
 # Sample the long-hair motion profile in centimetres. The native fringe
 # uses other drivers and is excluded from the rear measurement.
 fall={int(row['z']):row for row in driver['fall']}
-assert all(fall[z]['count']>80 for z in range(70,163,2))
+assert all(fall[z]['count']>80 for z in range(102 if a2 else 70,163,2))
 def depth_sample(z):
-    z=max(60,min(z,163.999))
+    z=max(min(fall),min(z,max(fall)-.001))
     k=int(z//2)*2
     a,b=fall[k],fall[k+2]
     f=(z-k)*.5
@@ -140,8 +154,20 @@ def cascade(result,j,u,x,z,flow):
     # At a given height the side locks leave the scalp slightly earlier
     # than those in the middle. Stagger the handoff between whole ribbons.
     lift=1.55-3.12*smooth((abs(x)-2.6)/8.5)
-    w,level=depth_sample(z+(lift+.52*flow)*smooth((z-126)/15))
-    w+=(1-w)*smooth((136-z)/6)
+    if a2:
+        # Use the A2 root release in world units but extend the ten-joint
+        # fall from its shorter locks down to the ends of D's long cards.
+        h=z+.62*(lift+flow)
+        # Smooth the samples where short layers leave the average.
+        w=sum(depth_sample(h+shift)[0] for shift in (-4,-2,0,2,4))/5
+        w+=(1-w)*smooth((155-h)/16)
+        # Pin the crown above the first pivots. Very small influences
+        # near the parting disappear on import, creating tiny ridges.
+        w*=smooth((165-z)/6.5)
+        level=depth_sample(100+(z-60)*66/106)[1]
+    else:
+        w,level=depth_sample(z+(lift+.52*flow)*smooth((z-126)/15))
+        w+=(1-w)*smooth((136-z)/6)
     if w<.003:
         result['Root']=1.
         return
@@ -150,7 +176,7 @@ def cascade(result,j,u,x,z,flow):
     # Follow the actual chain spacing near the tips rather than driving all
     # ends from one height and one central joint.
     level+=.20*flow*smooth((149-z)/43)
-    level=max(1.,min(12.999,level))
+    level=max(1.,min(len(chains[order[j]])-.001,level))
     k=int(level)-1
     v=level-1-k
     # Split the (lateral, vertical) cell along its diagonal while a head
@@ -177,16 +203,28 @@ def bind(i,p):
         bangs*=smooth((6.45-a)/1.58)
         temple=.31*smooth((161.2-z)/5.38)*smooth((-y-3.57)/1.83)
         temple*=smooth((a-4.41)/1.64)*smooth((9.4-a)/2)*smooth((z-138.1)/6.4)
-        inner=smooth((a-.65)/1.02)
-        outer=smooth((a-1.9)/1.58)
-        follow(result,'Ab_Fr_Hair_',z,bangs*(1-inner))
-        follow(result,'Ab_Fr_Hair_'+side+'_Ex_',z,bangs*inner*(1-outer))
-        follow(result,'Ab_Fr_Hair_'+side+'_',z,bangs*outer)
-        follow(result,'Ab_Hair_Side_'+side+'_B_',z,temple)
+        if a2:
+            brow='D' if x<-.75 else 'A' if x<1.4 else 'B' if x<2.65 else 'C'
+            follow(result,'Ab-Front-'+brow+'-',z,.60*bangs)
+            follow(result,'Ab-Side-'+side+'-A-',z,.78*temple)
+        else:
+            inner=smooth((a-.65)/1.02)
+            outer=smooth((a-1.9)/1.58)
+            follow(result,'Ab_Fr_Hair_',z,bangs*(1-inner))
+            follow(result,'Ab_Fr_Hair_'+side+'_Ex_',z,bangs*inner*(1-outer))
+            follow(result,'Ab_Fr_Hair_'+side+'_',z,bangs*outer)
+            follow(result,'Ab_Hair_Side_'+side+'_B_',z,temple)
         # Keep a fixed root contribution even at the fringe/temple border.
         result=dict(sorted(result.items(),key=lambda kv:-kv[1])[:3])
         result['Root']=1-sum(result.values())
     else:return {'Root':1.}
+    if a2 and i in posterior:
+        # Make the packed sum exact, including the pinned scalp. Give
+        # the rounding residual to the largest moving influence.
+        result={key:round(255*value) for key,value in result.items()}
+        moving=[key for key in result if key!='Root']
+        if moving:result[max(moving,key=result.get)]+=255-sum(result.values())
+        result={key:value/255 for key,value in result.items()}
     keep={k:v for k,v in result.items() if v>.002}
     assert 0<len(keep)<=4 and abs(sum(keep.values())-1)<.01,(i,p,keep)
     return keep

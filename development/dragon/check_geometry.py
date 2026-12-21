@@ -66,6 +66,9 @@ for part in spec['parts']:
     for sec in sorted(sections,key=lambda s:s['first']):
         assert cursor==sec['first'] and sec['vertices']>0,(name,sec)
         key=slots[sec['slot']].split('.')[-1].rstrip("'")[3:]
+        if key in ('NobleAuricle','BaseAuricle'):
+            assert (key,name) in [('NobleAuricle','EVE_HR_Nikke_02'),('BaseAuricle','EVE_HR_01')]
+            key='Auricle'
         end=cursor+sec['vertices']
         assert not native or key!='CheekScale',name
         cooked[key].extend(coords[cursor:end])

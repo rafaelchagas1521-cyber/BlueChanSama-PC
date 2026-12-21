@@ -26,11 +26,27 @@ assert err<.002
 assert meta['skeleton']==read(rig)['skeleton']
 part=spec['parts'][0]
 files=read('cooked-materials')['files']
-assert [f for f,c in files.items() if c==('pakchunk8246' if a2 else 'pakchunk8245')]==[part['path'].replace('/Game/','SB/Content/')+'.uasset']
+flow=spec.get('motion_reference')=='A2'
+expected={part['path'].replace('/Game/','SB/Content/')+'.uasset'}
+if flow:
+    assert not a2 and rig=='EVE_HR_Nikke_02' and 'DLC_2/' in part['path']
+    expected.update('SB/Content/DragonD/'+n+'.uasset' for n in ('MI_NobleAuricle','T_NobleAuricle_A','T_NobleAuricle_N'))
+    ear=read('cooked-materials')['instances']['MI_NobleAuricle']
+    assert ear['Parent']['ObjectName'].startswith("MaterialInstanceConstant'")
+    assert ear['Parent']['ObjectPath'].split('.')[0]=='/Game/Art/Character/PC/CH_P_EVE_09/Materials/MI_P_EVE_09_Skin'
+    maps={p['ParameterInfo']['Name']:p['ParameterValue']['ObjectPath'].split('.')[0] for p in ear['TextureParameterValues']}
+    assert maps=={k:'/Game/DragonD/'+v for k,v in {'BaseColor':'T_NobleAuricle_A','BaseNormal':'T_NobleAuricle_N','ORSS Mask':'T_Skin_M','NC_E Mask':'T_Zero'}.items()}
+    for suffix,fmt,srgb in [('A','PF_BC7',True),('N','PF_BC5',False)]:
+        name='T_NobleAuricle_'+suffix
+        m=read(name)
+        assert (m['SizeX'],m['SizeY'],m['format'],m['SRGB'])==(1024,1024,fmt,srgb),m
+        assert (out/(name+'.bin')).stat().st_size==1024*1024
+assert {f for f,c in files.items() if c==('pakchunk8246' if a2 else 'pakchunk8245')}==expected,files
 shared=json.loads((root/'.local/cooked-materials.json').read_text())['files']
 hair=json.loads((root/'build/face6/cooked-materials.json').read_text())['files']
 for material in part['triangles']:
     asset=f'SB/Content/DragonD/MI_{material}.uasset'
+    if flow and material=='Auricle':continue
     if material in ('Ink','IrisSilk'):assert hair[asset]=='pakchunk8244'
     else:assert shared[asset]=='pakchunk8241'
 space=Matrix(spec['hair_space']).inverted()
@@ -67,6 +83,9 @@ for sec in read('sections-'+rig):
     path=meta['materials'][sec['slot']]
     key=path.split('.')[-1].rstrip("'")[3:]
     assert path==f"MaterialInstanceConstant'/Game/DragonD/MI_{key}.MI_{key}'"
+    if flow:
+        assert key!='Auricle'
+        if key=='NobleAuricle':key='Auricle'
     start=sec['index']//3
     tri=indices[start:start+sec['triangles']]
     slots[key]=slots.get(key,0)+len(tri)
@@ -166,13 +185,16 @@ for axis,angle in [('Y',1.5),('X',.68),('Z',1.05)]:
 sprint=[test('X',angle,run=True) for angle in (30,42)]
 nape=[round(float(np.mean(fixed[(rear>0)&(np.abs(z-h)<1)])),4) for h in (156,150,144,138,130)]
 print('Head influence at 156,150,144,138,130 cm',nape)
-if a2:
+if flow:
+    assert .55<nape[0]<.8 and .23<nape[1]<.45 and .05<nape[2]<.18 and nape[4]<.01
+    assert all(a>b for a,b in zip(nape,nape[1:]))
+elif a2:
     assert .29<nape[0]<.58 and .09<nape[1]<.36 and nape[2]<.12 and max(nape[3:])<.01
     assert nape[0]>nape[1]>nape[2]>=nape[3]>=nape[4]
 else:
     assert .76<nape[0]<.98 and .42<nape[1]<.78 and .15<nape[2]<.44 and nape[4]<.01
     assert all(a>b for a,b in zip(nape,nape[1:]))
-report=dict(sprint=sprint,nape=nape,vertices=len(z),triangles=len(indices),bind_error=err,chains=len(driver['chains']),branches=len(driver.get('branches',[])),
+report=dict(flow=flow,sprint=sprint,nape=nape,vertices=len(z),triangles=len(indices),bind_error=err,chains=len(driver['chains']),branches=len(driver.get('branches',[])),
             rear_vertices=int(np.count_nonzero(rear)),front_vertices=int(front.sum()),
             cards=sum(spec['rear_cards'].values()),poses=poses)
 (out/'check.json').write_text(json.dumps(report,indent=2))

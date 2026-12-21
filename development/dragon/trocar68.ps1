@@ -1,7 +1,7 @@
 # Local tester for a verified V6.7 installation. No downloads, no game launches.
 [CmdletBinding()]
 param(
-    [ValidateSet('Menu','Corpo','Anterior','Cabeca','A2','SemA2','Completa','Voltar','Estado')]
+    [ValidateSet('Menu','Corpo','Anterior','Cabeca','Fluxo','Classico','Completa','Voltar','Estado')]
     [string]$Modo='Menu',
     [switch]$Simular
 )
@@ -14,7 +14,6 @@ $packs="$PSScriptRoot\dados"
 $targets=[ordered]@{
     DragonD_Experimental=@('01_Materials','02_Outfit','03_Face','04_Hair')
     DragonD_Noble_Experimental=@('05_Noble')
-    DragonD_A2_Experimental=@('06_A2')
 }
 $extensions='pak','ucas','utoc'
 function Confirm-DragonPath([string]$Path){
@@ -37,7 +36,6 @@ function Get-DragonHash([string]$Path){
 function Get-StateOfFolder([string]$Path,[string]$Name){
     Confirm-DragonPath $Path
     if(!(Test-Path -LiteralPath $Path)){
-        if($Name -eq 'DragonD_A2_Experimental'){return @{'06_A2'='off'}}
         throw "Pasta da V6.7 ausente em $Path"
     }
     $files=@(Get-ChildItem -Force -LiteralPath $Path)
@@ -45,7 +43,7 @@ function Get-StateOfFolder([string]$Path,[string]$Name){
     $state=@{}
     foreach($key in $targets[$Name]){
         $known=@('67','68')
-        if($key -eq '06_A2'){$known=@('68')}
+        if($key -in '04_Hair','05_Noble'){$known+='81'}
         foreach($ext in $extensions){
             $file="DragonD_$($key)_P.$ext"
             $hash=Get-DragonHash "$Path\$file"
@@ -64,9 +62,11 @@ function Get-DragonState{
     return $current
 }
 function Show-DragonState($State){
-    $labels=@{'67'='V6.7';'68'='V6.8';'off'='desativado'}
-    foreach($key in '02_Outfit','03_Face','04_Hair','05_Noble','06_A2'){
-        Write-Host ('  {0,-14} {1}' -f $key,$labels[$State[$key]])
+    $labels=@{'67'='V6.7';'68'='V6.8';'81'='V6.8.1'}
+    foreach($key in '02_Outfit','03_Face','04_Hair','05_Noble'){
+        $label=$labels[$State[$key]]
+        if($key -eq '05_Noble' -and $State[$key] -in '67','68'){$label="Classico $label"}
+        Write-Host ('  {0,-14} {1}' -f $key,$label)
     }
 }
 function Test-DragonMatch($A,$B,$Keys){
@@ -88,28 +88,40 @@ if($Modo -eq 'Menu'){
     Write-Host @"
 1   Testar so o corpo inspirado na EVE
 2   Voltar so o corpo para a V6.7
-3   Atualizar rosto, orelhas, cabelo base e Noble
-4   Ativar a variante da D em YoRHa Type A No.2 Style
-5   Desativar a opcao A2 da D
-6   Testar tudo da V6.8
+3   Atualizar a cabeca para V6.8 e manter o movimento do Noble
+4   Ativar Noble com novos fios e orelhas nitidas nos dois penteados
+5   Restaurar cabelos e orelhas da versao do rosto
+6   Testar a V6.8.1 completa
 7   Restaurar a V6.7 inteira
 0   Sair sem mudar nada
 "@
     $choice=Read-Host 'Escolha'
     if($choice -notmatch '^[1-7]$'){return}
-    $Modo=@('Estado','Corpo','Anterior','Cabeca','A2','SemA2','Completa','Voltar')[[int]$choice]
+    $Modo=@('Estado','Corpo','Anterior','Cabeca','Fluxo','Classico','Completa','Voltar')[[int]$choice]
 }
 if($Modo -eq 'Estado'){return}
 $want=$state.Clone()
 if($Modo -in 'Corpo','Completa'){$want['02_Outfit']='68'}
 if($Modo -in 'Anterior','Voltar'){$want['02_Outfit']='67'}
 if($Modo -in 'Cabeca','Completa','Voltar'){
-    foreach($key in '03_Face','04_Hair','05_Noble'){
-        $want[$key]=if($Modo -eq 'Voltar'){'67'}else{'68'}
+    $version=if($Modo -eq 'Voltar'){'67'}else{'68'}
+    $want['03_Face']=$version
+    $want['04_Hair']=$version
+}
+if($Modo -in 'Completa','Voltar'){
+    # Identical 01 trios are always recognised as 67 by Get-StateOfFolder.
+    $want['01_Materials']='67'
+    foreach($ext in $extensions){
+        $file="DragonD_01_Materials_P.$ext"
+        if($hashes["67/$file"] -ne $hashes["68/$file"]){$want['01_Materials']=$version}
     }
 }
-if($Modo -in 'A2','Completa'){$want['06_A2']='68'}
-if($Modo -in 'SemA2','Voltar'){$want['06_A2']='off'}
+if($Modo -in 'Fluxo','Classico','Cabeca','Completa','Voltar'){
+    # Both D hair meshes include the ears. Pair their corresponding maps.
+    $flow=($Modo -in 'Fluxo','Completa') -or ($Modo -eq 'Cabeca' -and $state['05_Noble'] -eq '81')
+    $want['04_Hair']=if($flow){'81'}else{$want['03_Face']}
+    $want['05_Noble']=$want['04_Hair']
+}
 $changed=@($targets.Keys | Where-Object {!(Test-DragonMatch $state $want $targets[$_])})
 if(!$changed.Count){Write-Host 'A selecao ja esta ativa.';return}
 Confirm-GameClosed
@@ -126,7 +138,6 @@ foreach($name in $changed){
     $tmp="$incoming\$name"
     foreach($key in $targets[$name]){
         $v=$want[$key]
-        if($v -eq 'off'){continue}
         [void][IO.Directory]::CreateDirectory($tmp)
         foreach($ext in $extensions){
             $file="DragonD_$($key)_P.$ext"
@@ -166,4 +177,3 @@ try{
 Write-Host 'Troca conferida. Pode abrir o jogo.'
 Show-DragonState $check
 if($moved.Count){Write-Host "Copia preservada em $backup"}
-if($check['06_A2'] -eq '68'){Write-Host 'No salao, compare Noble Elegance e YoRHa Type A No.2 Style.'}

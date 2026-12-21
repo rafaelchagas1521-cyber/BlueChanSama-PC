@@ -44,8 +44,17 @@ textures={}
 links={}
 def texture(key):
     if key in textures:return textures[key]
-    t=import_file(dst+'/'+key,work/'surfaces'/(key+'.tga'))
-    if key.endswith('_N'):
+    source=work/'surfaces'/(key+'.tga')
+    if key in ('T_Zero','T_Skin_M') and (noble or native_face):
+        source=root/'build/dragon/surfaces'/(key+'.tga')
+    t=import_file(dst+'/'+key,source)
+    if key.endswith('Auricle_A') and key!='T_Auricle_A':
+        setprops(t,compression_settings=u.TextureCompressionSettings.TC_BC7,srgb=True,
+                 mip_gen_settings=u.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE,never_stream=True)
+    elif key.endswith('Auricle_N') and key!='T_Auricle_N':
+        setprops(t,compression_settings=u.TextureCompressionSettings.TC_NORMALMAP,srgb=False,
+                 flip_green_channel=False,never_stream=True)
+    elif key.endswith('_N'):
         setprops(t,compression_settings=u.TextureCompressionSettings.TC_NORMALMAP,srgb=False)
     elif key=='T_Brow_O':
         # Preserve the original colour sampler and the native two-strip UVs.
@@ -120,9 +129,9 @@ def make_material(name,data):
     return material_instance(dst+'/MI_'+name,path,values)
 
 def material_instance(target,path,values,direct=False):
-    if native_face and not direct and path in parents:
+    if (native_face or noble) and not direct and path in parents:
         ref=parents[path]
-    elif native_face and not direct:
+    elif (native_face or noble) and not direct:
         # Use the same import class that will be present at runtime.
         ref=asset(path,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         stub=proxy('/Game/DLabels/M_'+target.rsplit('/',1)[1],values)
@@ -147,6 +156,13 @@ def material_instance(target,path,values,direct=False):
     save(mi)
     links[mi.get_name()]={'parent':path,'values':values}
     return mi
+
+def ear_material(name):
+    # Keep the stock skin permutation. Give only the pointed ear its own
+    # colour and relief, referencing both masks from D's shared module.
+    return material_instance(dst+'/MI_'+name,'/Game/Art/Character/PC/CH_P_EVE_09/Materials/MI_P_EVE_09_Skin',{
+        'BaseColor':'T_'+name+'_A','BaseNormal':'T_'+name+'_N','BaseTint':(1.,1.,1.,1.),
+        'ORSS Mask':'T_Skin_M','NC_E Mask':'T_Zero','GlobalRoughness':.9,'NormalStrength':.78})
 
 def model(part):
     path=part['path']
@@ -192,27 +208,37 @@ def label(chunk,name,assets):
     save(item)
     u.log('D_LABEL '+str(chunk)+' '+str(len(assets)))
 if noble or a2:
-    # Slot-only addon. All nine real material instances already belong to
-    # modules 01 and 04. Never include editor stand-ins in the addon.
+    # Existing materials stay in 01 and 04. A dedicated ear material,
+    # when requested, belongs only to this salon slot.
     part,=spec['parts']
     assert (part['name'],part['bones'])==(('EVE_HR_Nier_03',144) if a2 else ('EVE_HR_Nikke_02',225))
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
     mats={}
+    detailed=noble and spec.get('ear_version')=='NobleAuricle'
     for name in sorted(part['triangles']):
+        if detailed and name=='Auricle':continue
         mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         ed.set_material_instance_parent(mi,dummy)
         ed.update_material_instance(mi)
         save(mi)
         mats[name]=mi
+    shared_proxies=list(mats.values())
+    extra=[]
+    if detailed:
+        mats['Auricle']=ear_material('NobleAuricle')
+        shared_proxies.extend(textures.pop(k) for k in ('T_Skin_M','T_Zero'))
+        extra=[mats['Auricle']]+list(textures.values())
     hair=model(part)
-    label(8240,'EditorReferences',list(parents.values())+list(mats.values()))
-    label(8246 if a2 else 8245,'A2' if a2 else 'Noble',[hair])
+    label(8240,'EditorReferences',list(parents.values())+shared_proxies)
+    label(8246 if a2 else 8245,'A2' if a2 else 'Noble',[hair]+extra)
 elif native_face:
     # Reuse the V5 shared chunk byte-for-byte. Only the slot paths are
     # needed by the importer. Place all editor stand-ins in the excluded 8240.
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
     mats={}
+    detailed=work==root/'build/Motion65/face6'
     for name in sorted({m for part in spec['parts'] for m in part['triangles']}):
+        if detailed and name=='Auricle':continue
         if name in ('Ink','IrisSilk'):continue
         mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         ed.set_material_instance_parent(mi,dummy)
@@ -220,6 +246,11 @@ elif native_face:
         save(mi)
         mats[name]=mi
     shared_proxies=list(mats.values())
+    ear_assets=[]
+    if detailed:
+        mats['Auricle']=ear_material('BaseAuricle')
+        ear_assets=[mats['Auricle']]
+        shared_proxies.extend(textures.pop(k) for k in ('T_Skin_M','T_Zero'))
     pc='/Game/Art/Character/PC/'
     # Inherit the game's compiled two-sided MSM_Hair permutation. Keep
     # mask and packed strand data local to the D hair chunk.
@@ -266,7 +297,7 @@ elif native_face:
     label(8240,'EditorReferences',list(parents.values())+shared_proxies)
     label(8242,'Outfit',objects[:2])
     label(8243,'Face',[eyes,brow]+face_maps)
-    label(8244,'Hair',objects[2:]+[mats['Ink'],mats['IrisSilk'],tail]+list(textures.values()))
+    label(8244,'Hair',objects[2:]+ear_assets+[mats['Ink'],mats['IrisSilk'],tail]+list(textures.values()))
     (work/'instances.json').write_text(json.dumps(links,indent=2))
 else:
     tex=import_file(dst+'/D_Portrait',work/'D_Portrait.png')

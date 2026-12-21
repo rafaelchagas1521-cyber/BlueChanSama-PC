@@ -42,23 +42,30 @@ if(hairAddon){
     if(!build && a2)A2.CheckDriver(provider,work);
 }
 if(args[0]=="fit-face"){Face.Fit(provider,work);return;}
+const string prefix="SB/Content/Art/Character/PC/CH_P_EVE_Head/Textures/";
+void ReadMap(DefaultFileProvider folder,string id,string location=prefix)
+{
+    var tex=folder.LoadPackage(location+id+".uasset").GetExports().OfType<UTexture2D>().Single();
+    var mip=tex.GetFirstMip() ?? throw new InvalidDataException(id+" has no mip");
+    var pixels=mip.BulkData?.Data ?? throw new InvalidDataException(id+" missing colour data");
+    File.WriteAllBytes(Path.Combine(work,id+".bin"),pixels);
+    File.WriteAllText(Path.Combine(work,id+".json"),JsonConvert.SerializeObject(new {
+        format=tex.Format.ToString(), tex.SRGB, mip.SizeX, mip.SizeY
+    }));
+    Console.WriteLine($"{id} {tex.Format} {mip.SizeX}x{mip.SizeY}, sRGB={tex.SRGB}");
+}
+if(noble && !build)NobleEar.Build(work);
+if(noble && build && provider.Files.ContainsKey("SB/Content/DragonD/T_NobleAuricle_A.uasset")){
+    foreach(var suffix in new[]{"A","N"})ReadMap(provider,"T_NobleAuricle_"+suffix,"SB/Content/DragonD/");
+}
+if(motion && provider.Files.ContainsKey("SB/Content/DragonD/T_BaseAuricle_A.uasset")){
+    foreach(var suffix in new[]{"A","N"})ReadMap(provider,"T_BaseAuricle_"+suffix,"SB/Content/DragonD/");
+}
 if(native)
 {
     local=work;
     using var source=OpenPaks(Path.Combine(args[2],"SB/Content/Paks"));
     Face.Fit(source,work);
-    const string prefix="SB/Content/Art/Character/PC/CH_P_EVE_Head/Textures/";
-    void ReadMap(DefaultFileProvider folder,string id,string location=prefix)
-    {
-        var tex=folder.LoadPackage(location+id+".uasset").GetExports().OfType<UTexture2D>().Single();
-        var mip=tex.GetFirstMip() ?? throw new InvalidDataException(id+" has no mip");
-        var pixels=mip.BulkData?.Data ?? throw new InvalidDataException(id+" missing colour data");
-        File.WriteAllBytes(Path.Combine(work,id+".bin"),pixels);
-        File.WriteAllText(Path.Combine(work,id+".json"),JsonConvert.SerializeObject(new {
-            format=tex.Format.ToString(), tex.SRGB, mip.SizeX, mip.SizeY
-        }));
-        Console.WriteLine($"{id} {tex.Format} {mip.SizeX}x{mip.SizeY}, sRGB={tex.SRGB}");
-    }
     ReadMap(provider,"Tex_P_EVE_Head_A");
     ReadMap(provider,"Tex_P_EVE_Head_N");
     ReadMap(provider,"T_Brow_O","SB/Content/DragonD/");

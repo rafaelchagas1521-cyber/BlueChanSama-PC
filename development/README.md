@@ -4,33 +4,35 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
-## V6.8 · teste independente
+## V6.8.1 · Noble e orelhas
 
-Abra o [comparativo](build/Teste-V6.8/Comparar.html) e, com o jogo fechado, o [seletor local](build/Teste-V6.8/Escolher.cmd). Os atalhos numerados também funcionam diretamente na pasta `build/Teste-V6.8`. O kit parte da V6.7 com Noble instalado. Ele verifica cada conjunto de três arquivos e conserva as pastas substituídas em `copias`, fora de Paks.
+O **Noble Elegance** usa as mechas da D com a queda inspirada no YoRHa Type A No.2 Style. A vaga do YoRHa permanece original. Os cabelos base e Noble têm material próprio para as orelhas, com cor e relevo de 1024 × 1024.
+
+Abra o [comparativo](build/Teste-V6.8.1/Comparar.html) ou o [vídeo do Noble](build/Teste-V6.8.1/previas/Comparar.mp4). O vídeo compara a V6.7 e a V6.8.1 no mesmo giro artificial. O jogo determina a resposta à corrida e à frenagem. A aba de rosto compara as opções de maquiagem, independentemente da opção de cabelo.
+
+Com o jogo fechado, use o [seletor local](build/Teste-V6.8.1/Escolher.cmd). As pastas substituídas ficam em `copias`. O kit anterior foi guardado em `build/history/v6.8/kit-anterior`.
 
 | Opção | Efeito |
 | --- | --- |
-| 1 ou 2 | Alterna só o módulo 02 entre o estudo proporcional e o corpo anterior. |
-| 3 | Atualiza as sobrancelhas e a pele no módulo 03 e as orelhas dos penteados 04 e 05. |
-| 4 ou 5 | Ativa ou retira o cabelo da D em **YoRHa Type A No.2 Style** no salão. O módulo 06 inclui as orelhas novas e requer o penteado do DLC. |
-| 6 | Reúne as mudanças da V6.8. Tanto Noble quanto A2 continuam selecionáveis. |
-| 7 | Restaura os 15 arquivos da V6.7, incluindo o Noble anterior, e retira o módulo 06. |
+| 1 ou 2 | Troca apenas o módulo 02 entre o estudo proporcional e o corpo anterior. |
+| 3 | Seleciona o rosto V6.8 preservando a modalidade de cabelo. |
+| 4 | Aplica só 04 e 05 com orelhas detalhadas e movimento novo no Noble. |
+| 5 | Recupera os dois penteados anteriores correspondentes à versão do rosto. |
+| 6 | Ativa corpo e rosto V6.8 com cabelos V6.8.1. |
+| 7 | Restaura os 15 arquivos da V6.7. |
 
-O [vídeo comparativo](build/Teste-V6.8/previas/Comparar.mp4) usa rotações de teste nos esqueletos compilados. O movimento no jogo depende da física de cada penteado. A roupa nova usa as proporções do estudo a 100% e conserva o encaixe do pescoço. Os ZIPs de corpo e de cabelo ficam separados em `Pacotes-manuais`.
+### Compilação local
 
-### Reproduzir o teste local
-
-Com o arquivo `build/BodyStudy67/D-estudo.blend` e a instalação de desenvolvimento, execute os comandos abaixo na raiz do projeto. Para usar o corpo anterior na compilação, omita `-StudyBody`.
+Com a cena V6.8 de `build/face6` pronta, execute a sequência abaixo. Para reconstruir a cena de partida, use primeiro `./dragon/pipeline.ps1 Face -StudyBody` com o estudo local. A etapa do Noble produz também os mapas usados no cabelo base.
 
 ```powershell
-./dragon/pipeline.ps1 Face -StudyBody
+./dragon/noble.ps1 -Flow -Preview
 ./dragon/motion.ps1
-./dragon/noble.ps1
-./dragon/noble.ps1 -A2 -Preview
 python dragon/kit68.py
+./dragon/test_kit68.ps1
 ```
 
-O último comando reúne a variante com o corpo de estudo. Ele requer o histórico local da V6.7, as vistas de `build/BodyStudy67` e `build/Ears68/compare`, o vídeo do Noble e uma pasta de destino livre. Preserve qualquer kit anterior em outra pasta fora do jogo. Para testar todas as trocas em uma cópia temporária, use `./dragon/test_kit68.ps1`. O modelo HTML recebe as prévias durante a montagem.
+O kit reúne os arquivos locais preservados de V6.7 e V6.8, a variante nova, o estudo de corpo, as vistas de `build/Ears681` e os dois vídeos do Noble. A montagem requer uma pasta de destino livre. Preserve os kits anteriores e as cópias de segurança fora do jogo. O teste automatizado usa uma cópia isolada.
 
 
 ## V6.7 · cabelo, orelhas e maquiagem

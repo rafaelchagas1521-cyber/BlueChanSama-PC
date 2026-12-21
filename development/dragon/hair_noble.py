@@ -7,12 +7,27 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry import *
 import binding
 
+flow_mode='--flow' in sys.argv
 base=root/'build/face6'
 a2='--a2' in sys.argv
 out=root/('build/A268' if a2 else 'build/Noble67')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 spec=json.loads((base/'exports.json').read_text())
 driver=json.loads((out/'rig.json').read_text())
+if flow_mode:
+    assert not a2
+    # Only read aggregates from YoRHa. The asset, skeleton, materials
+    # and animation graph referenced by this build all belong to Noble.
+    guide=json.loads((root/'build/A268/rig.json').read_text())
+    assert len(guide['chains'])==6 and len(guide['branches'])==2
+    sample={int(r['z']):r for r in guide['fall']}
+    assert set(range(100,173,2))<=sample.keys()
+    span=max(r['lateral'] for r in sample.values())
+    def a2_sample(z,k):
+        z=min(171.999,max(100,z))
+        lo=int(z//2)*2
+        f=(z-lo)*.5
+        return (1-f)*sample[lo][k]+f*sample[lo+2][k]
 b.ops.wm.open_mainfile(filepath=str(base/'D-attachments.blend'))
 objects={n:b.data.objects[n] for n in spec['hair']}
 for name,ob in objects.items():
@@ -94,7 +109,12 @@ for group in islands.values():
     # locks to the same lateral pair in exactly the same proportion.
     depth=sum(p.y for p in band)/len(band)
     flow=sin(x*.52+depth*.27+low*.081)
-    j,u=pair(x+1.42*flow)
+    if flow_mode:
+        # Split heavy clumps into the same coherent ribbons as before.
+        # Vary the bending phase between neighbouring inner and outer layers.
+        layer=sin(x*.32+depth*.59+low*.105)
+        flow=.78*flow+.52*layer
+    j,u=pair(x+(2.32 if flow_mode else 1.42)*flow)
     counts[order[j+(u>.5)]]+=1
     for i,p in zip(group,points):
         posterior[i]=(j,u,flow)
@@ -111,6 +131,15 @@ for group in islands.values():
         # Compress the rear outline gently, leaving the underlayer clear.
         p.y-=(1.15+1.12*smooth((151-p.z)/10))*smooth((158-p.z)/10)*smooth((p.z-122)/13)*smooth((p.y-11)/9)
         p.y+=flow*.74*smooth((121-p.z)/30)*smooth((p.z-75)/16)
+        if flow_mode:
+            # Ease only the free length toward the reference taper. Offsets
+            # are constant across each ribbon to preserve the fibre texture.
+            f=smooth((119-p.z)/50)
+            h=100+(p.z-60)*66/106
+            taper=1-a2_sample(h,'lateral')/span
+            p.x=p.x*(1-.25*taper*f)+(.92*layer+.52*flow)*f
+            p.z+=1.42*layer*f
+            p.y+=(.68*flow+.46*layer)*f+1.96*smooth((114-p.z)/17)*smooth((p.z-62)/16)*smooth((23-abs(p.x))/10)
         mesh.vertices[i].co=p
 # On a quarter turn the two outer wisps can graze the upper lid even if
 # the extreme poses are clear. Feather their tips away from the eye.
@@ -167,6 +196,15 @@ def cascade(result,j,u,x,z,flow):
         level=depth_sample(100+(z-60)*66/106)[1]
     else:
         w,level=depth_sample(z+(lift+.52*flow)*smooth((z-126)/15))
+        if flow_mode:
+            # Root mobility uses cm, bend position uses fractional length.
+            # Noble's first pivot is lower, and the second is also driven.
+            h=z+1.85+.57*lift+.75*flow
+            release=sum(a2_sample(h+t,'mobile') for t in (-4,-2,0,2,4))*.2
+            release+=(1-release)*smooth((155-h)/16)
+            w=(.25*w+.75*release)*smooth((164.5-z)/11.3)**1.55
+            bend=1+(a2_sample(100+(z-60)*66/106,'joint')-1)*(12/9)
+            level+=(bend-level)*.45*smooth((157-z)/22)*smooth((z-60)/20)
         w+=(1-w)*smooth((136-z)/6)
     if w<.003:
         result['Root']=1.
@@ -175,8 +213,8 @@ def cascade(result,j,u,x,z,flow):
     # Let outer layers pick up the next bend at slightly different lengths.
     # Follow the actual chain spacing near the tips rather than driving all
     # ends from one height and one central joint.
-    level+=.20*flow*smooth((149-z)/43)
-    level=max(1.,min(len(chains[order[j]])-.001,level))
+    level+=(.36 if flow_mode else .20)*flow*smooth((149-z)/43)
+    level=max(1.,min(min(len(chains[order[j]]),len(chains[order[j+1]]),13)-.001,level))
     k=int(level)-1
     v=level-1-k
     # Split the (lateral, vertical) cell along its diagonal while a head
@@ -218,7 +256,7 @@ def bind(i,p):
         result=dict(sorted(result.items(),key=lambda kv:-kv[1])[:3])
         result['Root']=1-sum(result.values())
     else:return {'Root':1.}
-    if a2 and i in posterior:
+    if (a2 or flow_mode) and i in posterior:
         # Make the packed sum exact, including the pinned scalp. Give
         # the rounding residual to the largest moving influence.
         result={key:round(255*value) for key,value in result.items()}
@@ -234,6 +272,7 @@ b.ops.wm.save_as_mainfile(filepath=str(out/'D-attachments.blend'))
 binding.out=out
 part=binding.export(objects,rig,spec['hair'],hair_space=space,hair_weights=bind,rig_dir=out)
 assert part['triangles']==spec['parts'][2]['triangles']
+if flow_mode:spec.update(motion_reference='A2',ear_version='NobleAuricle')
 spec.update(parts=[part],hair_space=[list(row) for row in space],rear_cards=dict(counts))
 (out/'exports.json').write_text(json.dumps(spec,indent=2))
 (out/'pivots.json').write_text(json.dumps({k:list(v) for k,v in pivots.items()}))

@@ -32,15 +32,20 @@ for i,b in enumerate(bones):
 # influenced triangles when checking ear intersections and the eye openings.
 mobile=[]
 ears=[]
+ear_slot='MI_BaseAuricle' if 'MI_BaseAuricle' in read('instances') else 'MI_Auricle'
+auricle_count=0
 for sec in read('sections-EVE_HR_01'):
     slot=meta['materials'][sec['slot']].split('.')[-1].rstrip("'")
     start=sec['index']//3
     tri=indices[start:start+sec['triangles']]
-    if slot in ('MI_Auricle','MI_Porcelain'):ears.extend(tri.tolist())
+    if slot in ('MI_Auricle','MI_BaseAuricle'):
+        assert slot==ear_slot,slot
+        auricle_count+=len(tri)
+    if slot in (ear_slot,'MI_Porcelain'):ears.extend(tri.tolist())
     if slot not in ('MI_Ink','MI_IrisSilk'):
         assert np.all(root[tri]==1),slot
     else:mobile.extend(tri[(root[tri]<1).any(axis=1)].tolist())
-assert mobile and ears
+assert mobile and ears and auricle_count>0
 ear=BVHTree.FromPolygons(xyz.tolist(),ears,all_triangles=True)
 def swing(axis,angle):
     transforms=[]

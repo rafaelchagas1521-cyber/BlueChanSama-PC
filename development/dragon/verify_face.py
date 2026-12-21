@@ -26,7 +26,21 @@ brow=head+'Materials/MI_EyeBrow1'
 brow_mask='/Game/DragonD/T_Brow_O'
 hr='/Game/Art/Character/PC/00_HR/EVE_HR_01/Materials/MI_EVE_HR_01_'
 tail='MI_EVE_HR_01_Tail_TypeA'
-assert set(links)=={'MI_EyeRefractive1','MI_EyeBrow1','MI_Ink','MI_IrisSilk',tail}
+ear_hd='MI_BaseAuricle' in links
+ear_slot='MI_BaseAuricle' if ear_hd else 'MI_Auricle'
+required={'MI_EyeRefractive1','MI_EyeBrow1','MI_Ink','MI_IrisSilk',tail}
+if ear_hd:
+    required.add(ear_slot)
+    ear_info=links[ear_slot]
+    ear_parent='/Game/Art/Character/PC/CH_P_EVE_09/Materials/MI_P_EVE_09_Skin'
+    assert ear_info['parent']==shared['instances']['MI_Auricle']['Parent']['ObjectPath'].split('.')[0]==ear_parent
+    # The two skin masks still come from the unchanged materials module.
+    for param,tex in {'BaseColor':'T_BaseAuricle_A','BaseNormal':'T_BaseAuricle_N',
+                      'ORSS Mask':'T_Skin_M','NC_E Mask':'T_Zero'}.items():
+        assert ear_info['values'][param] in (tex,'/Game/DragonD/'+tex),(param,tex)
+        if tex in ('T_Skin_M','T_Zero'):
+            assert shared['files'][package('/Game/DragonD/'+tex)]=='pakchunk8241'
+assert set(links)==required
 for name in ['MI_Ink','MI_IrisSilk',tail]:
     assert links[name]['parent']==hr+'TypeA'
     vals=links[name]['values']
@@ -52,6 +66,9 @@ for asset in [eye,brow]+[head+'Textures/Tex_P_EVE_Head_'+k for k in 'AN']:
 expected[package(hr+'Tail_TypeA')]='pakchunk8244'
 for asset in ['MI_Ink','MI_IrisSilk','T_Coverage_M','T_Fibre_M','T_ClearTail_M']:
     expected[package('/Game/DragonD/'+asset)]='pakchunk8244'
+if ear_hd:
+    for asset in (ear_slot,'T_BaseAuricle_A','T_BaseAuricle_N'):
+        expected[package('/Game/DragonD/'+asset)]='pakchunk8244'
 expected[package(brow_mask)]='pakchunk8243'
 assert package(head+'Textures/Tex_P_EVE_eyebrow_O') not in files
 assert {k:v for k,v in files.items() if v!='pakchunk8240'}==expected
@@ -85,7 +102,10 @@ def decode(key,size,srgb):
     assert info['format']==('PF_BC7' if srgb else 'PF_BC5'),info
     mode='RGBA' if srgb else 'RGB'
     cooked=Image.frombytes(mode,(size,size),(data/(key+'.bin')).read_bytes(),'bcn',7 if srgb else 5)
-    with Image.open(data/'surfaces'/(key+'.tga')) as src:
+    source=data/'surfaces'/(key+'.tga')
+    if key.startswith('T_BaseAuricle_'):
+        source=root/'build/Noble67/surfaces'/(key.replace('BaseAuricle','NobleAuricle')+'.tga')
+    with Image.open(source) as src:
         assert src.size==cooked.size
         for k in ('RGB' if srgb else 'RG'):
             diff=ImageChops.difference(src.getchannel(k),cooked.getchannel(k))
@@ -160,6 +180,16 @@ def check_brow():
         assert sum(hist[180:])>2400 and sum(hist[30:160])>600
         assert strip.getbbox()[1]>5 and strip.getbbox()[3]<510
     print('Two isolated eyebrow strips and feathered tips PASS')
+
+if ear_hd and motion:
+    for suffix,srgb in [('A',True),('N',False)]:
+        key='T_BaseAuricle_'+suffix
+        assert (data/(key+'.bin')).stat().st_size==1024*1024,key
+        tex=decode(key,1024,srgb)
+        for channel in ('RGB' if srgb else 'RG'):
+            lo,hi=tex.getchannel(channel).getextrema()
+            assert hi>lo,(key,channel,'flat map')
+    print('Base ear colour and tangent maps at 1024 x 1024 PASS')
 
 check_brow()
 skin_checks(decode('Tex_P_EVE_Head_A',2048,True),decode('Tex_P_EVE_Head_N',4096,False),read('uv-fit'))
@@ -250,6 +280,13 @@ for p in manifest['parts']:
     for m in new['materials']:
         assert m.startswith("MaterialInstanceConstant'/Game/DragonD/MI_"),m
         path=m.split("'")[1].split('.')[0]
+        if path in ('/Game/DragonD/MI_Auricle','/Game/DragonD/MI_BaseAuricle'):
+            assert name=='EVE_HR_01' and path=='/Game/DragonD/'+ear_slot,m
+            assert m.endswith('.'+ear_slot+"'"),m
+            if ear_hd:assert files[package(path)]=='pakchunk8244'
+            else:assert shared['files'][package(path)]=='pakchunk8241'
+            slots.append('Auricle')
+            continue
         if path in ('/Game/DragonD/MI_Ink','/Game/DragonD/MI_IrisSilk'):
             assert name=='EVE_HR_01' and files[package(path)]=='pakchunk8244'
         else:assert shared['files'][package(path)]=='pakchunk8241'
@@ -270,7 +307,7 @@ for p in manifest['parts']:
         assert 0<=loss<=limit,(name,mat,loss)
         if loss:losses[mat]=loss
     if name=='EVE_HR_01':
-        assert active['Prism']==2880
+        assert active['Auricle']>0 and active['Prism']==2880
         check_strands(slots)
     else:
         assert 'CheekScale' not in active and 'Prism' not in active

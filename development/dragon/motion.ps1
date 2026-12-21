@@ -10,6 +10,12 @@ foreach($name in 'CH_P_EVE_09.fbx','CH_P_EVE_09_NoHair.fbx','contact.json','D-at
     Copy-Item -LiteralPath (Join-Path $base $name) -Destination $out
 }
 Get-ChildItem "$base\surfaces" -File -Filter '*.tga' |Copy-Item -Destination "$out\surfaces"
+$earSource="$root\build\Noble67\surfaces"
+foreach($channel in 'A','N'){
+    $tex="$earSource\T_NobleAuricle_$channel.tga"
+    if(!(Test-Path -LiteralPath $tex)){throw 'Run noble.ps1 -Flow to generate the ear maps first'}
+    Copy-Item -LiteralPath $tex -Destination "$out\surfaces\T_BaseAuricle_$channel.tga"
+}
 & $Blender -b --factory-startup -t 8 --python-exit-code 1 -P "$PSScriptRoot\hair_motion.py"
 if($LASTEXITCODE){throw 'Motion export failed'}
 & "$PSScriptRoot\build.ps1" All -NativeFace -Motion -Engine $Engine

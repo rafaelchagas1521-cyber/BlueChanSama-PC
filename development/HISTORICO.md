@@ -161,8 +161,17 @@ As vistas da V6.7 estão em `tests/local/V6.7/teste`. Os 15 arquivos anteriores 
 - **Validação**. Em 60 poses de giro, a média das medianas de deslocamento nas pontas foi de 59,38 mm no Noble e 73,90 mm no A2. O A2 passou pela pose neutra, seis inclinações, dois impulsos e o ciclo de giro sobre os dois corpos. A verificação de contato considera a roupa, as orelhas e a cauda nas poses avaliadas. O movimento real depende da simulação do jogo.
 - **Troca**. Em uma instalação simulada, o menu passou pelas trocas independentes, ativação completa e retorno ao conjunto original. Uma pasta de teste com arquivo inesperado bloqueou a troca. Os arquivos de jogo e capturas ficam locais.
 
+## V6.8.1 · aplicar as medidas da A2 no Noble
+
+- A instalação continuava na V6.7. O pacote opcional 06 proposto na V6.8 ficou fora do jogo. O seletor atualizado não lê nem grava a vaga do YoRHa. A consulta aos índices dos mods após a troca encontrou a substituição do Noble e nenhuma do A2.
+- A leitura de `EVE_HR_Nier_03` fornece medidas de queda, largura e soltura. O pacote 05 continua no espaço `EVE_HR_Nikke_02` com seu esqueleto de 225 ossos e dez cadeias longas. As 1.083 mechas posteriores variam ligeiramente em profundidade, comprimento e instante de flexão. O topo permanece preso. A altura de transição foi compensada para o primeiro pivô do Noble.
+- A 150 cm, o peso fixo médio caiu de 57,85% para 36,96%. Em 60 poses, o deslocamento mediano médio da faixa alta mudou de 2,10 para 2,63 mm. O das pontas ficou perto de 59,4 mm em ambos os testes. O ajuste preserva a amplitude sem garantir o comportamento no jogo. Os testes incluíram duas poses de impulso, seis inclinações e um giro contínuo nos dois corpos.
+- A orelha da V6.7 usava cor de 256 × 256 e ruído no mapa de normais. A captura não permite determinar se houve falha de carregamento. A nova malha usa as dobras do estudo V6.8. A cor em BC7 e o relevo em BC5 seguem as coordenadas da orelha, em 1024 × 1024. Os dois módulos usam os mesmos dados, em caminhos distintos, preservando o material compartilhado. As prévias usam iluminação do Blender.
+- A atualização ativou apenas 04 e 05. Os nove arquivos de 01 a 03 permaneceram idênticos aos da V6.7. A restauração foi testada em cópia e os 15 arquivos anteriores foram conferidos em `build/Teste-V6.8.1/copias/20261221-121126-356-Fluxo/anterior`. O registro da compilação fica em `build/history/v6.8.1`.
+
 ## Próxima revisão visual
 
-Comparar Noble e A2 na mesma corrida, frear e virar de perfil. Conferir o encontro da camada interna com a cauda e se as pontas dobram em conjunto. Verificar axilas, mangas, saia e cintura do módulo 02. Observar a curva das sobrancelhas em diálogo e a visibilidade do rebordo de frente e em três quartos.
+Selecionar Noble Elegance, correr de perfil e frear. Conferir a nuca e a proximidade das pontas com a cauda. Em primeiro plano, comparar as dobras internas na sombra e ao sol. O YoRHa deve continuar original.
+
 
 [Referência sobre instâncias de material](https://github.com/Stellar-Blade-Modding-Team/Stellar-Blade-Modding-Guide/wiki/Creating-A-Material-Instance)

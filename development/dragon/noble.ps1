@@ -1,5 +1,5 @@
 # Build an optional hair module only. Never write to the game installation.
-param([switch]$CheckOnly,[switch]$Preview,[switch]$A2,
+param([switch]$CheckOnly,[switch]$Preview,[switch]$Flow,[switch]$Record,
       [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe',
       [string]$Engine='C:\GameDev\Unreal\UE_4.26',[string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade')
 $ErrorActionPreference='Stop'
@@ -8,12 +8,7 @@ $id='Noble'
 $ordinal='05'
 $chunk='8245'
 $out="$root\build\Noble67"
-if($A2){
-    $id='A2'
-    $ordinal='06'
-    $chunk='8246'
-    $out="$root\build\A268"
-}
+
 $mode=$id.ToLowerInvariant()
 $flag="--$mode"
 $env:DOTNET_CLI_HOME="$root\.local"
@@ -32,16 +27,23 @@ function Invoke-NobleBlender([string]$File,[string[]]$Flags=@()){
     & $Blender -b --factory-startup -t 5 --python-exit-code 1 -P "$PSScriptRoot\$File" -- @Flags
     if($LASTEXITCODE){throw "Blender failed for $File"}
 }
+$exportFlags=@($flag)
+if($Flow){
+    Read-NobleRig 'a2-rig'
+    $exportFlags+='--flow'
+}
 Read-NobleRig "$mode-rig"
 if(!$CheckOnly){
-    Invoke-NobleBlender 'hair_noble.py' @($flag)
-    & "$PSScriptRoot\build.ps1" All -Noble:(!$A2) -A2:$A2 -Engine $Engine
+    Invoke-NobleBlender 'hair_noble.py' $exportFlags
+    & "$PSScriptRoot\build.ps1" All -Noble -Engine $Engine
     if($LASTEXITCODE){throw 'Hair cook failed'}
 }
 Read-NobleRig $mode
+$spec=Get-Content -LiteralPath "$out\exports.json" -Raw | ConvertFrom-Json
+if([bool]$Flow -ne ($spec.motion_reference -eq 'A2')){throw 'Noble variant mismatch'}
 Invoke-NobleBlender 'check_geometry.py' @('--native',$flag)
 $flags=@('--sequence',$flag)
-if($Preview){$flags+='--record'}
+if($Preview -or $Record){$flags+='--record'}
 Invoke-NobleBlender 'check_noble.py' $flags
 if($Preview){
     Invoke-NobleBlender 'hair_studio.py' @($flag,'--sequence')

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>D · Prova de movimento e proporções · V6.8</title>
+<title>D · Prova de movimento e proporções · V6.8.1</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mist:#bdbbce;--ink:#f5f1ff;--accent:#86e7ec;--line:#353444;--glass:#1d1c2b}
@@ -35,7 +35,7 @@ footer{border-top:1px solid var(--line);margin-top:22px;color:var(--mist);font-s
 </style>
 <main>
 <header>
-<h1>D &nbsp; / &nbsp; Estudo de personagem <span>V6.8</span></h1>
+<h1>D &nbsp; / &nbsp; Estudo de personagem <span>V6.8.1</span></h1>
 <nav aria-label="Estudos">
 <button data-view="corpo" aria-pressed="true">Corpo</button>
 <button data-view="cabelo" aria-pressed="false">Cabelo</button>
@@ -56,7 +56,7 @@ footer{border-top:1px solid var(--line);margin-top:22px;color:var(--mist);font-s
 <button id="speed" aria-pressed="false">Meia velocidade</button>
 </div></div>
 <div class="frame"><video src="previas/Comparar.mp4" controls playsinline muted loop preload="metadata" aria-label="Simulação comparativa no Blender"></video></div>
-<p>O mesmo giro foi aplicado aos dois penteados da D no Blender. A média do deslocamento mediano das pontas aumentou de 5,9 para <strong>7,4 cm</strong> em 60 quadros. A resposta à corrida e à frenagem depende da física do jogo.</p>
+<p>O giro simulado no Blender usa os dois pacotes do Noble. A influência fixa da cabeça na nuca, a 150 cm, caiu de 58% para <strong>37%</strong>. A amplitude das pontas ficou parecida. O caimento ao correr ainda depende da física do jogo. O YoRHa continua original.</p>
 </section>
 <section id="rosto" hidden>
 <div class="bar"><h2>Fios e contorno do arco</h2>
@@ -70,14 +70,14 @@ footer{border-top:1px solid var(--line);margin-top:22px;color:var(--mist);font-s
 </section>
 <section id="orelhas" hidden>
 <div class="bar"><h2>Recorte entre as mechas</h2>
-<div class="actions" data-group="ear"><button aria-pressed="true" data-file="3-4">Três quartos</button><button aria-pressed="false" data-file="frente">Frente</button></div></div>
+<div class="actions" data-group="ear"><button aria-pressed="true" data-file="3-4">Três quartos</button><button aria-pressed="false" data-file="frente">Frente</button><button aria-pressed="false" data-file="perfil">Perfil</button></div></div>
 <div class="row ear">
 <figure><figcaption>V6.7</figcaption><img src="previas/V6.7-3-4.png" alt="Orelha anterior"></figure>
-<figure><figcaption>V6.8</figcaption><img src="previas/V6.8-3-4.png" alt="Ponta mais visível com dobra e rebordo"></figure>
+<figure><figcaption>V6.8.1</figcaption><img src="previas/V6.8.1-3-4.png" alt="Ponta mais visível com dobra e rebordo"></figure>
 </div>
 <p>A ponta se projeta mais para fora do cabelo. A dobra interna e a borda superior formam uma linha contínua até a ponta. As duas cenas usam a mesma câmera e iluminação no Blender.</p>
 </section>
-<footer>Com o jogo fechado, abra <strong>Escolher.cmd</strong> nesta pasta. Use 1 para testar só o corpo, 6 para testar tudo ou 7 para restaurar a V6.7.</footer>
+<footer>Com o jogo fechado, abra <strong>Escolher.cmd</strong> nesta pasta. Use 4 para o Noble e as orelhas, 5 para voltar aos cabelos anteriores ou 7 para restaurar a V6.7 inteira.</footer>
 </main>
 <script>
 const video=document.querySelector('video')
@@ -93,7 +93,7 @@ document.querySelectorAll('button:not(#speed)').forEach(button=>button.onclick=(
    const kind=group.dataset.group
    document.querySelectorAll(kind==='body'?'img.body':'.'+kind+' img').forEach((img,i)=>{
      const id=i?'8':'7'
-     img.src='previas/'+(kind==='body'?file+'.png':kind==='ear'?'V6.'+id+'-'+file+'.png':'6'+id+'-brow'+file+'.bmp')
+     img.src='previas/'+(kind==='body'?file+'.png':kind==='ear'?(i?'V6.8.1':'V6.7')+'-'+file+'.png':'6'+id+'-brow'+file+'.bmp')
    })
  }
 })

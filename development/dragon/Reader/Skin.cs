@@ -115,9 +115,11 @@ static partial class Skin
                 var rise=anchors.Select(a=>10*(a.At(xyz).Y-a.At(smile).Y)).ToArray();
                 Console.WriteLine($"Smile: displacement {move.Min():F3}..{move.Max():F3} mm, mean outward {rise.Average():F3} mm");
                 if(move.Max()<.2)throw new InvalidDataException("No cheek movement");
+                var faceIndices=ii.Skip((int)section.BaseIndex)
+                    .Take(3*(int)section.NumTriangles).Select(j=>(int)j).ToArray();
+                CheckExpression(xyz,smile,uv0,faceIndices);
                 Paint(game,work,uv);
-                Study.Compare(work,xyz,smile,uv0,ii.Skip((int)section.BaseIndex)
-                    .Take(3*(int)section.NumTriangles).Select(j=>(int)j).ToArray());
+                Study.Compare(work,xyz,smile,uv0,faceIndices);
                 // A diagnostic render uses the same UV and triangles in both poses.
                 var samples=anchors.Select((a,i)=>new{u=uv[i].X,v=uv[i].Y,
                     rest=a.At(xyz).ToArray3(),smile=a.At(smile).ToArray3()}).ToArray();
@@ -153,17 +155,6 @@ static partial class Skin
         int n=a>b?7:5;
         return ((n+1-i)*a+(i-1)*b)/n;
     }
-    // Lip boundaries use both the natural pigment and the UV contour. Keep
-    // the dark mouth opening, philtrum, pores and lower lip creases intact.
-    static (double a,double bottom,double light) Lip(double x,double y)
-    {
-        double arch=1176+65*Pow(x/158,1.44)-11*Bell((x-34)/25);
-        double baseLine=1361-62*Pow(x/150,2);
-        double mask=Ease((y-arch+10)/29)*Ease((baseLine-y+12)/30)*Ease((191-x)/42);
-        return (mask,Ease((y-1263)/35),Bell(x/98)*Bell((y-1332)/18));
-    }
-    static double Nose(double x,double y)=>Bell(x/32)*Bell((y-999)/29)+
-        .31*Bell(x/23)*Bell((y-940)/54)-.23*Bell((x-61)/15)*Bell((y-994)/45);
     static void Paint(DefaultFileProvider game,string work,Vector2[] uv)
     {
         byte[] Read(string name,string format,int size,bool srgb)
@@ -202,24 +193,23 @@ static partial class Skin
                 if(a>0){
                     double lum=(green-113)*.62+(red-190)*.39;
                     double inside=Ease((170-red)/46.0);
-                    double accent=13*light+3*bottom;
+                    double accent=14*light+3*bottom;
                     r=Mix(r,140+8*bottom+lum+accent,a);
                     g=Mix(g,108+6*bottom+lum+accent-9*inside,a);
                     b=Mix(b,135+6*bottom+lum+1.16*accent-29*inside,a);
                     if(a>.5)lips++;
                 }
             }
-            if(w<136 && y>=826 && y<1100){
-                double tip=Nose(w,y+.5);
-                double contour=Bell((w-62)/15)*Bell((y-994)/45);
-                double a=Ease((y-826)/30.0)*Ease((1100-y)/24.0)*Ease((136-w)/20);
-                r+=a*(6*tip-4*contour);g+=a*(3*tip-6*contour);b+=a*(6*tip-3*contour);
-                if(Abs(r-red)>.5)nose++;
+            if(w<516 && (y>1151 || w<253)){
+                var (_,tone)=Form(w,y+.5);
+                r+=tone;g+=tone;b+=tone;
+                // Measure the tip separately from the new bridge and alar shading.
+                if(w<80 && y>930 && y<1060 && Abs(tone)>.5)nose++;
             }
             return (r/255,g/255,b/255,1);
         });
         Console.WriteLine($"Tint coverage: scales {scales} lips {lips} nose {nose}");
-        if(scales is <30000 or >105000||lips is <13000 or >50000||nose is <1000 or >30000)
+        if(scales is <30000 or >105000||lips is <13000 or >50000||nose is <8000 or >20000)
             throw new InvalidDataException("Unexpected coverage");
         // DirectX tangent convention. Smooth height before differentiation to
         // avoid stepped highlights. Add only a small slope to the native normal.
@@ -227,11 +217,8 @@ static partial class Skin
             double y=(j+Y0+.5)/2;
             for(int i=0;i<W;i++){
                 double x=Abs((i+X0+.5)/2-1024);
-                if(x>200)continue;
-                if(y>1150){
-                    var (a,_,light)=Lip(x,y);
-                    field[j*W+i].Height=(float)(a*(.43*light+.29*Bell((x-31)/28)*Bell((y-1187)/13)));
-                }else field[j*W+i].Height=(float)(2.0*Nose(x,y));
+                if(x>=516 || (x>=253 && y<=1152))continue;
+                field[j*W+i].Height=(float)Form(x,y).height;
             }
         }
         var tmp=new float[W*H];

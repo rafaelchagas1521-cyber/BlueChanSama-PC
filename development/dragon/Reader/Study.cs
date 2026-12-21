@@ -5,7 +5,7 @@ using static System.MathF;
 // before the game's exposure, subsurface scattering, hair and makeup layers.
 static class Study
 {
-    const int Size=480;
+    const int Output=480;
     public static void Compare(string work,Vector3[] rest,Vector3[] smile,Vector2[] uv,int[] faces)
     {
         var color=File.ReadAllBytes(Path.Combine(work,"surfaces/Tex_P_EVE_Head_A.tga"));
@@ -15,6 +15,8 @@ static class Study
 
         void Draw(string name,Vector3[] pose,float degrees,float size,float cx,float cy,float cz)
         {
+            // Integrate four samples per pixel on wider views to reduce pore aliasing.
+            int scale=size>=4.5f ? 2 : 1, Size=scale*Output;
             float angle=degrees*PI/180;
             var eye=new Vector3(Sin(angle),-Cos(angle),0);
             var right=new Vector3(Cos(angle),Sin(angle),0);
@@ -35,6 +37,11 @@ static class Study
                 if(normals[j].LengthSquared()>1e-14)normals[j]=Vector3.Normalize(normals[j]);
             for(int i=0;i<faces.Length;i+=3){
                 int a=faces[i],b=faces[i+1],c=faces[i+2];
+                var duv=uv[b]-uv[a];var dvv=uv[c]-uv[a];
+                float jac=duv.X*dvv.Y-duv.Y*dvv.X;
+                if(Abs(jac)<1e-8f)continue;
+                var tangent=((pose[b]-pose[a])*dvv.Y-(pose[c]-pose[a])*duv.Y)/jac;
+                var bitangent=((pose[c]-pose[a])*duv.X-(pose[b]-pose[a])*dvv.X)/jac;
                 var pa=projected[a];var pb=projected[b];var pc=projected[c];
                 var lo=Vector3.Min(pa,Vector3.Min(pb,pc));
                 var hi=Vector3.Max(pa,Vector3.Max(pb,pc));
@@ -55,10 +62,12 @@ static class Study
                     if(t.X<1||t.Y<1||t.X>=2047||t.Y>=2047)continue;
                     var n=Vector3.Normalize(w*normals[a]+u*normals[b]+v*normals[c]);
                     if(Vector3.Dot(n,eye)<0)n=-n;
-                    var across=Vector3.Normalize(Vector3.Cross(Vector3.UnitZ,n));
-                    var down=Vector3.Cross(across,n);
+                    var across=Vector3.Normalize(tangent-n*Vector3.Dot(tangent,n));
+                    var down=Vector3.Cross(n,across);
+                    if(Vector3.Dot(down,bitangent)<0)down=-down;
                     int no=18+4*((int)(2*t.Y)*4096+(int)(2*t.X));
-                    n=Vector3.Normalize(n+across*(normal[no+2]/127.5f-1)+down*(normal[no+1]/127.5f-1));
+                    float dx=normal[no+2]/127.5f-1,dy=normal[no+1]/127.5f-1;
+                    n=Vector3.Normalize(n*Sqrt(Max(0,1-dx*dx-dy*dy))+across*dx+down*dy);
                     float diffuse=Sqrt(.33f+.77f*Max(0,Vector3.Dot(n,light)));
                     float spec=22*Pow(Max(0,Vector3.Dot(n,halfway)),55);
                     float fx=t.X-.5f,fy=t.Y-.5f;
@@ -72,9 +81,19 @@ static class Study
                     }
                 }
             }
+            if(scale==2){
+                var output=new byte[Output*Output*3];
+                for(int y=0;y<Output;y++)
+                for(int x=0;x<Output;x++)
+                for(int lane=0;lane<3;lane++){
+                    int j=6*(y*Size+x)+lane;
+                    output[3*(y*Output+x)+lane]=(byte)((pixels[j]+pixels[j+3]+pixels[j+3*Size]+pixels[j+3*Size+3]+2)/4);
+                }
+                pixels=output;
+            }
             using var file=new BinaryWriter(File.Create(Path.Combine(work,"study-"+name+".bmp")));
             file.Write((ushort)0x4d42);file.Write(54+pixels.Length);file.Write(0);file.Write(54);
-            file.Write(40);file.Write(Size);file.Write(-Size);file.Write((ushort)1);file.Write((ushort)24);
+            file.Write(40);file.Write(Output);file.Write(-Output);file.Write((ushort)1);file.Write((ushort)24);
             file.Write(0);file.Write(pixels.Length);file.Write(new byte[16]);file.Write(pixels);
         }
         Draw("frente",rest,0,3.98f,4.12f,-8,156.59f);
@@ -84,5 +103,19 @@ static class Study
         Draw("sorriso",smile,0,3.98f,4.12f,-8,156.59f);
         Draw("sorriso-angulo",smile,38,3.98f,4.12f,-8,156.59f);
         Draw("batom",rest,0,5.8f,0,-10,155.08f);
+        Draw("arco",rest,0,3.6f,0,-10,154.97f);
+        Draw("arco-sorriso",smile,0,3.6f,0,-10,154.97f);
+        Draw("boca-angulo",rest,45,6.2f,0,-10,155);
+        Draw("batom-leve",mild,0,5.8f,0,-10,155.08f);
+        Draw("batom-sorriso",smile,0,5.8f,0,-10,155.08f);
+        Draw("contorno-sorriso",smile,0,11.3f,0,-10,154);
+        Draw("contorno-leve",mild,0,11.3f,0,-10,154);
+        Draw("contorno-angulo-sorriso",smile,40,11.3f,0,-9,154);
+        Draw("contorno",rest,0,11.3f,0,-10,154);
+        Draw("contorno-angulo",rest,40,11.3f,0,-9,154);
+        Draw("contorno-perfil",rest,90,10,0,-9,154);
+        light=Vector3.Normalize(new Vector3(-.77f,-.54f,.35f));
+        Draw("relevo",rest,0,5.8f,0,-10,155.08f);
+        Draw("relevo-sorriso",smile,0,5.8f,0,-10,155.08f);
     }
 }

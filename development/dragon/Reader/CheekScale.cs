@@ -8,7 +8,7 @@ static partial class Skin
     static double Mix(double a,double b,double t)=>a+(b-a)*t;
     // One sample per normal texel and four per colour texel. In UV space
     // the layers share the skin's depth, occlusion and expressive motion.
-    const int X0=960,Y0=1520,W=2176,H=1280;
+    const int X0=960,Y0=1520,W=2176,H=1792;
     struct Layer {public float Alpha,R,G,B,Height;}
     static Layer[] Relief(Vector2[] uv)
     {

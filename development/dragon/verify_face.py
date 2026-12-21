@@ -130,6 +130,24 @@ def skin_checks(albedo,normal,anchors):
             low,high=normal.getchannel(k).crop((2*u-70,1730,2*u+70,1950)).getextrema()
             assert low<118 and high>137 and low>25 and high<232,(u,k,low,high)
     print('Mauve lips, nose tones and cheek normal variation PASS')
+    # Average over several compressed blocks, independently on each side.
+    # The ridges must turn in opposite directions in the tangent map.
+    def patch(img,x,y,r=6):
+        d=img.width//2048
+        return ImageStat.Stat(img.crop(((1024+x-r)*d,(y-r)*d,(1024+x+r)*d,(y+r)*d))).mean
+    def mauve(x):
+        _,g,b,_=patch(albedo,x,1175,4)
+        return b-g
+    for side in (-1,1):
+        inner=patch(normal,side*15,1138)[0]
+        outer=patch(normal,side*35,1138)[0]
+        contrast=patch(albedo,side*24,1138,7)[0]-patch(albedo,0,1138,7)[0]
+        assert 48<side*(outer-inner)<84,('philtrum slope',side,inner,outer)
+        assert 4<contrast<15,('philtrum tint',side,contrast)
+        assert mauve(side*27)>max(mauve(0),mauve(side*64))+9,('bow',side)
+    chin=patch(albedo,35,1460,10)[0]-patch(albedo,35,1532,10)[0]
+    assert 14<chin<27,('chin transition',chin)
+    print('Twin philtrum ridges, Cupid bow and chin transition PASS')
 
 skin_checks(decode('Tex_P_EVE_Head_A',2048,True),decode('Tex_P_EVE_Head_N',4096,False),read('uv-fit'))
 

@@ -4,29 +4,31 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
-## V6.5 · rosto e cabelo
+## V6.6 · contorno, nariz e lábios
 
-Abra o [comparativo local](models/rosto.html) para alternar entre o conceito, os cinco prints da V6.4 e os estudos da V6.5. **Comparar versões com a mesma luz** usa as imagens de estúdio das duas versões na mesma pose. **Comparar expressões** mostra a mudança da bochecha em uma câmera fixa. As abas de cabelo mostram a peça isolada no Blender.
+O [comparativo local](models/rosto.html) abre com o conceito D e os estudos das versões 6.5 e 6.6 na mesma pose e luz. Em **Luz lateral**, alterne a versão à direita para ver as duas cristas que ligam a base do nariz ao arco do lábio superior. Em **Contorno**, compare a transição da mandíbula para o queixo. **Comparar expressões** mantém a câmera fixa e mostra o sorriso simulado.
 
-A pele conserva o encaixe das 19 escamas por lado. A borda ganhou contraste e o degradê ficou mais azul. O batom é um malva menos saturado com luz no centro do lábio inferior. A íris é um pouco mais clara e rosada. A malha do rosto, o nariz, as pálpebras, a pupila e os controles faciais seguem como na V6.4.
+A V6.6 ajusta a cor e o relevo do nariz, do filtro labial, dos lábios e da mandíbula. O batom mantém a base malva. A malha da EVE conserva a silhueta, as expressões e os movimentos originais. As 19 escamas de cada lado, os olhos e as sobrancelhas permanecem como na V6.5.
+
+**Ver captura do jogo** mostra as fotos da V6.5 Motion e, para os sorrisos, as da V6.4. As abas de cabelo incluem vistas isoladas do Blender. **Comprimento** traz links para as referências do salão. As capturas e os estudos estão disponíveis somente no computador de teste.
 
 O penteado usa o material de cabelo do jogo, duas cores de mecha e mapas próprios de 2.048 × 2.048. A franja e o comprimento têm camadas recortadas e fios soltos. Os coques recebem arcos sobre as tranças. Uma máscara atua na cauda auxiliar de **EVE_HR_01, cor A**. Qualquer peça que use essa mesma instância poderá perder a cauda. A espada permanece visível. A variante Motion liga a franja e as laterais às seis cadeias nativas. Na versão fixa, todo o cabelo acompanha a cabeça. O comprimento das costas não tem física independente em nenhuma das duas.
 
-**Teste no jogo** · Use o Planet Diving Suit (7th) e o primeiro penteado na cor A. Em modo foto, oculte a interface com H. Compare repouso, sorriso leve e sorriso aberto sob a mesma luz. Confira íris, batom, pontas das escamas e contorno sobre os olhos. Gire até o perfil e as costas para verificar o encaixe atrás das orelhas e a ausência do cabelo castanho. Teste os dois comprimentos da cauda auxiliar, luz neutra e sol forte. Observe também o desempenho durante o movimento.
+**Teste no jogo** · Use o Planet Diving Suit (7th) e o primeiro penteado na cor A. No modo foto, oculte a interface com H. Compare repouso, sorriso leve e sorriso aberto sem mudar o enquadramento. Olhe a ponta do nariz e o arco dos lábios sob luz difusa e depois com a luz vindo de lado. Em três quartos, confira se o relevo acompanha a boca sem formar vincos escuros.
 
-### V6.5 Motion
+### V6.6 Motion
 
-A variante Motion reutiliza os módulos 01 a 03 da V6.5 fixa. Apenas o módulo 04 muda. A opção depende do controlador de animação do primeiro penteado. Compare o movimento das laterais ao virar a cabeça, a folga ao redor dos olhos e o comportamento em cenas de diálogo.
+A variante Motion reutiliza os módulos 01 a 03 da V6.6 fixa. Apenas o módulo 04 muda. A opção depende do controlador de animação do primeiro penteado. Compare o movimento das laterais ao virar a cabeça, a folga ao redor dos olhos e o comportamento em cenas de diálogo.
 
 Com o jogo fechado, use apenas uma das duas variantes. O comando de atualização guarda a anterior.
 
 | Objetivo | Comando na raiz do projeto |
 | --- | --- |
-| Gerar a opção com movimento após compilar a V6.5 fixa | `./dragon/motion.ps1` |
+| Gerar a opção com movimento após compilar a V6.6 fixa | `./dragon/motion.ps1` |
 | Repetir os testes da variante Motion | `./dragon/motion.ps1 -CheckOnly` |
 | Conferir os arquivos sem instalar | `./dragon/release.ps1 CheckVariant -NativeFace -Motion` |
 | Ativar a variante Motion | `./dragon/release.ps1 Update -NativeFace -Motion` |
-| Voltar à V6.5 fixa | `./dragon/release.ps1 Update -NativeFace` |
+| Voltar à V6.6 fixa | `./dragon/release.ps1 Update -NativeFace` |
 
 O ZIP de Motion fica em `build/Motion65/D-Experimental-Motion.zip` e a versão fixa em `build/D-Experimental.zip`. Cada ZIP já contém os 12 arquivos.
 
@@ -42,7 +44,7 @@ O ZIP de Motion fica em `build/Motion65/D-Experimental-Motion.zip` e a versão f
 
 As prévias mostram a geometria em estúdio no Blender. As imagens de conceito e as capturas de jogo são referências de comparação separadas. A cena editável inclui roupa, rosto, cabelo, cauda, materiais, luzes e câmera. A pele do rosto usa a referência D. As íris, pálpebras, cílios e escamas têm geometria própria. O arquivo editável inclui as texturas do rosto, dos olhos e do tule. As mangas usam uma camada externa de tecido com bordados e um braço de pele por dentro. O estúdio aproxima a transparência com um canal alfa. No jogo, o material nativo usa opacidade conforme o ângulo de visão e um mapa de normais para o relevo da trama. Os desenhos de referência foram mantidos em [references](references).
 
-## Instalação da V6.5
+## Instalação da V6.6
 
 As mudanças na pele, nos olhos e nas sobrancelhas também podem aparecer em outros trajes que compartilhem esses recursos da EVE. Outros mods de rosto que alterem os mesmos mapas podem entrar em conflito. O penteado controla os chifres e as extensões das orelhas.
 
@@ -50,7 +52,7 @@ As mudanças na pele, nos olhos e nas sobrancelhas também podem aparecer em out
 | --- | --- |
 | 01 Materials | Instâncias e texturas comuns preservadas da V5. |
 | 02 Outfit | As duas variantes do traje com as peças rígidas das bochechas removidas. |
-| 03 Face | Mapas locais de cor e relevo com escamas, batom e contorno nasal. Instâncias da íris e das sobrancelhas. |
+| 03 Face | Mapas locais de cor e relevo com escamas, nariz, filtro labial, lábios e queixo. Instâncias da íris e das sobrancelhas. |
 | 04 Hair | Penteado, materiais de fios, máscara da cauda A, chifres e pontas das orelhas. |
 
 Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. O módulo 02 depende de 01. O módulo 03 usa os materiais de pele e olhos do jogo. Os chifres em 04 conservam o cristal de 01. Mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
@@ -77,9 +79,9 @@ Ambiente usado no Windows com PowerShell 7, Python 3 com Pillow 13 para leitura 
 
 Omitir `-PortableSdk` usa um SDK já disponível. A primeira compilação restaura CUE4Parse via NuGet. A compatibilidade depende do mapeamento da versão instalada. Guarde alterações manuais fora de `build`, pois a geração substitui as saídas anteriores.
 
-A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.5. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
+A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.6. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
 
-Durante a compilação, `Skin.cs` projeta os pontos das escamas em UV0 da EVE e prepara os dois mapas modificados a partir da instalação local. `Study.cs` gera sete estudos em `build/face6/study-*.bmp` para a comparação. A validação relê o pacote da Unreal, confere os parâmetros dos olhos, verifica os 38 centros de escama e compara os mapas BC7 e BC5 com os arquivos de entrada. `Fibres.cs` gera os mapas lineares de cobertura, altura, variação por fio e raiz. `groom.py` distribui as mechas nas guias. A validação testa a máscara vazia da cauda, a cobertura de cada faixa e as coordenadas dos triângulos. `hair_studio.py` gera três vistas em `build/face6/studio-*.png`. Os estudos e os mapas ficam no computador de teste.
+Durante a compilação, `Skin.cs` projeta os pontos das escamas em UV0 da EVE e prepara os dois mapas modificados a partir da instalação local. `Features.cs` modela o relevo e verifica 22 pontos durante o sorriso. `Study.cs` gera 20 estudos em `build/face6/study-*.bmp` para a comparação. As imagens correspondentes da pele anterior ficam em `build/history/v6.5/comparativo`. A validação relê o pacote da Unreal, confere os parâmetros dos olhos, verifica os 38 centros de escama e compara os mapas BC7 e BC5 com os arquivos de entrada. `Fibres.cs` gera os mapas lineares de cobertura, altura, variação por fio e raiz. `groom.py` distribui as mechas nas guias. A validação testa a máscara vazia da cauda, a cobertura de cada faixa e as coordenadas dos triângulos. `hair_studio.py` gera três vistas em `build/face6/studio-*.png`. Os estudos e os mapas ficam no computador de teste.
 
 A cena local `build/face6/D-attachments.blend` contém as peças próprias e deixa livre a área da cabeça. A face original aparece no jogo. A compilação usa os diretórios `build/NativeFace` e `build/FaceStage`. O instalador anterior permanece compatível com a estrutura de 12 arquivos.
 

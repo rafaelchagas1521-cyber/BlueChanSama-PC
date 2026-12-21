@@ -117,8 +117,17 @@ O traje, as botas, a cauda, os chifres e as orelhas apareceram no jogo. Seis cap
 - Os oito testes negativos rejeitaram escama verde, batom fora de faixa, sorriso imóvel, perda de amostra, relevo plano, máscara da cauda visível, cabelo inteiramente opaco e raízes invertidas. As nove vistas do comparativo local passaram nos testes de navegação.
 - Instalação ativa verificada contra os 12 arquivos em `build/history/v6.5-motion/D-Experimental-Motion.zip`. Somente os três arquivos de 04 Hair diferem da V6.5 fixa, guardada em `build/history/installed-20261221-040135-153`. Os outros 156 arquivos de mods preservaram caminho, tamanho e data de modificação.
 
+## V6.6 · nariz, filtro labial, boca e contorno
+
+- As oito capturas da V6.5 Motion foram guardadas em `tests/local/V6.5`. A franja e os coques mostram mais fios. A parte longa ainda parece rígida. As duas vistas de Noble Elegance e a vista de Planet Diving Tail ficam como referências para rever a queda do cabelo.
+- O conceito D tem o arco do lábio e a passagem da ponta do nariz para as narinas mais definidos. O primeiro teste deixou os picos agudos no sorriso. A segunda versão arredondou os picos e distribuiu o relevo entre as duas cristas do filtro e o sulco central. A cor e o relevo também suavizam a passagem da mandíbula para o queixo. A silhueta geométrica da EVE foi preservada.
+- Os 20 estudos de cada versão usam o mesmo cálculo de luz a partir das coordenadas da pele, com uma vista sob luz lateral. Os renders mostram apenas o material da pele. As capturas de sorriso continuam sendo as da V6.4.
+- As 38 escamas preservaram cor e relevo nas áreas comparadas antes e depois da compressão, nas duas variantes. Os 5.434 pontos em repouso e no sorriso coincidem com a V6.5. A conferência de 22 pontos de referência durante 21 poses de sorriso verificou o movimento dos cantos da boca e a ordem dos pontos do nariz até o queixo. As quatro verificações negativas detectaram cor antiga, relevo antigo, amostra ausente e sorriso imóvel.
+- A leitura da Unreal confirmou os mapas de 2.048 e 4.096 pixels e os parâmetros anteriores da íris, das sobrancelhas e do cabelo. As variantes fixa e Motion passaram nos testes de geometria. O teste da Motion incluiu as seis poses de movimento e o retorno ao repouso.
+- Apenas os três arquivos de 03 Face mudaram em relação à V6.5 de cada variante. Os ZIPs locais ficam em `build/history/v6.6` e `build/history/v6.6-motion`. A instalação anterior da V6.5 Motion ficou em `build/history/installed-20261221-094319-595`. Os 12 arquivos ativos correspondem à V6.6 Motion. Os outros 156 arquivos de mods mantiveram caminho, tamanho e data de modificação.
+
 ## Próxima revisão visual
 
-No [comparativo](models/rosto.html), conferir os estudos sob a mesma luz. A V6.5 ainda precisa de confirmação visual no jogo, incluindo a cauda auxiliar na cor A, mechas em movimento, transparência das pontas contra o céu, brilho da íris sob a franja e batom em luz neutra e quente.
+No [comparativo](models/rosto.html), começar por **Luz lateral** e **Filtro labial**. No jogo, verificar se o arco e o sulco entre nariz e boca permanecem suaves com sol direto e na sombra, tanto em repouso como ao sorrir.
 
 [Referência sobre instâncias de material](https://github.com/Stellar-Blade-Modding-Team/Stellar-Blade-Modding-Guide/wiki/Creating-A-Material-Instance)

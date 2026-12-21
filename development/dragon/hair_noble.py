@@ -79,17 +79,24 @@ for group in islands.values():
     if not band:band=sorted(points,key=lambda p:p.z)[:max(2,len(points)//5)]
     if sum(p.y for p in band)/len(band)<0:continue
     x=sum(p.x for p in band)/len(band)
-    j,u=pair(x)
+    # Keep the layers of a lock coherent, but avoid coupling adjacent
+    # locks to the same lateral pair in exactly the same proportion.
+    depth=sum(p.y for p in band)/len(band)
+    flow=sin(x*.52+depth*.27+low*.081)
+    j,u=pair(x+1.42*flow)
     counts[order[j+(u>.5)]]+=1
     for i,p in zip(group,points):
-        posterior[i]=(j,u)
+        posterior[i]=(j,u,flow)
         # Let the shoulders clear the first bend, then match the greater
         # backward sweep of this rig. Only the ends gather toward the centre.
         t=smooth((152-p.z)/72)
         s=smooth((112-p.z)/53)
-        p.y+=2.8*smooth((154-p.z)/15)+14.6*t+1.4*s
+        p.y+=2.8*smooth((155-p.z)/20)+14.6*t+1.4*s
         p.x*=1-.047*t-.32*s
         p.y=clearance(*p)
+        # Compress the rear outline gently, leaving the underlayer clear.
+        p.y-=(1.15+1.12*smooth((151-p.z)/10))*smooth((158-p.z)/10)*smooth((p.z-122)/13)*smooth((p.y-11)/9)
+        p.y+=flow*.74*smooth((121-p.z)/30)*smooth((p.z-75)/16)
         mesh.vertices[i].co=p
 # On a quarter turn the two outer wisps can graze the upper lid even if
 # the extreme poses are clear. Feather their tips away from the eye.
@@ -118,20 +125,52 @@ def follow(result,key,z,factor):
         result[lo]+=factor*(1-f)
         result[hi]+=factor*f
 
+# Sample the long-hair motion profile in centimetres. The native fringe
+# uses other drivers and is excluded from the rear measurement.
+fall={int(row['z']):row for row in driver['fall']}
+assert all(fall[z]['count']>80 for z in range(70,163,2))
+def depth_sample(z):
+    z=max(60,min(z,163.999))
+    k=int(z//2)*2
+    a,b=fall[k],fall[k+2]
+    f=(z-k)*.5
+    return ((1-f)*a['mobile']+f*b['mobile'],(1-f)*a['joint']+f*b['joint'])
+
+def cascade(result,j,u,x,z,flow):
+    # At a given height the side locks leave the scalp slightly earlier
+    # than those in the middle. Stagger the handoff between whole ribbons.
+    lift=1.55-3.12*smooth((abs(x)-2.6)/8.5)
+    w,level=depth_sample(z+(lift+.52*flow)*smooth((z-126)/15))
+    w+=(1-w)*smooth((136-z)/6)
+    if w<.003:
+        result['Root']=1.
+        return
+    result['Root']=1-w
+    # Let outer layers pick up the next bend at slightly different lengths.
+    # Follow the actual chain spacing near the tips rather than driving all
+    # ends from one height and one central joint.
+    level+=.20*flow*smooth((149-z)/43)
+    level=max(1.,min(12.999,level))
+    k=int(level)-1
+    v=level-1-k
+    # Split the (lateral, vertical) cell along its diagonal while a head
+    # weight is present. Preserve both means with only three moving bones.
+    # Once clear of the neck, ease into ordinary bilinear interpolation.
+    diag=min(u,v)
+    t=diag+(u*v-diag)*smooth((130-z)/12)
+    left,right=chains[order[j]],chains[order[j+1]]
+    for ids,baseW,tipW in ((left,1-u-v+t,v-t),(right,u-t,t)):
+        result[ids[k]]+=w*baseW
+        result[ids[k+1]]+=w*tipW
+
 def bind(i,p):
     if i not in mobile:return {'Root':1.}
     x,y,z=p
     a=abs(x)
     result=defaultdict(float)
     if i in posterior:
-        j,u=posterior[i]
-        # Finish the head-to-chain crossfade before adding distal pivots.
-        # Two lateral chains times two successive joints fit four UE weights.
-        w=smooth((156.7-z)/7.6)
-        result['Root']=1-w
-        h=z+8.1*smooth((z-128)/21)
-        follow(result,order[j],h,w*(1-u))
-        follow(result,order[j+1],h,w*u)
+        j,u,flow=posterior[i]
+        cascade(result,j,u,x,z,flow)
     elif y< -3.57 and z<168.2:
         side='L' if x>=0 else 'R'
         bangs=.255*smooth((168.2-z)/5)*smooth((z-156.8)/2.6)*smooth((-y-5.6)/2.6)

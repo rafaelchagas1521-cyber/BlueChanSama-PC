@@ -42,18 +42,13 @@ textures={}
 links={}
 def texture(key):
     if key in textures:return textures[key]
-    if native_face and key.startswith('/Game/'):
-        # Only the game supplies the eyebrow mask. The temporary texture
-        # establishes its import class and path in excluded chunk 8240.
-        if key not in parents:
-            t=import_file(key,work/'surfaces/Tex_P_EVE_Head_A.tga')
-            setprops(t,compression_settings=u.TextureCompressionSettings.TC_MASKS,srgb=False)
-            save(t)
-            parents[key]=t
-        return parents[key]
     t=import_file(dst+'/'+key,work/'surfaces'/(key+'.tga'))
     if key.endswith('_N'):
         setprops(t,compression_settings=u.TextureCompressionSettings.TC_NORMALMAP,srgb=False)
+    elif key=='T_Brow_O':
+        # Preserve the original colour sampler and the native two-strip UVs.
+        setprops(t,compression_settings=u.TextureCompressionSettings.TC_BC7,srgb=True,
+                 mip_gen_settings=u.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     elif key.endswith('_M') or key=='T_Zero':
         setprops(t,compression_settings=u.TextureCompressionSettings.TC_MASKS,srgb=False)
     else:
@@ -72,7 +67,7 @@ def proxy(path,values):
         if isinstance(value,str):
             param=ed.create_material_expression(proxy,u.MaterialExpressionTextureSampleParameter2D,-1450,310*i)
             sample=u.MaterialSamplerType
-            st=sample.SAMPLERTYPE_NORMAL if value.endswith('_N') else sample.SAMPLERTYPE_MASKS if value.endswith(('_M','_O')) or value=='T_Zero' else sample.SAMPLERTYPE_COLOR
+            st=sample.SAMPLERTYPE_NORMAL if value.endswith('_N') else sample.SAMPLERTYPE_MASKS if value.endswith('_M') or value=='T_Zero' else sample.SAMPLERTYPE_COLOR
             setprops(param,parameter_name=name,texture=texture(value),sampler_type=st)
         elif isinstance(value,tuple):
             param=ed.create_material_expression(proxy,u.MaterialExpressionVectorParameter,-1450,310*i)
@@ -251,10 +246,10 @@ elif native_face:
     head=pc+'CH_P_EVE_Head/'
     brow=material_instance(head+'Materials/MI_EyeBrow1',head+'Materials/testmaterial_eyebrow',{
         'BaseColour':(.0089,.00465,.0102,0.),'RefractionDepthBias':0.,
-        'Mask':head+'Textures/Tex_P_EVE_eyebrow_O'},direct=True)
+        'Mask':'T_Brow_O'},direct=True)
     # Keep the two native head materials, their shader permutations and
     # all expression controls. The skin samples both maps through UV0.
-    face_maps=[]
+    face_maps=[textures.pop('T_Brow_O')]
     for suffix in ('A','N'):
         key='Tex_P_EVE_Head_'+suffix
         t=import_file(head+'Textures/'+key,work/'surfaces'/(key+'.tga'))

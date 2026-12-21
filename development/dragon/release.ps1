@@ -2,12 +2,14 @@ param(
     [ValidateSet('Prepare','Install','Update','Disable','Enable','CheckVariant')][string]$Action='Prepare',
     [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade',
     [switch]$NativeFace,
-    [switch]$Motion
+    [switch]$Motion,
+    [switch]$HeadOnly
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $origin=Join-Path $root 'build\DragonStage\WindowsNoEditor\SB\Content\Paks'
 $release=Join-Path $root 'build\D-Experimental'
+if($HeadOnly -and (!$NativeFace -or $Action -ne 'Update')){throw 'HeadOnly requires Update -NativeFace'}
 if($Motion){
     if(!$NativeFace -or $Action -notin 'CheckVariant','Update'){throw 'Use CheckVariant or Update with -NativeFace -Motion'}
     $release=Join-Path $root 'build\Motion65\D-Experimental'
@@ -70,7 +72,11 @@ if ($Action -eq 'Update') {
     New-Item -ItemType Directory -Path $staged | Out-Null
     New-Item -ItemType Directory -Force -Path (Split-Path $previous -Parent) | Out-Null
     foreach($name in $names){
-        $file=Join-Path $release $name
+        # A fresh UE cook can assign a new package ID to an unchanged
+        # costume. Keep the current materials and outfit together.
+        $file=if($HeadOnly -and $name -match '^DragonD_0[12]_'){
+            Join-Path $folder $name
+        }else{Join-Path $release $name}
         $copy=Join-Path $staged $name
         [IO.File]::Copy($file,$copy,$false)
         if((Get-FileHash -LiteralPath $file).Hash -ne (Get-FileHash -LiteralPath $copy).Hash){throw "Bad copy: $name"}

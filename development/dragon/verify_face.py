@@ -23,7 +23,7 @@ names=[p['name'] for p in manifest['parts']]
 assert names==['CH_P_EVE_09','CH_P_EVE_09_NoHair','EVE_HR_01']
 head='/Game/Art/Character/PC/CH_P_EVE_Head/'
 brow=head+'Materials/MI_EyeBrow1'
-brow_mask=head+'Textures/Tex_P_EVE_eyebrow_O'
+brow_mask='/Game/DragonD/T_Brow_O'
 hr='/Game/Art/Character/PC/00_HR/EVE_HR_01/Materials/MI_EVE_HR_01_'
 tail='MI_EVE_HR_01_Tail_TypeA'
 assert set(links)=={'MI_EyeRefractive1','MI_EyeBrow1','MI_Ink','MI_IrisSilk',tail}
@@ -36,7 +36,7 @@ for name in ['MI_Ink','MI_IrisSilk',tail]:
         assert .4<vals['Roughness']<.5 and vals['TipColor'][2]>vals['RootColor'][2]
         assert vals['Tangent']==[0.,2.,0.,1.]
 assert links['MI_EyeBrow1']['parent']==head+'Materials/testmaterial_eyebrow'
-assert links['MI_EyeBrow1']['values']['Mask']==brow_mask
+assert links['MI_EyeBrow1']['values']['Mask']=='T_Brow_O'
 assert links['MI_EyeRefractive1']['parent']==eye+'_Cin'
 assert set(links['MI_EyeRefractive1']['values'])=={
     'IrisHueTint','IrisHueShift','IrisBrightness','SpecularityIris','SpecularityScelera','ShadowRadius',
@@ -52,10 +52,11 @@ for asset in [eye,brow]+[head+'Textures/Tex_P_EVE_Head_'+k for k in 'AN']:
 expected[package(hr+'Tail_TypeA')]='pakchunk8244'
 for asset in ['MI_Ink','MI_IrisSilk','T_Coverage_M','T_Fibre_M','T_ClearTail_M']:
     expected[package('/Game/DragonD/'+asset)]='pakchunk8244'
-assert files[package(brow_mask)]=='pakchunk8240'
+expected[package(brow_mask)]='pakchunk8243'
+assert package(head+'Textures/Tex_P_EVE_eyebrow_O') not in files
 assert {k:v for k,v in files.items() if v!='pakchunk8240'}==expected
 assert all('/CH_P_EVE_Head/' not in k for k,v in shared['files'].items() if v=='pakchunk8241')
-print('Only native skin colour, normals, iris and brow parameters in Face PASS')
+print('Only native skin colour, normals, iris, brow mask and parameters in Face PASS')
 for name,info in links.items():
     inst=compiled['instances'][name]
     parent=inst['Parent']
@@ -149,6 +150,18 @@ def skin_checks(albedo,normal,anchors):
     assert 14<chin<27,('chin transition',chin)
     print('Twin philtrum ridges, Cupid bow and chin transition PASS')
 
+def check_brow():
+    mask=decode('T_Brow_O',512,True).getchannel('R')
+    for start,end in ((0,60),(226,264),(424,512)):
+        assert mask.crop((start,0,end,512)).getextrema()[1]<=2
+    for start,end in ((60,226),(264,424)):
+        strip=mask.crop((start,0,end,512))
+        hist=strip.histogram()
+        assert sum(hist[180:])>2400 and sum(hist[30:160])>600
+        assert strip.getbbox()[1]>5 and strip.getbbox()[3]<510
+    print('Two isolated eyebrow strips and feathered tips PASS')
+
+check_brow()
 skin_checks(decode('Tex_P_EVE_Head_A',2048,True),decode('Tex_P_EVE_Head_N',4096,False),read('uv-fit'))
 
 def fibre_check(key,size,bc):

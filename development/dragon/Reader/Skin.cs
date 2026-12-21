@@ -119,7 +119,12 @@ static partial class Skin
                     .Take(3*(int)section.NumTriangles).Select(j=>(int)j).ToArray();
                 CheckExpression(xyz,smile,uv0,faceIndices);
                 Paint(game,work,uv);
-                Study.Compare(work,xyz,smile,uv0,faceIndices);
+                var eyebrow=lod.Sections.Single(s=>mesh.SkeletalMaterials[s.MaterialIndex]
+                    .MaterialInterface!.ToString()!.Contains("MI_EyeBrow1."));
+                var browIndices=ii.Skip((int)eyebrow.BaseIndex)
+                    .Take(3*(int)eyebrow.NumTriangles).Select(j=>(int)j).ToArray();
+                BrowMap(game,work,uv0,browIndices);
+                Study.Compare(work,xyz,smile,uv0,faceIndices,browIndices);
                 // A diagnostic render uses the same UV and triangles in both poses.
                 var samples=anchors.Select((a,i)=>new{u=uv[i].X,v=uv[i].Y,
                     rest=a.At(xyz).ToArray3(),smile=a.At(smile).ToArray3()}).ToArray();
@@ -187,9 +192,16 @@ static partial class Skin
                     scales++;
                 }
             }
+            double powder=BrowShade(w,y+.5);
+            r-=7.2*powder;g-=6.8*powder;b-=4.8*powder;
             if(w<193 && y>=1150 && y<1376){
                 var (mask,bottom,light)=Lip(w,y+.5);
                 double a=mask*(.87+.13*Ease((red-green-34)/40));
+                // The base skin already contains red pigment at the corners.
+                // Reduce its chroma locally while retaining the crease value.
+                double outer=Ease((w-118)/36)*Ease((189-w)/26);
+                double veil=outer*Bell((y-1253)/34.0)*Ease((red-green-48)/27.0);
+                r-=9*veil;g+=6*veil;b+=5*veil;
                 if(a>0){
                     double lum=(green-113)*.62+(red-190)*.39;
                     double inside=Ease((170-red)/46.0);

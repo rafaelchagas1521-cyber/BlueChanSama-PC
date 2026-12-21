@@ -4,15 +4,16 @@ using static System.Math;
 static partial class Skin
 {
     // Distances in the 2K colour UV layout, sampled again at 4K for normals.
-    // Keep the same pigment family as V6.5. Separate the paired peaks from
-    // the central notch, with a softer fade towards the mouth corners.
+    // Keep the central Cupid bow and the philtrum from V6.6. Taper the
+    // vermilion at the sides without moving the animated lip corners.
     static double Bow(double x)=>1176+67*Pow(x/158,1.51)-13*Bell((x-32)/28)+3.3*Bell(x/16);
     static (double a,double bottom,double light) Lip(double x,double y)
     {
         double arch=Bow(x);
         double baseLine=1364-65*Pow(x/150,2)-2*Bell(x/15);
         double fade=16+12*Ease((x-40)/100);
-        double mask=Ease((y-arch)/fade+.43)*Ease((baseLine-y+11)/26)*Ease((184-x)/43);
+        double taper=Ease((x-76)/78);
+        double mask=Ease((y-arch-4*taper)/fade+.43)*Ease((baseLine-y+11-5*taper)/26)*Ease((168-x)/46);
         double light=Bell(x/86)*Bell((y-1329-3*Bell(x/22))/16);
         return (mask,Ease((y-1263)/35),light);
     }

@@ -90,7 +90,7 @@ i,j=i[valid],j[valid]
 length=lengths(xyz)
 bands=[(rear>0)&(z>=140)&(z<150),(rear>0)&(z>=104)&(z<119),(rear>0)&(z<89)]
 src=np.column_stack([xyz,np.ones(len(z))])
-def test(axis,degrees,frame=None):
+def test(axis,degrees,frame=None,run=False):
     mats=[]
     for k,node in enumerate(bones):
         parent=node['parent']
@@ -104,6 +104,10 @@ def test(axis,degrees,frame=None):
             depth=int(names[k][-2:])
             offset=pivots[names.index(names[k][:-2]+'01')].x
             angle=degrees*(.89+.21*sin(offset*.29+depth*.38))
+            if run:
+                # An impulse on the first pivot, with successive joints
+                # counter-rotating as the distal hair catches up.
+                angle*=(1,-.40,-.19,-.10,-.09,-.08,-.04,.01,.08,.11,.03,0,0,0)[depth-1]
             if frame is not None:
                 # Preview a traveling turn. These are author-defined angles,
                 # not the integration parameters of the in-game solver.
@@ -135,6 +139,18 @@ def test(axis,degrees,frame=None):
         assert not hits and stretch[0]>.85 and stretch[1]<1.15
         if '--record' in sys.argv:np.save(out/'sequence'/f'{frame:03}.npy',bent.astype('<f4'))
         return dict(frame=frame,median_mm=mm,edge_ratio=stretch,contacts=hits)
+    if run:
+        # Check for a shelf across the nape where Root used to end abruptly.
+        lift=[]
+        for h in range(134,157,2):
+            row=(np.abs(z-h)<1.25)&(rear>0)
+            assert row.sum()>50
+            lift.append(round(float(np.median((bent[row,2]-z[row])))*10,2))
+        peak=max(abs(a-b) for a,b in zip(lift,lift[1:]))
+        print('Sprint impulse',degrees,'nape lift (mm)',lift,'max step',peak,flush=True)
+        assert not hits and peak<.37*degrees and stretch[1]<1.20
+        np.save(out/f'sprint-{degrees}.npy',bent.astype('<f4'))
+        return dict(angle=degrees,nape_mm=lift,peak_step_mm=peak,edge_ratio=stretch,contacts=hits)
     if axis=='Y':np.save(out/('pose-'+str(degrees)+'.npy'),bent.astype('<f4'))
     if not degrees:assert delta.max()<.0001
     elif axis in 'XY':assert 0<mm[0]<mm[1]<mm[2]
@@ -143,7 +159,12 @@ def test(axis,degrees,frame=None):
 poses=[test('Y',0)]
 for axis,angle in [('Y',1.5),('X',.68),('Z',1.05)]:
     for direction in (-1,1):poses.append(test(axis,direction*angle))
-report=dict(vertices=len(z),triangles=len(indices),bind_error=err,chains=len(driver['chains']),
+sprint=[test('X',angle,run=True) for angle in (30,42)]
+nape=[round(float(np.mean(fixed[(rear>0)&(np.abs(z-h)<1)])),4) for h in (156,150,144,138,130)]
+print('Head influence at 156,150,144,138,130 cm',nape)
+assert .76<nape[0]<.98 and .42<nape[1]<.78 and .15<nape[2]<.44 and nape[4]<.01
+assert all(a>b for a,b in zip(nape,nape[1:]))
+report=dict(sprint=sprint,nape=nape,vertices=len(z),triangles=len(indices),bind_error=err,chains=len(driver['chains']),
             rear_vertices=int(np.count_nonzero(rear)),front_vertices=int(front.sum()),
             cards=sum(spec['rear_cards'].values()),poses=poses)
 (out/'check.json').write_text(json.dumps(report,indent=2))

@@ -6,10 +6,11 @@ using static System.MathF;
 static class Study
 {
     const int Output=480;
-    public static void Compare(string work,Vector3[] rest,Vector3[] smile,Vector2[] uv,int[] faces)
+    public static void Compare(string work,Vector3[] rest,Vector3[] smile,Vector2[] uv,int[] faces,int[] brow)
     {
         var color=File.ReadAllBytes(Path.Combine(work,"surfaces/Tex_P_EVE_Head_A.tga"));
         var normal=File.ReadAllBytes(Path.Combine(work,"surfaces/Tex_P_EVE_Head_N.tga"));
+        var mask=File.ReadAllBytes(Path.Combine(work,"surfaces/T_Brow_O.tga"));
         var light=Vector3.Normalize(new Vector3(.28f,-.76f,.59f));
         var mild=rest.Zip(smile,(a,b)=>Vector3.Lerp(a,b,.52f)).ToArray();
 
@@ -81,6 +82,31 @@ static class Study
                     }
                 }
             }
+            // Orthographic spot check of animated brow cards. Approximate
+            // linear opacity here. The game supplies the real hair shader.
+            if(name.StartsWith("sobrancelha")){
+                for(int i=0;i<brow.Length;i+=3){
+                    int a=brow[i],b=brow[i+1],c=brow[i+2];
+                    var p=projected[a];var q=projected[b];var r=projected[c];
+                    var lo=Vector3.Min(p,Vector3.Min(q,r));var hi=Vector3.Max(p,Vector3.Max(q,r));
+                    var d=q-p;var e=r-p;
+                    float det=d.X*e.Y-d.Y*e.X;
+                    if(Abs(det)<1e-6)continue;
+                    for(int y=Math.Max(0,(int)lo.Y);y<=hi.Y&&y<Size;y++)
+                    for(int x=Math.Max(0,(int)lo.X);x<=hi.X&&x<Size;x++){
+                        float sx=x+.5f-p.X,sy=y+.5f-p.Y;
+                        float u=(sx*e.Y-sy*e.X)/det,v=(sy*d.X-sx*d.Y)/det,w=1-u-v;
+                        int k=y*Size+x;
+                        if(Min(w,Min(u,v))<0||p.Z+u*d.Z+v*e.Z<depth[k]-.008f)continue;
+                        var t=(w*uv[a]+u*uv[b]+v*uv[c])*.25f;
+                        float opacity=Pow(mask[18+4*((int)t.Y*512+(int)t.X)]/255f,2.2f);
+                        for(int lane=0;lane<3;lane++){
+                            int n=k*3+lane;
+                            pixels[n]=(byte)Round(pixels[n]*(1-opacity)+(lane==1?19:28)*opacity);
+                        }
+                    }
+                }
+            }
             if(scale==2){
                 var output=new byte[Output*Output*3];
                 for(int y=0;y<Output;y++)
@@ -96,6 +122,8 @@ static class Study
             file.Write(40);file.Write(Output);file.Write(-Output);file.Write((ushort)1);file.Write((ushort)24);
             file.Write(0);file.Write(pixels.Length);file.Write(new byte[16]);file.Write(pixels);
         }
+        Draw("sobrancelha",rest,0,5.1f,3.16f,-8,160.8f);
+        Draw("sobrancelha-sorriso",smile,0,5.1f,3.16f,-8,160.8f);
         Draw("frente",rest,0,3.98f,4.12f,-8,156.59f);
         Draw("angulo",rest,38,3.98f,4.12f,-8,156.59f);
         Draw("perfil",rest,76,3.98f,4.12f,-8,156.59f);

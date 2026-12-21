@@ -58,6 +58,7 @@ if(native)
     }
     ReadMap(provider,"Tex_P_EVE_Head_A");
     ReadMap(provider,"Tex_P_EVE_Head_N");
+    ReadMap(provider,"T_Brow_O","SB/Content/DragonD/");
     foreach(var id in new[]{"Fibre","Coverage","ClearTail"})ReadMap(provider,"T_"+id+"_M","SB/Content/DragonD/");
 }
 if(build)

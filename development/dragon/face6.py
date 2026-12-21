@@ -38,23 +38,7 @@ def face_scales(contact):
                     y=-8.03+.793*d+.327*d*d+.175*(z-156.96)**2-.17*d*(z-156.96)
                     contact.append([s*x,y,z])
 
-def attach_ear(s):
-    # Extend the helix alone. Leave the natural lobe and the concha visible.
-    section=[(0,6.16,-.69,159.39,156.21,.33),(.14,6.98,-.96,160.24,155.87,.57),
-             (.265,7.71,-.6,160.41,156.27,.65),(.49,8.92,.18,160.53,157.22,.516),
-             (.77,10.66,1.25,160.45,158.57,.323),(.93,11.76,1.93,160.31,159.67,.153),
-             (1,12.24,2.26,160.226,160.185,.024)]
-    def surface(t,f,front=True):
-        x,y,hi,lo,w=interp(t,section)
-        z=.5*(hi+lo+f*(hi-lo))
-        rim=.56*bell(f-.77,.154)+.37*bell(f+.724,.232)
-        bowl=.46*bell(f-.03,.45)*bell(t-.36,.159)
-        off=w*sqrt(max(0,1-f*f))*(.69+rim-bowl if front else -.66)
-        return V((s*(x+.38*off),y-off,z))
-    rows=[[surface(i/40,cos(j*TAU/48),j<24) for j in range(48)] for i in range(41)]
-    grid(rows,auricle,reverse=s<0,caps=True)
-    trace=[(.148,.30),(.211,.657),(.345,.764),(.601,.797),(.828,.711),(.977,.153)]
-    tube([surface(t,f) for t,f in trace],[.033,.111,.146,.108,.056,.009],skin,10,24,.77)
+from ears67 import attach_ear
 
 def frame():
     import head
@@ -109,6 +93,8 @@ def frame():
                     fade=.5*(offset+sqrt(offset*offset+1.36))
                     y+=(1 if back else -1)*pocket*.924*fade
             coords[i]=V((x,y,z))
+    from temples67 import cover_temples
+    cover_temples(bundles)
     group('Points','head')
     for s in (-1,1):attach_ear(s)
     return bundles

@@ -4,18 +4,26 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
-## Estudo da V6.6 e teste opcional de cabelo
+## V6.7 · cabelo, orelhas e maquiagem
+
+O [comparativo local](models/cabeca-v67.html) reúne a curva da nuca, o balanço das pontas, a cobertura das têmporas, as orelhas e o batom em três expressões. Os testes de movimento usam ângulos definidos no Blender. O resultado na corrida depende da física do jogo.
+
+A V6.7 mantém a malha e os movimentos faciais da EVE. O módulo 03 usa uma máscara de fios com dois grupos e uma sombra suave nas sobrancelhas. A cor malva se dissolve mais cedo nos cantos da boca. O queixo, o nariz, o filtro labial, os olhos e as escamas mantêm o acabamento anterior. Os dois penteados receberam a nova extensão da orelha e os fios sobre as têmporas.
+
+O [estudo de corpo vestido](build/BodyStudy67/D-estudo.blend) é independente dos pacotes. O controle **Estudo** vai de 0, com o corpo atual, a 1, com a proposta proporcional guiada pelas medidas da EVE. As prévias usam a cabeça anterior. Para refazer as medidas, o arquivo e as três vistas, execute `./dragon/BodyStudy67.ps1 -Render`.
+
+## Testar o cabelo no salão
 
 O [comparativo de proporções](models/proporcoes-v66.html) usa as capturas originais da V6.6 e a referência em `tests/local/V6.6`. A vista frontal alinha as pupilas e oferece guias para a boca e o queixo. A leitura é aproximada. O estudo preserva o rosto da EVE, inclusive as sobrancelhas.
 
-O [vídeo de teste](build/Noble67/Movimento-D.mp4) mostra as mechas D com os pesos lidos do pacote final e rotações simuladas no Blender. A amplitude real depende da animação do jogo. O módulo opcional 05 usa o espaço do **Noble Elegance** no salão. O primeiro penteado continua disponível para comparar a V6.6.
+O [vídeo de teste](build/Noble67/Movimento-D.mp4) mostra as mechas D com os pesos lidos do pacote final e rotações simuladas no Blender. A amplitude real depende da animação do jogo. O módulo opcional 05 usa o espaço do **Noble Elegance** no salão. O primeiro penteado continua disponível para comparar o movimento.
 
-1. Com o jogo fechado, mantenha os 12 arquivos da V6.6 na pasta `DragonD_Experimental`. O cabelo novo usa os materiais dos módulos 01 e 04.
+1. Com o jogo fechado, mantenha os 12 arquivos da V6.7 Motion na pasta `DragonD_Experimental`. O cabelo novo usa os materiais dos módulos 01 e 04.
 2. Extraia [D-Noble-Experimental.zip](build/Noble67/D-Noble-Experimental.zip) em `SB/Content/Paks/~mods`. Confira se a pasta separada `DragonD_Noble_Experimental` contém os três arquivos `DragonD_05_Noble_P`. Evite usar outro mod do mesmo penteado ao mesmo tempo.
 3. No salão, escolha **Noble Elegance**. Confira o movimento na nuca e nas pontas ao virar, correr e parar. Observe o contato com a gola, os ombros e a cauda. A física e os materiais desse espaço ainda precisam ser confirmados no jogo.
 4. Para voltar ao Noble original, feche o jogo e mova apenas `DragonD_Noble_Experimental` para fora de `Paks`.
 
-Para gerar o adicional a partir dos arquivos locais da V6.6, use `./dragon/noble.ps1`. A opção `-CheckOnly` relê o pacote existente, testa os pesos e recria o ZIP. Acrescente `-Preview` para renderizar a prévia de 60 quadros com Blender e FFmpeg. O script escreve somente no projeto.
+Para gerar o adicional a partir dos arquivos locais da V6.7, use `./dragon/noble.ps1`. A opção `-CheckOnly` relê o pacote existente, testa os pesos e recria o ZIP. Acrescente `-Preview` para renderizar a prévia de 60 quadros com Blender e FFmpeg. O script escreve somente no projeto. Para instalar o módulo 05 com o jogo fechado, use `./dragon/install_noble.ps1` na primeira instalação ou `./dragon/install_noble.ps1 -Update` para trocar uma versão existente. O instalador guarda a anterior em `build/history`.
 
 ## V6.6 · contorno, nariz e lábios
 
@@ -29,19 +37,20 @@ O penteado usa o material de cabelo do jogo, duas cores de mecha e mapas própri
 
 **Teste no jogo** · Use o Planet Diving Suit (7th) e o primeiro penteado na cor A. No modo foto, oculte a interface com H. Compare repouso, sorriso leve e sorriso aberto sem mudar o enquadramento. Olhe a ponta do nariz e o arco dos lábios sob luz difusa e depois com a luz vindo de lado. Em três quartos, confira se o relevo acompanha a boca sem formar vincos escuros.
 
-### V6.6 Motion
+### V6.7 Motion
 
-A variante Motion reutiliza os módulos 01 a 03 da V6.6 fixa. Apenas o módulo 04 muda. A opção depende do controlador de animação do primeiro penteado. Compare o movimento das laterais ao virar a cabeça, a folga ao redor dos olhos e o comportamento em cenas de diálogo.
+A variante Motion reutiliza os módulos 01 a 03 da V6.7 fixa. Apenas o módulo 04 muda. A opção depende do controlador de animação do primeiro penteado. Compare o movimento das laterais ao virar a cabeça, a folga ao redor dos olhos e o comportamento em cenas de diálogo.
 
 Com o jogo fechado, use apenas uma das duas variantes. O comando de atualização guarda a anterior.
 
 | Objetivo | Comando na raiz do projeto |
 | --- | --- |
-| Gerar a opção com movimento após compilar a V6.6 fixa | `./dragon/motion.ps1` |
+| Gerar a opção com movimento após compilar a V6.7 fixa | `./dragon/motion.ps1` |
 | Repetir os testes da variante Motion | `./dragon/motion.ps1 -CheckOnly` |
 | Conferir os arquivos sem instalar | `./dragon/release.ps1 CheckVariant -NativeFace -Motion` |
 | Ativar a variante Motion | `./dragon/release.ps1 Update -NativeFace -Motion` |
-| Voltar à V6.6 fixa | `./dragon/release.ps1 Update -NativeFace` |
+| Atualizar apenas 03 e 04 na instalação Motion já compatível com 01 e 02 | `./dragon/release.ps1 Update -NativeFace -Motion -HeadOnly` |
+| Voltar à V6.7 fixa | `./dragon/release.ps1 Update -NativeFace` |
 
 O ZIP de Motion fica em `build/Motion65/D-Experimental-Motion.zip` e a versão fixa em `build/D-Experimental.zip`. Cada ZIP já contém os 12 arquivos.
 
@@ -57,7 +66,7 @@ O ZIP de Motion fica em `build/Motion65/D-Experimental-Motion.zip` e a versão f
 
 As prévias mostram a geometria em estúdio no Blender. As imagens de conceito e as capturas de jogo são referências de comparação separadas. A cena editável inclui roupa, rosto, cabelo, cauda, materiais, luzes e câmera. A pele do rosto usa a referência D. As íris, pálpebras, cílios e escamas têm geometria própria. O arquivo editável inclui as texturas do rosto, dos olhos e do tule. As mangas usam uma camada externa de tecido com bordados e um braço de pele por dentro. O estúdio aproxima a transparência com um canal alfa. No jogo, o material nativo usa opacidade conforme o ângulo de visão e um mapa de normais para o relevo da trama. Os desenhos de referência foram mantidos em [references](references).
 
-## Instalação da V6.6
+## Instalação da V6.7
 
 As mudanças na pele, nos olhos e nas sobrancelhas também podem aparecer em outros trajes que compartilhem esses recursos da EVE. Outros mods de rosto que alterem os mesmos mapas podem entrar em conflito. O penteado controla os chifres e as extensões das orelhas.
 
@@ -65,7 +74,7 @@ As mudanças na pele, nos olhos e nas sobrancelhas também podem aparecer em out
 | --- | --- |
 | 01 Materials | Instâncias e texturas comuns preservadas da V5. |
 | 02 Outfit | As duas variantes do traje com as peças rígidas das bochechas removidas. |
-| 03 Face | Mapas locais de cor e relevo com escamas, nariz, filtro labial, lábios e queixo. Instâncias da íris e das sobrancelhas. |
+| 03 Face | Mapas locais de cor e relevo com escamas, nariz, filtro labial, lábios e queixo. Instâncias da íris e das sobrancelhas e máscara própria dos fios. |
 | 04 Hair | Penteado, materiais de fios, máscara da cauda A, chifres e pontas das orelhas. |
 
 Cada módulo tem três arquivos correspondentes, com as extensões `.pak`, `.ucas` e `.utoc`. O instalador gerencia o conjunto completo em `SB/Content/Paks/~mods/DragonD_Experimental`. O módulo 02 depende de 01. O módulo 03 usa os materiais de pele e olhos do jogo. Os chifres em 04 conservam o cristal de 01. Mantenha os demais mods separados. Feche o jogo antes de trocar a instalação.
@@ -92,7 +101,7 @@ Ambiente usado no Windows com PowerShell 7, Python 3 com Pillow 13 para leitura 
 
 Omitir `-PortableSdk` usa um SDK já disponível. A primeira compilação restaura CUE4Parse via NuGet. A compatibilidade depende do mapeamento da versão instalada. Guarde alterações manuais fora de `build`, pois a geração substitui as saídas anteriores.
 
-A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.6. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
+A primeira execução de `All` cria a base compartilhada da V5 e as medidas da pose de importação. Com essa base presente, execute somente `./dragon/pipeline.ps1 Face` para reconstruir a V6.7. `CheckFace` confere a compilação e prepara o ZIP sem instalar. Os comandos antigos `All` e `Check` também preparam um ZIP no mesmo destino, com o rosto antigo. Termine com `Face` ou `CheckFace` antes de atualizar o jogo.
 
 Durante a compilação, `Skin.cs` projeta os pontos das escamas em UV0 da EVE e prepara os dois mapas modificados a partir da instalação local. `Features.cs` modela o relevo e verifica 22 pontos durante o sorriso. `Study.cs` gera 20 estudos em `build/face6/study-*.bmp` para a comparação. As imagens correspondentes da pele anterior ficam em `build/history/v6.5/comparativo`. A validação relê o pacote da Unreal, confere os parâmetros dos olhos, verifica os 38 centros de escama e compara os mapas BC7 e BC5 com os arquivos de entrada. `Fibres.cs` gera os mapas lineares de cobertura, altura, variação por fio e raiz. `groom.py` distribui as mechas nas guias. A validação testa a máscara vazia da cauda, a cobertura de cada faixa e as coordenadas dos triângulos. `hair_studio.py` gera três vistas em `build/face6/studio-*.png`. Os estudos e os mapas ficam no computador de teste.
 

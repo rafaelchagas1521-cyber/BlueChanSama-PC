@@ -138,8 +138,20 @@ A [leitura frontal](models/proporcoes-v66.html) usa as distâncias em pixels das
 - O ZIP contém apenas a malha do espaço Noble no pacote 8245. A instalação da V6.6 Motion foi conferida pelos 12 hashes registrados. A prévia é uma simulação do Blender. Falta validar o comportamento do cabelo durante o jogo.
 
 
+## V6.7 · têmporas e movimento do Noble
+
+No primeiro teste no jogo, o cabelo deixou de atravessar o corpo, mas fez uma dobra quase horizontal na nuca durante a corrida. A vista lateral mostrou uma faixa de pele exposta sob o coque. Guardamos as quatro capturas em `tests/local/V6.7`. O [comparativo local](models/cabeca-v67.html) abre com uma simulação em perfil que isola a alteração da curva.
+
+- O leitor mede a participação dos ossos posteriores do Noble em faixas de 2 cm. Na altura de 150 cm, a D passou de cerca de 4% de influência da cabeça para 58%. A transição usa três ossos móveis e a raiz no alto. Abaixo da nuca, os quatro pesos acompanham duas cadeias vizinhas. As camadas externas se aproximam das costas com folga para a gola.
+- O teste em Blender com o mesmo impulso inicial de 30° elevou a faixa de 144 cm em 37 mm no primeiro teste e em 23 mm na revisão. A malha exportada passou em repouso, seis poses, dois impulsos e um ciclo lateral de 60 quadros, sem contato detectado com o traje. No impulso extremo de 42°, algumas arestas ainda se alongam bastante. Verificar as mudanças rápidas de direção no jogo.
+- Foram acrescentadas 32 faixas de cabelo em cada têmpora. A extensão da orelha acompanha o lóbulo original e ganhou uma borda com dobras internas. O encaixe foi conferido nas duas cabeças em repouso e com o sorriso simulado.
+- A maquiagem preserva a silhueta da EVE. A máscara das sobrancelhas foi conferida após a compressão BC7 em 512 × 512. O batom malva ganhou cantos mais leves. Na comparação dos mapas de autoria, não houve alterações no queixo, nariz ou escamas.
+- O estudo de corpo ajusta o vestido junto com o tronco e as pernas e continua exclusivamente no Blender. Os módulos 01 e 02 instalados ficaram idênticos aos da V6.6 Motion.
+
+A instalação usou `release.ps1 Update -NativeFace -Motion -HeadOnly` e `install_noble.ps1 -Update`. Os 15 arquivos conferem com os registros de `build/history/v6.7-motion` e `build/history/v6.7-noble`. O primeiro conjunto anterior está em `build/history/installed-20261221-105457-686` e o adicional anterior em `build/history/noble-20261221-105458-603/previous`. Para restaurar o teste anterior, com o jogo fechado, guarde as duas pastas ativas fora de Paks e copie as anteriores para `DragonD_Experimental` e `DragonD_Noble_Experimental`, respectivamente.
+
 ## Próxima revisão visual
 
-No [comparativo](models/rosto.html), começar por **Luz lateral** e **Filtro labial**. No jogo, verificar se o arco e o sulco entre nariz e boca permanecem suaves com sol direto e na sombra, tanto em repouso como ao sorrir.
+No salão, selecionar **Noble Elegance**. Observar a cobertura sobre a orelha no sol e na sombra. Correr de perfil, frear e virar para conferir a curva da nuca e a separação das pontas. Verificar a gola e a base da cauda. Testar as expressões em diálogo e em repouso.
 
 [Referência sobre instâncias de material](https://github.com/Stellar-Blade-Modding-Team/Stellar-Blade-Modding-Guide/wiki/Creating-A-Material-Instance)

@@ -68,4 +68,4 @@ try{
     }
     if($expected.Count){throw 'Incomplete archive'}
 }finally{$archive.Dispose()}
-Write-Output "Verified 05 hair only. Keep V6.6 modules 01-04. $zip"
+Write-Output "Verified 05 hair only. Keep the matching modules 01-04. $zip"

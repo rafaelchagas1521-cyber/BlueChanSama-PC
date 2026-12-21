@@ -49,7 +49,78 @@ def contour(x,y,z):
     return V((x+x/6.17*lift,y,z+dz/6.68*lift))
 
 
-def apply(obj, chains, pivots):
+def original_locks(emit,strands):
+    for side in (-1,1):
+        letter='L' if side>0 else 'R'
+        for g,(_,_,x1,y1,x2,y2,end,width,lane) in enumerate(CHEEK):
+            q=g/(len(CHEEK)-1)
+            for layer,p,f,phase in strands():
+                finish=end+.81*p*p-.64*p+.22*cos(phase)+.41*side*sin(g)
+                tx=x2+.43*p+.11*sin(phase)
+                ty=y2+.37*p+.10*cos(phase)
+                guide=[
+                    (1.46+1.22*q, -2.28+.16*p,169.39-.93*q),
+                    (3.42+1.43*q,-5.91+1.11*q,168.97-1.35*q),
+                    (4.59+1.54*q,-7.56+2.04*q,167.18-.85*q),
+                    (5.28+1.34*q,-8.26+2.18*q,164.9),
+                    (5.53+1.28*q,-8.34+2.12*q,162.44),
+                    (5.48+1.27*q,-7.93+1.96*q,158.47),
+                    (5.43+1.45*q,-7.56+1.41*q,154.86),
+                    ((.76*x1+.24*tx)-.26,.34*y1+.25*(-7.56+1.41*q)+.41*ty,154.86+.47*(finish-154.86)),
+                    (tx,ty,finish)]
+                rows=[]
+                for k,(x,y,z) in enumerate(path(guide,40)):
+                    t=k/40
+                    taper=1-.965*smooth((t-.74)/.26)**1.28
+                    w=width*f*(.19+.81*smooth(t/.36))*taper
+                    theta=(.68+.71*q)*smooth(t/.56)-.45*smooth((t-.71)/.29)
+                    flow=.049*sin(7*t+phase)
+                    row=[]
+                    for j in range(5 if layer==0 else 3):
+                        r=(j/(2 if layer==0 else 1)-1)*side
+                        cross=w*r+(.96*width*p+flow)*taper*smooth(t/.36)
+                        lift=(.09*(layer-1)+.042*(1-r*r)+.036*cos(phase))*smooth(t/.29)
+                        dx=cross*cos(theta)+lift*sin(theta)
+                        dy=cross*sin(theta)-lift*cos(theta)
+                        row.append(contour(side*(x+dx),y+dy,z+.09*flow))
+                    rows.append(row)
+                def amount(z):
+                    return (.869+.023*sin(phase)+.012*layer)*smooth((165.72-z)/12.01)
+                emit(rows,'Ab-Side-'+letter+'-'+lane+'-',amount,layer,phase)
+
+
+def original_crown(emit,rng):
+    # A parting on the bridge between the back fan and the brow sweep.
+    # The tips dive below the neighbouring layers. Keep the centre clear
+    # of the forehead and away from the coils, even in a top-down view.
+    for side in (-1,1):
+        for layer,n,f in ((0,48,.111),(1,42,.071),(2,33,.039)):
+            for lane in range(n):
+                angle=((lane+rng.uniform(.28,.72))/n-.5)*pi
+                phase=rng.random()*2*pi
+                end=1.21-.33*abs(sin(angle))+rng.uniform(-.09,.045)
+                level=.087*layer+.044*sin(5*angle)+.047*sin(phase)
+                rows=[]
+                for j in range(19):
+                    t=j/18
+                    a=.013+t*end
+                    rise=smooth(t/.154)
+                    fall=smooth((t-.44)/.54)
+                    w=f*(1-.94*fall)
+                    row=[]
+                    for r in (-1,0,1):
+                        yaw=angle+side*w*r+.07*sin(phase+5*t)*sin(pi*t)
+                        lift=(level+.027*(1-r*r)+.043*sin(5*t+phase))*rise
+                        x=side*(8.82+lift)*sin(a)*cos(yaw)-.21*(1-fall)
+                        y=.22+(10.45+lift)*sin(a)*sin(yaw)+.14*sin(phase)
+                        y+=.74*sin(angle)*(1-fall)
+                        z=162.46+(9.54+lift)*cos(a)-.61*(1-rise)-1.26*fall-.61*smooth((-y-1.3)/2.)
+                        row.append(V((x,y,z)))
+                    rows.append(row)
+                emit(rows,None,None,layer,phase)
+
+
+def apply(obj, chains, pivots, *, cheek_locks=original_locks, crown_layer=original_crown):
     """Append front ribbons without reordering the existing back or its weights."""
     rng=Random(1578164)
     mesh=obj.data
@@ -72,7 +143,7 @@ def apply(obj, chains, pivots):
                 p=((lane+rng.uniform(.31,.69))/n*2-1)
                 yield layer,p,w*rng.uniform(.90,1.09),rng.uniform(0,2*pi)
 
-    def emit(rows,key,amount,layer,phase):
+    def emit(rows,key,amount,layer,phase,bind=None):
         start=len(vs)
         lo,hi=bands[layer]
         top=.046+.034*(1+sin(phase))
@@ -93,7 +164,10 @@ def apply(obj, chains, pivots):
             z=row[mid].z
             # Anchor the entire section when its upper edge reaches the crown.
             flexible=key and max(v.z for v in row)<=168.4
-            w=skin(key,z,amount(z),chains,pivots) if flexible else {"Root":1.}
+            if flexible and bind:
+                w=bind(key,z,amount(z),chains,pivots)
+            else:
+                w=skin(key,z,amount(z),chains,pivots) if flexible else {"Root":1.}
             for j,v in enumerate(row):
                 weights[len(vs)]=w
                 vs.append(v)
@@ -153,72 +227,9 @@ def apply(obj, chains, pivots):
                 return (.843+.023*cos(g*2.1)+.015*layer-.335*outer)*smooth((168.07-z)/5.55)
             emit(rows,'Ab-Front-'+lane+'-',amount,layer,phase)
 
-    for side in (-1,1):
-        letter='L' if side>0 else 'R'
-        for g,(_,_,x1,y1,x2,y2,end,width,lane) in enumerate(CHEEK):
-            q=g/(len(CHEEK)-1)
-            for layer,p,f,phase in strands():
-                finish=end+.81*p*p-.64*p+.22*cos(phase)+.41*side*sin(g)
-                tx=x2+.43*p+.11*sin(phase)
-                ty=y2+.37*p+.10*cos(phase)
-                guide=[
-                    (1.46+1.22*q, -2.28+.16*p,169.39-.93*q),
-                    (3.42+1.43*q,-5.91+1.11*q,168.97-1.35*q),
-                    (4.59+1.54*q,-7.56+2.04*q,167.18-.85*q),
-                    (5.28+1.34*q,-8.26+2.18*q,164.9),
-                    (5.53+1.28*q,-8.34+2.12*q,162.44),
-                    (5.48+1.27*q,-7.93+1.96*q,158.47),
-                    (5.43+1.45*q,-7.56+1.41*q,154.86),
-                    ((.76*x1+.24*tx)-.26,.34*y1+.25*(-7.56+1.41*q)+.41*ty,154.86+.47*(finish-154.86)),
-                    (tx,ty,finish)]
-                rows=[]
-                for k,(x,y,z) in enumerate(path(guide,40)):
-                    t=k/40
-                    taper=1-.965*smooth((t-.74)/.26)**1.28
-                    w=width*f*(.19+.81*smooth(t/.36))*taper
-                    theta=(.68+.71*q)*smooth(t/.56)-.45*smooth((t-.71)/.29)
-                    flow=.049*sin(7*t+phase)
-                    row=[]
-                    for j in range(5 if layer==0 else 3):
-                        r=(j/(2 if layer==0 else 1)-1)*side
-                        cross=w*r+(.96*width*p+flow)*taper*smooth(t/.36)
-                        lift=(.09*(layer-1)+.042*(1-r*r)+.036*cos(phase))*smooth(t/.29)
-                        dx=cross*cos(theta)+lift*sin(theta)
-                        dy=cross*sin(theta)-lift*cos(theta)
-                        row.append(contour(side*(x+dx),y+dy,z+.09*flow))
-                    rows.append(row)
-                def amount(z):
-                    return (.869+.023*sin(phase)+.012*layer)*smooth((165.72-z)/12.01)
-                emit(rows,'Ab-Side-'+letter+'-'+lane+'-',amount,layer,phase)
+    cheek_locks(emit,strands)
 
-    # A parting on the bridge between the back fan and the brow sweep.
-    # The tips dive below the neighbouring layers. Keep the centre clear
-    # of the forehead and away from the coils, even in a top-down view.
-    for side in (-1,1):
-        for layer,n,f in ((0,48,.111),(1,42,.071),(2,33,.039)):
-            for lane in range(n):
-                angle=((lane+rng.uniform(.28,.72))/n-.5)*pi
-                phase=rng.random()*2*pi
-                end=1.21-.33*abs(sin(angle))+rng.uniform(-.09,.045)
-                level=.087*layer+.044*sin(5*angle)+.047*sin(phase)
-                rows=[]
-                for j in range(19):
-                    t=j/18
-                    a=.013+t*end
-                    rise=smooth(t/.154)
-                    fall=smooth((t-.44)/.54)
-                    w=f*(1-.94*fall)
-                    row=[]
-                    for r in (-1,0,1):
-                        yaw=angle+side*w*r+.07*sin(phase+5*t)*sin(pi*t)
-                        lift=(level+.027*(1-r*r)+.043*sin(5*t+phase))*rise
-                        x=side*(8.82+lift)*sin(a)*cos(yaw)-.21*(1-fall)
-                        y=.22+(10.45+lift)*sin(a)*sin(yaw)+.14*sin(phase)
-                        y+=.74*sin(angle)*(1-fall)
-                        z=162.46+(9.54+lift)*cos(a)-.61*(1-rise)-1.26*fall-.61*smooth((-y-1.3)/2.)
-                        row.append(V((x,y,z)))
-                    rows.append(row)
-                emit(rows,None,None,layer,phase)
+    crown_layer(emit,rng)
 
     # Comb the supporting layer backwards from the front arch into each bun.
     # The strips lie flat to the skull. They fan out behind the left and right

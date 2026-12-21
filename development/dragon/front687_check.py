@@ -159,7 +159,7 @@ def check():
     print('Front bend tests',len(tests),'drivers',seen,'peak before',before,'peak after',now,flush=True)
 
 
-def preview(angle=False,top=False,profile=False):
+def preview(angle=False,top=False,profile=False,*,prior=prior,latest=latest,out=out,draft=False,overhead=False):
     # The two versions use the same D preview fibres, a neutral oval head
     # and unshaded test horns. This compares geometry, not salon colour.
     V=Vector
@@ -167,12 +167,18 @@ def preview(angle=False,top=False,profile=False):
     sc=b.context.scene
     for obj in sc.objects:
         obj.hide_render=True
-    aim=V((0,-3,166 if top else 163.2))
+    tag=prior.name[-3:]+'-'+latest.name[-3:]
+    taller=latest.name.endswith('688')
+    aim=V((0,-3,166 if top else 159. if taller else 163.2))
     look=V((-30,-44,4.2)) if angle else V((0,-44,0))
     if top:look=V((0,-42,34))
     if profile:
         look=V((-44,0,0))
-        aim=V((0,-1,162.5))
+        aim=V((0,-1,159. if taller else 162.5))
+    if overhead:
+        # Keep the brow at the bottom of the frame.
+        look=V((0,-.0001,44))
+        aim=V((0,.24,166))
     step=V((-look.y,look.x,0)).normalized()*15.
     atlas=b.data.images.load(str(root/'build/face6/surfaces/T_Fibre_M.tga'))
     atlas.colorspace_settings.name='Non-Color'
@@ -254,13 +260,13 @@ def preview(angle=False,top=False,profile=False):
 
 
     sc.render.engine='CYCLES'
-    sc.cycles.samples=14
+    sc.cycles.samples=5 if draft else 14
     sc.cycles.max_bounces=4
     sc.cycles.transparent_max_bounces=24
     sc.cycles.use_denoising=True
     sc.world=b.data.worlds.new('Fringe')
     sc.world.color=(.34,.32,.31)
-    sc.render.resolution_percentage=100
+    sc.render.resolution_percentage=72 if draft else 100
     sc.render.image_settings.file_format='PNG'
     sc.view_settings.view_transform='AgX'
     sc.view_settings.look='AgX - Medium High Contrast'
@@ -282,24 +288,30 @@ def preview(angle=False,top=False,profile=False):
     sc.render.resolution_x,sc.render.resolution_y=1760,676
     cam.location=aim+look
     cam.rotation_euler=(aim-cam.location).to_track_quat('-Z','Y').to_euler()
-    sc.render.filepath=str(out/('Angulo-686-687.png' if angle else 'Franja-686-687.png'))
+    sc.render.filepath=str(out/('Angulo-'+tag+'.png' if angle else 'Franja-'+tag+'.png'))
     if top:
-        sc.render.filepath=str(out/'Topo-686-687.png')
+        sc.render.filepath=str(out/f'Topo-{tag}.png')
         sc.render.resolution_y=784
     if profile:
-        sc.render.filepath=str(out/'Perfil-686-687.png')
+        sc.render.filepath=str(out/f'Perfil-{tag}.png')
         sc.render.resolution_y=817
+    if taller and not top:
+        sc.render.resolution_y=1072
+    if overhead:
+        sc.render.filepath=str(out/f'Vertical-{tag}.png')
+        sc.render.resolution_x,sc.render.resolution_y=2064,1040
     b.ops.render.render(write_still=True)
 
 
-if '--draft' not in sys.argv:
-    check()
-if '--preview' in sys.argv:
-    preview()
-if '--angle' in sys.argv:
-    preview(True)
-if '--top' in sys.argv:
-    preview(top=True)
+if __name__=='__main__':
+    if '--draft' not in sys.argv:
+        check()
+    if '--preview' in sys.argv:
+        preview()
+    if '--angle' in sys.argv:
+        preview(True)
+    if '--top' in sys.argv:
+        preview(top=True)
 
-if '--profile' in sys.argv:
-    preview(profile=True)
+    if '--profile' in sys.argv:
+        preview(profile=True)

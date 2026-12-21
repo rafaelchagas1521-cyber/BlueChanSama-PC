@@ -1,5 +1,29 @@
 # Histórico curto de implementação
 
+## V6.8.8 · acabamento do topo e movimento das mechas laterais
+
+O topo agora tem um só redemoinho levemente deslocado. Os fios seguem para a franja em arco, os coques e a nuca. Entre as tranças, outra camada de fios cobre a parte lisa de cada coque. A mediana do desnível na transição para a franja caiu de 4,709 para 0,114 mm nos 17 perfis centrais. Na vista vertical do Blender, o número de amostras que atingiram diretamente a base lisa caiu de 25 para zero em 504 no centro e de 1.302 para zero em 1.302 nos coques. A medição usa as superfícies da malha, antes da transparência do material.
+
+Sete guias de cada lado distribuem as mechas em torno da base do chifre. Na altura das têmporas, a extensão entre os percentis 5 e 95 no eixo frente–trás passou de 2,38 para 5,00 cm. A distância lateral mediana ao centro cai de 7,18 cm na têmpora para 5,74 cm na ponta. A franja mantém a projeção de 11,01 cm e os 46,38% de cobertura da grade de sobrancelha.
+
+As duas cadeias A2 de cada lado dividem a influência sobre as mesmas mechas. A raiz permanece firme. Nas pontas, a mediana do peso das articulações móveis subiu de 88,24% para 100%. Com rotação conjunta de +4° em X, o deslocamento mediano das pontas passou de 18,18 para 20,30 mm. Com as cadeias em sentido oposto, a menor separação projetada entre os dois grupos passou de −16,14 para 11,61 mm. O valor negativo indicava inversão no perfil. Para evitar contato com a gola ao voltar, as pontas mais longas sobem até 11,6 mm e avançam até 9,5 mm em relação à primeira tentativa desta versão.
+
+As 19 poses impostas à malha compilada deixaram livres 252 raios sobre os olhos por pose e passaram sem interseção com orelhas, tronco, braços e corpete. Uma varredura adicional de 0° a 5° em X com passos de 0,25° também ficou livre. As três camadas traseiras mantêm a geometria, os pesos, os vínculos e a física NvCloth da V6.8.7. A comparação ignora identificadores gerados e posições de armazenamento. Os dois corpos passaram pelas 60 flexões controladas. Os ensaios não reproduzem a dinâmica do jogo em tempo real.
+
+Para reproduzir com os arquivos locais da V6.8.7, use PowerShell na raiz do projeto. A última linha monta um kit novo e recusa sobrescrever um kit existente.
+
+```powershell
+$blender = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+./dragon/flux682.ps1 -Locks
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/front688_check.py -- --overhead --profile --angle --preview --top
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/rear688_check.py -- --self-test
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/rear688_check.py
+./dragon/test_kit688.ps1
+python -B dragon/kit688.py
+```
+
+Os comparativos, `front.json` e `rear.json` ficam em `build/Front688`. O kit exige relatórios compatíveis com os arquivos compilados. O seletor troca apenas o módulo 05 e preserva a V6.8.7 para restauração.
+
 ## V6.8.7 · franja em arco e mais liberdade nas pontas
 
 O contorno da frente sobe pela borda externa de uma mecha, cruza o topo e desce pela outra. A camada por baixo recua em direção aos coques. O perfil avançava 12,20 cm a partir da referência local e agora avança 11,01 cm. A cobertura projetada das sobrancelhas passou de 46,64% para 46,38%. O centro continua fechado. As quatro cadeias da franja e as quatro laterais foram preservadas. Os 252 raios de cada uma das 13 poses com rotações impostas ficaram livres na região dos olhos.

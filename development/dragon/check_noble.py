@@ -9,7 +9,8 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from landmarks import root, skeleton
-arc='--flux687' in sys.argv
+locks='--flux688' in sys.argv
+arc=locks or '--flux687' in sys.argv
 drape=arc or '--flux686' in sys.argv
 hip=drape or '--flux685' in sys.argv
 sides=hip or '--flux684' in sys.argv
@@ -19,7 +20,7 @@ a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 if flux:
-    out=root/('build/Flux687' if arc else 'build/Flux686' if drape else 'build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
+    out=root/('build/Flux688' if locks else 'build/Flux687' if arc else 'build/Flux686' if drape else 'build/Flux685' if hip else 'build/Flux684' if sides else 'build/Flux683' if waist else 'build/Flux682')
     rig='EVE_HR_Nikke_02'
 source='EVE_HR_Nier_03' if flux else rig
 def read(name):return json.loads((out/(name+'.json')).read_text())
@@ -127,7 +128,16 @@ if hip:
 else:
     assert np.all(rear[z<130]>.999)
 if hip:
-    assert np.min(fixed[front])>.07 and np.quantile(fixed[front],.1)<.32
+    if locks:
+        # Check the cheek release separately. Only the long side locks
+        # can be completely free of Root, below the upper jaw.
+        jaw=(weights*np.array([n.startswith('Ab-Side-') for n in names])[joint]).sum(axis=1)
+        assert np.all(fixed[front&(jaw==0)]>.07)
+        assert np.all(fixed[front&(z>157)]>.07)
+        assert np.all(jaw[(jaw>0)&(z<153.8)]>.99) and np.count_nonzero(jaw>.99)>500
+    else:
+        assert np.min(fixed[front])>.07
+    assert np.quantile(fixed[front],.1)<.32
     print('Front moving weight range',np.quantile(1-fixed[front],[.1,.5,.9,1]))
 else:assert np.all(fixed[front]>.6)
 back_tri=[]

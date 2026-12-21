@@ -93,12 +93,12 @@ def read_mesh(name, include_physics=False):
         strips=[]
         # Tucked crown corners in the long variant are vertically offset.
         # Check the actual cross edges instead of assuming a flat root.
-        if name in ('Flux685','Flux686','Flux687'):
+        if name in ('Flux685','Flux686','Flux687','Flux688'):
             edges={tuple(sorted((i,j))) for a,b,c in np.array(data['Indices']).reshape(-1,3)
                    for i,j in ((a,b),(b,c),(c,a))}
         for group in groups.values():
             rows=np.array(sorted(group,key=lambda i:-yz[i].imag)).reshape(-1,2)
-            if name in ('Flux685','Flux686','Flux687'):
+            if name in ('Flux685','Flux686','Flux687','Flux688'):
                 assert all(tuple(sorted((i,j))) in edges for i,j in rows)
                 assert np.max(abs(np.diff(yz[rows[:2]].imag,axis=1)))<.50
                 assert np.max(abs(np.diff(yz[rows[2:]].imag,axis=1)))<.30

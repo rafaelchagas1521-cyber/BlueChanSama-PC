@@ -4,6 +4,15 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## V6.8.8 · topo e mechas laterais
+
+Use **Noble Elegance** com **Planet Diving Suit (7th)**. Com o jogo fechado, abra `build/Teste-V6.8.8/Escolher.cmd`. A opção 1 ativa a V6.8.8 e a 4 restaura a V6.8.7. O seletor confere os cinco módulos e troca apenas o 05. Preserve `dados` e `copias`. Antes de usar o seletor anterior, volte à V6.8.7 por este menu.
+
+- De cima, confira se o redemoinho se mistura à franja sem um degrau e se os fios cobrem o centro dos coques.
+- De perfil, observe a mecha em volta da base do chifre e a abertura da orelha. Ao virar a cabeça e frear, acompanhe as pontas junto ao maxilar e à gola.
+
+As cinco comparações em `build/Front688` mostram a V6.8.7 à esquerda e a V6.8.8 à direita. A vista `Vertical` olha diretamente para o topo, com a franja na parte inferior da imagem. A vista `Topo` mostra a transição para a frente. Os materiais neutros e o molde de rosto servem apenas para inspeção no Blender. A malha e a simulação das três camadas longas continuam iguais às da V6.8.7.
+
 ## V6.8.7 · arco da franja e queda ao lado da cauda
 
 Use **Noble Elegance** com **Planet Diving Suit (7th)**. Com o jogo fechado, abra `build/Teste-V6.8.7/Escolher.cmd`. A opção 1 ativa a V6.8.7 e a 4 restaura a V6.8.6. O seletor confere os cinco módulos e troca apenas o 05. Preserve `dados` e `copias`. Antes de usar um seletor mais antigo, volte à V6.8.6 por este menu.

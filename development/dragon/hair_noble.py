@@ -7,14 +7,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from geometry import *
 import binding
 
-flux='--flux682' in sys.argv
+waist='--flux683' in sys.argv
+flux='--flux682' in sys.argv or waist
 flow_mode='--flow' in sys.argv
 base=root/'build/face6'
 a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 if flux:
     import ears682,flux682
-    out=root/'build/Flux682'
+    out=root/('build/Flux683' if waist else 'build/Flux682')
     ears682.write_maps(out/'surfaces')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 spec=json.loads((base/'exports.json').read_text())
@@ -77,7 +78,7 @@ if a2:
         link=nodes[parent_bone]['name']
         chains[stem]=chains[link[:-2]][:int(link[-2:])]+chains[stem]
     order=[p['chain'][:-2] for p in driver['lanes']]
-    marks=[1.78*p['x'] for p in driver['lanes']]
+    marks=[(1.04 if waist else 1.78)*p['x'] for p in driver['lanes']]
     assert len(order)==8 and all(len(chains[key])==10 for key in order)
 assert set(k+'01' for k in order)==set(driver['chains']+driver.get('branches',[]))
 def pair(x):
@@ -152,11 +153,11 @@ for group in islands.values():
             p.y+=(.68*flow+.46*layer)*f+1.96*smooth((114-p.z)/17)*smooth((p.z-62)/16)*smooth((23-abs(p.x))/10)
         mesh.vertices[i].co=p
 if flux:
-    mobile,posterior=flux682.rebuild(objects['Hair'],discard,pair)
+    mobile,posterior=flux682.rebuild(objects['Hair'],discard,pair,waist)
     mesh=objects['Hair'].data
     D['Hair']=([],[],[],[],[(0,len(mesh.vertices),'head')])
     flux682.check_rest(objects['Hair'],spec['outfit'])
-    counts={k:n for k,n in zip(('DLayer0','DLayer1','DLayer2'),(85,68,21))}
+    counts={k:n for k,n in zip(('DLayer0','DLayer1','DLayer2'),flux682.WAIST_COUNTS if waist else (85,68,21))}
 # On a quarter turn the two outer wisps can graze the upper lid even if
 # the extreme poses are clear. Feather their tips away from the eye.
 for i in mobile:
@@ -168,7 +169,8 @@ for i in mobile:
     p.x+=(.19 if p.x>=0 else -.19)*tip
 mesh.update()
 print('Rear cards',len(posterior),dict(counts),flush=True)
-if flux:assert 9000<len(posterior)<16000
+if waist:assert 20000<len(posterior)<50000
+elif flux:assert 9000<len(posterior)<16000
 else:assert len(posterior)>100000 and len(counts)==len(order)
 
 def follow(result,key,z,factor):
@@ -212,8 +214,8 @@ def cascade(result,j,u,x,z,flow,layer=None):
         w*=smooth((165-z)/6.5)
         level=depth_sample(100+(z-60)*66/106)[1]
         if flux:
-            w=1-flux682.root_fraction(z+.31*flow,layer)
-            level=depth_sample(z+smooth((160-z)/48)*(100+(z-66)*60/94-z))[1]
+            w=1-flux682.root_fraction(z+.31*flow,min(layer,1) if waist else layer)
+            level=depth_sample(z if waist else z+smooth((160-z)/48)*(100+(z-66)*60/94-z))[1]
     else:
         w,level=depth_sample(z+(lift+.52*flow)*smooth((z-126)/15))
         if flow_mode:

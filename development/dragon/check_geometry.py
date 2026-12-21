@@ -14,6 +14,7 @@ a2='--a2' in sys.argv
 if noble or a2:assert native and not motion and not (noble and a2)
 out=root/('build/A268' if a2 else 'build/Noble67' if noble else 'build/Motion65/face6' if motion else 'build/face6' if native else 'build/dragon')
 if '--flux682' in sys.argv:out=root/'build/Flux682'
+if '--flux683' in sys.argv:out=root/'build/Flux683'
 b.ops.wm.open_mainfile(filepath=str(out/('D-attachments.blend' if native else 'D-rig.blend')))
 sc=b.context.scene
 sc.frame_set(1)

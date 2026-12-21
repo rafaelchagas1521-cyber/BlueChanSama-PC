@@ -1,5 +1,28 @@
 # Histórico curto de implementação
 
+## V6.8.3 · queda até a cintura e ajuste da roupa
+
+- Nas capturas da V6.8.2, o comprimento ultrapassava o último controle de movimento e se projetava para trás. O Noble agora tem 224 mechas longas, distribuídas em grupos de 106, 78 e 40. As 11.736 partículas físicas incluem 2.574 fixas e 9.162 móveis. As 275 mechas curtas da nuca acompanham os controles laterais. O cabelo termina acima da cauda. A franja e o comprimento receberam um violeta mais escuro com menos dispersão de luz.
+- A comparação do esqueleto usa nove combinações de inclinação e flexão com 121 quadros por combinação. Com 35° de inclinação e 30° de flexão, 167 das 174 pontas anteriores subiam mais de 5 cm depois do ponto mais baixo da mecha. Na V6.8.3 esse movimento não ocorreu em nenhuma das 224. O ensaio não calcula as forças do NvCloth no jogo. As duas roupas passaram nas verificações de contato com o cabelo em sete poses, dois impulsos e um ciclo de 60 quadros.
+- O corpo da V6.8 ficou intacto. A abertura superior da gola passou de 10,46 para 8,37 cm e a altura diminuiu 8 mm. O ajuste de 14.612 vértices da roupa inclui as alças, o recorte da cava e o movimento da copa em relação ao braço. As amostras de tecido, alças e renda ficaram fora da pele nas oito poses avaliadas.
+- O kit altera apenas os módulos 02 e 05. A versão original do YoRHa permanece como referência local. Os mapas das orelhas são idênticos aos do cabelo base V6.8.2. A corrida, a cor e a folga da gola com a cabeça nativa aguardam avaliação em partida.
+
+### Reprodução local
+
+A partir da cena da V6.8, na raiz do projeto com PowerShell, use o Blender 5.2, o Unreal 4.26 e as ferramentas locais de C++. Os testes usam a saída da V6.8.2 e o kit anterior. A montagem do novo kit exige uma pasta de destino livre.
+
+```powershell
+$blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/outfit683.py -- export preview
+./dragon/outfit683.ps1
+./dragon/outfit683_check.ps1
+& $blender -b --factory-startup --python-exit-code 1 -P dragon/outfit683_check.py -- preview forward
+./dragon/flux682.ps1 -Waist
+& 'C:\Program Files\Blender Foundation\Blender 5.2\5.2\python\bin\python.exe' -B dragon/sprint_profile.py Flux682 Flux683
+./dragon/test_kit683.ps1
+python -B dragon/kit683.py
+```
+
 ## V6.8.2 · simulação do comprimento no Noble
 
 - A malha da D recebeu 174 faixas nas costas, com 85, 68 e 21 nas três camadas. São 10.690 partículas, das quais 2.181 ficam presas e 8.509 se movem. A franja e as três camadas herdam os mapas nativos do A2, com cores próprias. A malha aponta para o esqueleto e o controlador do A2 pelo pós-processamento. A folga é menor perto da cauda.

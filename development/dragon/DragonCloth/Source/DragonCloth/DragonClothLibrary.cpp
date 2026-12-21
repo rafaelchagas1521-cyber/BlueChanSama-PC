@@ -10,7 +10,7 @@
 #include "Rendering/SkeletalMeshModel.h"
 #include "Rendering/SkeletalMeshLODModel.h"
 IMPLEMENT_MODULE(FDefaultModuleImpl, DragonCloth)
-bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver)
+bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver, bool bWaist)
 {
     if (!Mesh || !Driver || !Driver->IsChildOf(UAnimInstance::StaticClass())) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
     if (Mesh->GetName()!=TEXT("EVE_HR_Nikke_02") || Mesh->MeshClothingAssets.Num()) { UE_LOG(LogTemp, Error, TEXT("D_FLOW aborted at line %d"),__LINE__); return false; }
@@ -28,6 +28,14 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver)
         {0,0,.08f,.35f,1.47f,3.7f,6.8f,10.8f,16.2f,23.4f,31.7f},
         {0,0,.07f,.26f,.83f,2.1f,4.2f,7.6f,12.8f,19.3f,26.f},
         {0,0,.01f,.68f,2.5f,5.2f,7.1f,9.f,12.f,15.f,18.f}
+    };
+    // Waist cut. Measure the leash in real cm below the crown. The
+    // distances are relative to an already animated strand, so a second
+    // cap based on rest-space depth would lock it to the upwards swing.
+    const float Drop[3][15]={
+        {0,0,.01f,.01f,.10f,.36f,1.5f,3.79f,6.95f,10.96f,16.6f,23.87f,32.03f,40.f,44.18f},
+        {0,0,0,.01f,.09f,.28f,.8f,2.01f,4.3f,7.67f,13.09f,20.28f,29.02f,37.31f,39.66f},
+        {0,0,0,0,.01f,.89f,3.75f,7.35f,11.34f,15.73f,21.37f,26.15f,30.57f,33.12f,33.12f}
     };
     for (int32 L=0;L<3;++L)
     {
@@ -86,6 +94,12 @@ bool UDragonClothLibrary::BindLayers(USkeletalMesh* Mesh, UClass* Driver)
             const float Sweep=FMath::SmoothStep(0.f,24.f,112.f-Z);
             const float Back=FMath::Max(0.f,Y-(15.f+Sweep*25.f));
             Freedom=FMath::Min(Freedom,Back+Edge*9.f+1.2f+2.f*Sweep);
+            if (bWaist)
+            {
+                const float Station=FMath::Clamp((170.f-Z)*.2f,0.f,14.f);
+                const int I=FMath::Min(13,FMath::FloorToInt(Station));
+                Freedom=FMath::Lerp(Drop[L][I],Drop[L][I+1],Station-I);
+            }
             if (Freedom<.009f) { Freedom=0; ++Pinned; }
             Map.Values.Add(Freedom);
         }

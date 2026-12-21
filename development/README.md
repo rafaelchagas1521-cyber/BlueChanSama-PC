@@ -4,6 +4,23 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## V6.8.3 · Noble até a cintura e ajuste do vestido
+
+Selecione **Noble Elegance** e **Planet Diving Suit (7th)**. Para comparar a queda do cabelo, troque para o **YoRHa Type A No.2** original na mesma iluminação. Os dois penteados precisam estar disponíveis no jogo.
+
+Com o jogo fechado, abra o [seletor V6.8.3](build/Teste-V6.8.3/Escolher.cmd).
+
+| Opção | Noble | Roupa |
+| --- | --- | --- |
+| 1 · Testar os dois | V6.8.3 | V6.8.3 |
+| 2 · Só cabelo | V6.8.3 | V6.8 |
+| 3 · Só roupa | V6.8.2 | V6.8.3 |
+| 4 · Voltar à V6.8.2 | V6.8.2 | V6.8 |
+
+O seletor verifica os arquivos, guarda uma cópia de cada módulo trocado e preserva os materiais, o rosto e o cabelo base. Antes de reutilizar o seletor V6.8.2, escolha 4 aqui.
+
+O [ensaio de corrida](build/Sprint683/perfil.svg) compara o movimento dos ossos. Os pontos dourados indicam o limite de deslocamento de cada ponta. O movimento real depende da simulação no jogo. Confira a queda ao acelerar e ao frear, a cor da franja em relação aos coques e o contato das pontas com a cauda. Compare a lateral do vestido ao movimentar o braço [antes](build/Outfit683/Roupa-Frente-Antes.png) e [depois](build/Outfit683/Roupa-Frente-Ajuste.png). A prévia da roupa mostra o encaixe interno. O jogo completa o pescoço com a cabeça nativa.
+
 ## V6.8.2 · Noble com três camadas e corpo proporcional
 
 No salão, escolha **Noble Elegance**. Para conferir o corpo, use **Planet Diving Suit (7th)**. O YoRHa Type A No.2 continua original. A variante do Noble usa os recursos locais do A2 como dependências e exige ambos os penteados. O pacote 05 contém a malha da D no Noble, cinco instâncias de material e dois mapas da orelha. O módulo de edição em C++ fica fora do jogo.

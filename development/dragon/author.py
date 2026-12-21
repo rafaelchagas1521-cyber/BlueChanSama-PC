@@ -11,10 +11,13 @@ noble='Noble67' in Path(u.Paths.project_dir()).resolve().parts
 if noble:work=root/'build/Noble67'
 a2='A268' in Path(u.Paths.project_dir()).resolve().parts
 if a2:work=root/'build/A268'
-flux='Flux682' in Path(u.Paths.project_dir()).resolve().parts
+waist='Flux683' in Path(u.Paths.project_dir()).resolve().parts
+flux=waist or 'Flux682' in Path(u.Paths.project_dir()).resolve().parts
 if flux:
     noble=True
-    work=root/'build/Flux682'
+    work=root/('build/Flux683' if waist else 'build/Flux682')
+outfit683='Outfit683' in Path(u.Paths.project_dir()).resolve().parts
+if outfit683:work=root/'build/Outfit683'
 spec=json.loads((work/'exports.json').read_text())
 lib=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
@@ -211,7 +214,20 @@ def label(chunk,name,assets):
     setprops(item,rules=rules,explicit_assets=assets,label_assets_in_my_directory=False)
     save(item)
     u.log('D_LABEL '+str(chunk)+' '+str(len(assets)))
-if noble or a2:
+if outfit683:
+    assert len(spec['parts'])==2 and spec['fit']=='683'
+    dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
+    mats={}
+    for name in sorted({m for part in spec['parts'] for m in part['triangles']}):
+        mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
+        ed.set_material_instance_parent(mi,dummy)
+        ed.update_material_instance(mi)
+        save(mi)
+        mats[name]=mi
+    objects=[model(part) for part in spec['parts']]
+    label(8240,'EditorReferences',list(parents.values())+list(mats.values()))
+    label(8242,'Outfit',objects)
+elif noble or a2:
     # Existing materials stay in 01 and 04. A dedicated ear material,
     # when requested, belongs only to this salon slot.
     part,=spec['parts']
@@ -241,9 +257,18 @@ if noble or a2:
         for name,gain in [('DLayer0',1.16),('DLayer1',.94),('DLayer2',.78),('DFringe',.98)]:
             def tint(r,g,b):
                 return (r*gain,g*gain,b*gain,1.)
-            mats[name]=material_instance(dst+'/MI_'+name,parent,{
+            # The installed fibre shader also has a dyed branch. Leaving its
+            # white-hair scatter and dye roughness on washes D's locks out.
+            params={
                 'RootColor':tint(.032,.021,.074),'TipColor':tint(.062,.044,.134),
-                'DyeColor':tint(.061,.039,.141),'Brightness':.405})
+                'DyeColor':tint(.061,.039,.141),'Brightness':.405}
+            if waist:
+                gain={'DLayer0':1.07,'DLayer1':.99,'DLayer2':.91,'DFringe':1.}[name]
+                params.update(RootColor=tint(.012,.0085,.024),TipColor=tint(.024,.017,.049),
+                              DyeColor=tint(.018,.012,.036),Brightness=.235,Scatter=.094,
+                              DyeScatter=.094,Specular=.395,Roughness=.45,DyeRoughness=.45,
+                              RandomValueVariation=.24,MipBias=-.72)
+            mats[name]=material_instance(dst+'/MI_'+name,parent,params)
             extra.append(mats[name])
     hair=model(part)
     if flux:
@@ -253,7 +278,7 @@ if noble or a2:
         driver=asset(original+'/EVE_HR_Nier_03_AnimBP',u.AnimBlueprint,factory)
         save(driver)
         shared_proxies.extend([driver,sk])
-        if not u.DragonClothLibrary.bind_layers(hair,u.load_class(None,driver.get_path_name()+'_C')):
+        if not u.DragonClothLibrary.bind_layers(hair,u.load_class(None,driver.get_path_name()+'_C'),waist):
             raise RuntimeError('Unable to bind all three D layers')
         save(hair)
     label(8240,'EditorReferences',list(parents.values())+shared_proxies)

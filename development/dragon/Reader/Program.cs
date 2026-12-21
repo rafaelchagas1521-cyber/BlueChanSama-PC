@@ -7,11 +7,12 @@ using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.MappingsProvider.Usmap;
 
-if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "native" or "motion" or "noble-rig" or "noble" or "flux682" or "a2-rig" or "a2"))
-    throw new ArgumentException("Expected source|build|maps|fit-face|native|motion|noble-rig|noble|flux682|a2-rig|a2, project directory and game path");
+if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "native" or "motion" or "noble-rig" or "noble" or "flux682" or "flux683" or "a2-rig" or "a2"))
+    throw new ArgumentException("Expected source|build|maps|fit-face|native|motion|noble-rig|noble|flux682|flux683|a2-rig|a2, project directory and game path");
 var motion=args[0]=="motion";
 var native = args[0]=="native" || motion;
-var flux=args[0]=="flux682";
+var flux=args[0] is "flux682" or "flux683";
+var fluxDir=args[0]=="flux683" ? "build/Flux683" : "build/Flux682";
 var noble=flux || args[0] is "noble-rig" or "noble";
 var a2=args[0] is "a2-rig" or "a2";
 var hairAddon=noble || a2;
@@ -20,8 +21,8 @@ var root = Path.GetFullPath(args[1]);
 if (args[0]=="maps") { Surfaces.Build(root); return; }
 if (args[0]=="source") Surfaces.PreviewMaps(root);
 var local = Path.Combine(root, ".local");
-var work = Path.Combine(root,flux?"build/Flux682":a2?"build/A268":noble?"build/Noble67":motion?"build/Motion65/face6":"build/face6");
-var paks = Path.Combine(build ? Path.Combine(root, flux ? "build/Flux682/Stage/WindowsNoEditor" : a2 ? "build/A268/Stage/WindowsNoEditor" : noble ? "build/Noble67/Stage/WindowsNoEditor" : motion ? "build/Motion65/Stage/WindowsNoEditor" : native ? "build/FaceStage/WindowsNoEditor" : "build/DragonStage/WindowsNoEditor") : args[2],
+var work = Path.Combine(root,flux?fluxDir:a2?"build/A268":noble?"build/Noble67":motion?"build/Motion65/face6":"build/face6");
+var paks = Path.Combine(build ? Path.Combine(root, flux ? fluxDir+"/Stage/WindowsNoEditor" : a2 ? "build/A268/Stage/WindowsNoEditor" : noble ? "build/Noble67/Stage/WindowsNoEditor" : motion ? "build/Motion65/Stage/WindowsNoEditor" : native ? "build/FaceStage/WindowsNoEditor" : "build/DragonStage/WindowsNoEditor") : args[2],
                         "SB/Content/Paks");
 var map = Directory.GetFiles(Path.Combine(local, "Stellar-Blade-Modding-Guide"),
                              "*.usmap", SearchOption.AllDirectories).Single();

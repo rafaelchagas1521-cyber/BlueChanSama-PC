@@ -9,12 +9,13 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from landmarks import root, skeleton
-flux='--flux682' in sys.argv
+waist='--flux683' in sys.argv
+flux='--flux682' in sys.argv or waist
 a2='--a2' in sys.argv or flux
 out=root/('build/A268' if a2 else 'build/Noble67')
 rig='EVE_HR_Nier_03' if a2 else 'EVE_HR_Nikke_02'
 if flux:
-    out=root/'build/Flux682'
+    out=root/('build/Flux683' if waist else 'build/Flux682')
     rig='EVE_HR_Nikke_02'
 source='EVE_HR_Nier_03' if flux else rig
 def read(name):return json.loads((out/(name+'.json')).read_text())
@@ -58,6 +59,12 @@ if flux:
         for key in ('RootColor','TipColor','DyeColor'):
             c=colors[key]
             assert c['B']>c['R']>c['G']>0 and c['B']<.21
+        if waist:
+            scalars={v['ParameterInfo']['Name']:v['ParameterValue'] for v in mi['ScalarParameterValues']}
+            for k,v in dict(Scatter=.094,DyeScatter=.094,Roughness=.45,DyeRoughness=.45,
+                            Specular=.395,RandomValueVariation=.24,Brightness=.235,MipBias=-.72).items():
+                assert abs(scalars[k]-v)<1e-5,(mat,k,scalars.get(k))
+            assert colors['RootColor']['B']<.03 and colors['DyeColor']['B']<.04
     for suffix in ('A','N'):
         assert (out/f'T_NobleAuricle_{suffix}.bin').read_bytes()==(root/'build/Motion65/face6'/f'T_BaseAuricle_{suffix}.bin').read_bytes()
 assert {f for f,c in files.items() if c==('pakchunk8246' if a2 and not flux else 'pakchunk8245')}==expected,files
@@ -99,6 +106,7 @@ back_tri=[]
 front_tri=[]
 ears=[]
 slots={}
+sheets=np.zeros(len(z),dtype=bool)
 for sec in read('sections-'+rig):
     path=meta['materials'][sec['slot']]
     key=path.split('.')[-1].rstrip("'")[3:]
@@ -111,6 +119,7 @@ for sec in read('sections-'+rig):
     slots[key]=slots.get(key,0)+len(tri)
     if key in ('Auricle','Porcelain'):ears.extend(tri.tolist())
     if flux and key.startswith('DLayer'):
+        sheets[tri]=True
         assert uv[tri,0].min()>=.42 and uv[tri,0].max()<=.8
     if key not in ('Ink','IrisSilk')+cloth_slots:
         assert np.all(fixed[tri]==1),key
@@ -120,7 +129,31 @@ for sec in read('sections-'+rig):
 assert slots==part['triangles'] and len(slots)==(13 if flux else 9)
 assert ears and front_tri and back_tri
 ear=BVHTree.FromPolygons(xyz.tolist(),ears,all_triangles=True)
+# Compare the long layers using the same reference samples even when
+# additional short side locks move with the back. Collision, run impulse,
+# edge stretch and clearance tests still cover both sets of ribbons.
+falling=(rear>0)
+if waist:
+    short=falling&~sheets
+    # These original shoulder locks begin above 132 cm. Their tips
+    # receive a controlled offset of at most 9 mm at the transition.
+    assert short.sum()>5000 and z[short].min()>=132-.9
+    assert np.median(rear[short&(z<145)])>.9
+    print('Short moving side vertices',short.sum())
+    falling=falling&sheets
 scene=root/'build/history/v6.7-preserved/face' if '--oldbody' in sys.argv else out
+if waist:
+    scene=root/('build/face6' if '--oldbody' in sys.argv else 'build/Outfit683')
+    # A2's lower pivots are close to the waistband. No vertex should
+    # have to sweep through empty space far beyond the final joint.
+    assert 100<z.min()<107
+    assert 15<np.quantile(abs(xyz[(z>115)&(z<126),0]),.9)<19.5
+    for h in (150,140,130,120,110):
+        row=falling&(abs(z-h)<1.25)
+        median=float(np.median(xyz[row,1]))
+        native=next(s['backMedian'] for s in driver['fall'] if s['z']==h)
+        assert abs(median-native)<4,(h,median,native)
+        print('Back at',h,'cm',round(median,2),'reference',round(native,2))
 b.ops.wm.open_mainfile(filepath=str(scene/'D-attachments.blend'))
 graph=b.context.evaluated_depsgraph_get()
 targets={n:BVHTree.FromObject(b.data.objects[n],graph) for n in spec['outfit']}
@@ -133,6 +166,7 @@ valid=lengths(xyz)>.05
 i,j=i[valid],j[valid]
 length=lengths(xyz)
 bands=[(rear>0)&(z>=140)&(z<150),(rear>0)&(z>=104)&(z<119),(rear>0)&(z<89)]
+if waist:bands[1:]=[(rear>0)&(z>=117)&(z<130),(rear>0)&(z<111)]
 src=np.column_stack([xyz,np.ones(len(z))])
 def test(axis,degrees,frame=None,run=False):
     mats=[]
@@ -206,7 +240,7 @@ poses=[test('Y',0)]
 for axis,angle in [('Y',1.5),('X',.68),('Z',1.05)]:
     for direction in (-1,1):poses.append(test(axis,direction*angle))
 sprint=[test('X',angle,run=True) for angle in (30,42)]
-nape=[round(float(np.mean(fixed[(rear>0)&(np.abs(z-h)<1)])),4) for h in (156,150,144,138,130)]
+nape=[round(float(np.mean(fixed[falling&(np.abs(z-h)<1)])),4) for h in (156,150,144,138,130)]
 print('Head influence at 156,150,144,138,130 cm',nape)
 if flow:
     assert .55<nape[0]<.8 and .23<nape[1]<.45 and .05<nape[2]<.18 and nape[4]<.01

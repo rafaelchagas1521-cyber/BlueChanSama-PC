@@ -1,5 +1,5 @@
 # Editor-only build. No game writes. Run from the project folder.
-param([switch]$CheckOnly,
+param([switch]$CheckOnly,[switch]$Waist,
       [string]$Engine='C:\GameDev\Unreal\UE_4.26',
       [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade',
       [string]$Blender='C:\Program Files\Blender Foundation\Blender 5.2\blender.exe')
@@ -10,7 +10,11 @@ $env:DOTNET_CLI_HOME="$root\.local"
 $env:NUGET_PACKAGES="$root\.local\nuget"
 $env:DOTNET_ROOT="$root\.local\sdk"
 $dotnet="$env:DOTNET_ROOT\dotnet.exe"
-$out="$root\build\Flux682"
+$name=if($Waist){'Flux683'}else{'Flux682'}
+$out="$root\build\$name"
+$profile=$name.ToLowerInvariant()
+$buildFlags=@{$name=$true}
+if($Waist -and !(Test-Path -LiteralPath "$root\build\Outfit683\D-attachments.blend")){throw 'Prepare the V6.8.3 costume scene first'}
 if(!$CheckOnly){
     $tools="$out\Tools"
     [void][IO.Directory]::CreateDirectory("$tools\Plugins")
@@ -22,41 +26,54 @@ if(!$CheckOnly){
     $oldSdk=$env:UE_SDKS_ROOT
     try {
         if(!$oldSdk -and (Test-Path "$out\EditorIncludes\HostWin64")){$env:UE_SDKS_ROOT="$out\EditorIncludes"}
+        if(!$env:UE_SDKS_ROOT -and (Test-Path "$root\build\Flux682\EditorIncludes\HostWin64")){$env:UE_SDKS_ROOT="$root\build\Flux682\EditorIncludes"}
         & "$Engine\Engine\Binaries\DotNET\UnrealBuildTool.exe" UE4Editor Win64 Development "-Project=$proj" -NoHotReloadFromIDE -NoEngineChanges -NoUBTMakefiles -MaxParallelActions=4
         if($LASTEXITCODE){throw 'Editor plugin failed'}
     } finally { $env:UE_SDKS_ROOT=$oldSdk }
     & $dotnet run --project dragon/Reader/Reader.csproj --no-restore -- a2-rig $root $Game
     if($LASTEXITCODE){throw 'A2 dependency verification failed'}
     foreach($file in 'rig.json','EVE_HR_Nier_03.json'){Copy-Item -LiteralPath "build\A268\$file" -Destination $out}
-    & $Blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/hair_noble.py -- --flux682
+    & $Blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/hair_noble.py -- "--$profile"
     if($LASTEXITCODE){throw 'Hair export failed'}
-    & "$PSScriptRoot\build.ps1" All -Engine $Engine -Flux682
+    & "$PSScriptRoot\build.ps1" All -Engine $Engine @buildFlags
     if($LASTEXITCODE){throw 'Noble cook failed'}
+    # The 683 kit reuses the installed 04 unchanged.
+    if(!$Waist){
     $surfaces="$root\build\Ears682\surfaces"
     [void][IO.Directory]::CreateDirectory($surfaces)
     foreach($key in 'A','N'){Copy-Item -LiteralPath "$out\surfaces\T_NobleAuricle_$key.tga" -Destination $surfaces}
     & "$PSScriptRoot\motion.ps1" -Fit682 -Engine $Engine -Game $Game -Blender $Blender
     if($LASTEXITCODE){throw 'Motion build failed'}
+    }
 }
-& $dotnet run --project dragon/Reader/Reader.csproj --no-restore -- flux682 $root $Game *> build/Flux682/read.log
-if($LASTEXITCODE){Get-Content build/Flux682/read.log -Tail 18;throw "Layer check failed"}
-Get-Content build/Flux682/read.log -Tail 6
-& $blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/check_geometry.py -- --native --noble --flux682 *> build/Flux682/geo.log
-Get-Content build/Flux682/geo.log -Tail 9
+& $dotnet run --project dragon/Reader/Reader.csproj --no-restore -- $profile $root $Game *> "$out\read.log"
+if($LASTEXITCODE){Get-Content "$out\read.log" -Tail 18;throw "Layer check failed"}
+Get-Content "$out\read.log" -Tail 6
+& $blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/check_geometry.py -- --native --noble "--$profile" *> "$out\geo.log"
+Get-Content "$out\geo.log" -Tail 9
 if($LASTEXITCODE){throw 'Cooked geometry mismatch'}
 foreach($m in 'new','old'){
-    $flags=@('--flux682','--sequence')
+    $flags=@("--$profile",'--sequence')
     if($m -eq 'old'){$flags+='--oldbody'}
-    $log="build/Flux682/poses-$m.log"
+    $log="$out\poses-$m.log"
     & $blender -b --factory-startup -t 6 --python-exit-code 1 -P dragon/check_noble.py -- @flags *> $log
     Get-Content $log -Tail 12
     if($LASTEXITCODE){throw 'Pose check failed'}
 }
 $l=Get-Content "$out\layers.json" -Raw|ConvertFrom-Json
 if(!$l.ok -or $l.layers.Count -ne 3 -or $l.files.Count -ne 8){throw 'Layer test'}
+$cards=if($Waist){224}else{174}
+if($Waist){
+    $counts=106,78,40
+    $reaches=35,31,25
+    for($k=0;$k -lt 3;$k++){
+        $topology=$l.layers[$k].topology
+        if($topology.islands -ne $counts[$k] -or $topology.maxDistanceCm -lt $reaches[$k]){throw "Invalid movement range on layer $k"}
+    }
+}
 foreach($report in 'check','check-original'){
     $r=Get-Content "$out\$report.json" -Raw |ConvertFrom-Json
-    if(!$r.flux -or $r.cards -ne 174 -or $r.cycle.Count -ne 60 -or $r.sprint.Count -ne 2 -or $r.poses.Count -ne 7){throw "Pose test $report"}
+    if(!$r.flux -or $r.cards -ne $cards -or $r.cycle.Count -ne 60 -or $r.sprint.Count -ne 2 -or $r.poses.Count -ne 7){throw "Pose test $report"}
     foreach($item in @($r.poses)+@($r.sprint)+@($r.cycle)){if(@($item.contacts.PSObject.Properties).Count){throw "Contact in $report"}}
 }
 $dest="$out\DragonD_Noble_Experimental"

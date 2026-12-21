@@ -1,0 +1,15 @@
+$ErrorActionPreference='Stop'
+$here=Join-Path (Split-Path $PSScriptRoot -Parent) 'build\Outfit683\Reader'
+New-Item -ItemType Directory -Path $here -Force | Out-Null
+Copy-Item -LiteralPath "$PSScriptRoot/Reader/Reader.csproj" -Destination $here
+Copy-Item -LiteralPath "$PSScriptRoot/outfit683.cs" -Destination (Join-Path $here 'Program.cs')
+$env:DOTNET_ROOT=Join-Path (Split-Path $PSScriptRoot -Parent) '.local\sdk'
+$env:DOTNET_CLI_HOME=$here
+$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
+$env:DOTNET_GENERATE_ASPNET_CERTIFICATE='false'
+$env:NUGET_PACKAGES=Join-Path (Split-Path $PSScriptRoot -Parent) '.local\nuget'
+$cli=Join-Path $env:DOTNET_ROOT 'dotnet.exe'
+& $cli restore $here --source $env:NUGET_PACKAGES -p:NuGetAudit=false
+if($LASTEXITCODE){throw "restore failed"}
+if ($args -contains '-BuildOnly') { & $cli build --no-restore $here } else { & $cli run --no-restore --project $here -- (Split-Path $PSScriptRoot -Parent) }
+if($LASTEXITCODE){throw "validation failed"}

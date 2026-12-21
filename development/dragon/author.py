@@ -5,6 +5,8 @@ import json
 root=Path(__file__).resolve().parents[1]
 native_face='NativeFace' in Path(u.Paths.project_dir()).resolve().parts
 work=root/'build'/('face6' if native_face else 'dragon')
+if native_face and 'Motion65' in Path(u.Paths.project_dir()).resolve().parts:
+    work=root/'build/Motion65/face6'
 spec=json.loads((work/'exports.json').read_text())
 lib=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
@@ -119,7 +121,9 @@ def make_material(name,data):
     return material_instance(dst+'/MI_'+name,path,values)
 
 def material_instance(target,path,values,direct=False):
-    if native_face and not direct:
+    if native_face and not direct and path in parents:
+        ref=parents[path]
+    elif native_face and not direct:
         # Use the same import class that will be present at runtime.
         ref=asset(path,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         stub=proxy('/Game/DLabels/M_'+target.rsplit('/',1)[1],values)
@@ -194,6 +198,7 @@ if native_face:
     dummy=proxy('/Game/DLabels/M_LocalOnly',{'preview':.1})
     mats={}
     for name in sorted({m for part in spec['parts'] for m in part['triangles']}):
+        if name in ('Ink','IrisSilk'):continue
         mi=asset(dst+'/MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
         ed.set_material_instance_parent(mi,dummy)
         ed.update_material_instance(mi)
@@ -201,11 +206,27 @@ if native_face:
         mats[name]=mi
     shared_proxies=list(mats.values())
     pc='/Game/Art/Character/PC/'
+    # Inherit the game's compiled two-sided MSM_Hair permutation. Keep
+    # mask and packed strand data local to the D hair chunk.
+    hr=pc+'00_HR/EVE_HR_01/Materials/MI_EVE_HR_01_'
+    def fibres(name,root,tip,roughness):
+        return material_instance(dst+'/MI_'+name,hr+'TypeA',{
+            'Alpha':'T_Coverage_M','HairTexture':'T_Fibre_M',
+            'RootColor':root,'TipColor':tip,'Brightness':.405,
+            'Roughness':roughness,'Specular':.395,'Scatter':.094,
+            'PixelDepthOffset':.014,'MipBias':-1.25,'TipPower':1.12,
+            'Tangent':(0.,2.,0.,1.)})
+    mats['Ink']=fibres('Ink',(.028,.019,.062,1.),(.054,.042,.129,1.),.46)
+    mats['IrisSilk']=fibres('IrisSilk',(.045,.031,.092,1.),(.084,.065,.193,1.),.421)
+    # Clear only the auxiliary Type A ponytail. Its physics, alternate
+    # styles, head material and the gameplay weapon are left in the game.
+    tail=material_instance(hr+'Tail_TypeA',hr+'TypeA',{
+        'Alpha':'T_ClearTail_M','HairTexture':'T_ClearTail_M','PixelDepthOffset':0.})
     eye=pc+'CH_P_EVE_Head/Materials/MI_EyeRefractive1'
     # Both stock instances use the same iris, normals, optics and pupil.
     # The sibling has its own precompiled eye shader, so no parent cycle.
     eyes=material_instance(eye,eye+'_Cin',{
-        'IrisHueShift':.84,'IrisHueTint':(1.23,.342,1.018,1.),'IrisBrightness':7.18,
+        'IrisHueShift':.84,'IrisHueTint':(1.31,.368,.965,1.),'IrisBrightness':7.63,
         'PupilScale':.817,
         'SecondaryEnvBalance':(.126,.126,.13,1.),'EyeGlowColor':(0.,0.,0.,1.),
         'SpecularityIris':0.,'SpecularityScelera':0.,'ShadowRadius':.23})
@@ -230,7 +251,7 @@ if native_face:
     label(8240,'EditorReferences',list(parents.values())+shared_proxies)
     label(8242,'Outfit',objects[:2])
     label(8243,'Face',[eyes,brow]+face_maps)
-    label(8244,'Hair',objects[2:])
+    label(8244,'Hair',objects[2:]+[mats['Ink'],mats['IrisSilk'],tail]+list(textures.values()))
     (work/'instances.json').write_text(json.dumps(links,indent=2))
 else:
     tex=import_file(dst+'/D_Portrait',work/'D_Portrait.png')

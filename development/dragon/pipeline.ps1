@@ -33,6 +33,7 @@ if($Step -in 'Face','CheckFace'){
     & python "$PSScriptRoot\verify_face.py"
     if($LASTEXITCODE){throw 'Invalid native face release'}
     Invoke-ModelBlender check_geometry @('--native')
+    if($Step -eq 'Face'){Invoke-ModelBlender hair_studio @()}
     & "$PSScriptRoot\release.ps1" Prepare -NativeFace
     return
 }

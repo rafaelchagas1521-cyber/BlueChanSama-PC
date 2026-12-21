@@ -8,7 +8,8 @@ import struct, json, sys
 from mathutils import Matrix, Vector
 root=Path(__file__).resolve().parents[1]
 native='--native' in sys.argv
-out=root/('build/face6' if native else 'build/dragon')
+motion='--motion' in sys.argv
+out=root/('build/Motion65/face6' if motion else 'build/face6' if native else 'build/dragon')
 b.ops.wm.open_mainfile(filepath=str(out/('D-attachments.blend' if native else 'D-rig.blend')))
 sc=b.context.scene
 sc.frame_set(1)

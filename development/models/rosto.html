@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Personagem D · Revisão do rosto</title>
+<title>Personagem D · Rosto e cabelo</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0d1018;color:#eef1fa;font:16px/1.48 "Segoe UI",sans-serif}
@@ -32,33 +32,37 @@ input{position:absolute;width:1px;height:1px;opacity:0}
 @media(max-width:620px){section{display:flex;flex-direction:column}figure:last-child{max-width:none}}
 </style>
 <main>
-<header><div><small>STELLAR BLADE &nbsp; / &nbsp; PERSONAGEM D</small><h1>Revisão do rosto</h1></div>
-<nav aria-label="Detalhe ou expressão"><button>Frente</button><button>Sorriso leve</button><button>Sorriso aberto</button><button>Três quartos · sorriso</button><button>Perfil</button><button>Nariz e batom</button></nav></header>
+<header><div><small>STELLAR BLADE &nbsp; / &nbsp; PERSONAGEM D</small><h1>Rosto e cabelo</h1></div>
+<nav aria-label="Detalhe ou expressão"><button>Frente</button><button>Sorriso leve</button><button>Sorriso aberto</button><button>Três quartos</button><button>Perfil</button><button>Nariz e batom</button><button>Franja</button><button>Coques</button><button>Comprimento</button></nav></header>
 <p id="bench" aria-live="polite"></p>
 <div class="controls">
+<button id="same" aria-pressed="false">Comparar versões com a mesma luz</button>
 <button id="study" aria-pressed="false">Comparar expressões</button>
-<label>Comparar captura da V6.4<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label>
+<label>Comparar captura da V6.5<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label>
 <button id="back" hidden>Voltar à prévia</button></div>
 <section>
 <figure><figcaption>Conceito aprovado</figcaption><a class="square" id="ref" href="../concepts/D-face.png" target="_blank"><img alt="Estudo de rosto D"></a></figure>
-<figure><figcaption id="before">V6.3 · captura do jogo</figcaption><a class="square" id="shot" target="_blank"><img alt="Captura da V6.3"></a></figure>
-<figure><figcaption id="after">V6.4 · prévia local</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Prévia da pele"></a></figure>
+<figure><figcaption id="before">V6.4 · captura do jogo</figcaption><a class="square" id="shot" target="_blank"><img alt="Captura da V6.4"></a></figure>
+<figure><figcaption id="after">V6.5 · prévia local</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Prévia da pele"></a></figure>
 </section>
-<footer><div>As prévias da V6.4 usam luz de estudo e expressões simuladas com os controles da EVE. A cor e o brilho finais dependem da iluminação do jogo. A íris deve ser conferida no jogo.<br>
-As vistas laterais dos prints são espelhadas para acompanhar o conceito. Abra as imagens para ver os originais. As capturas selecionadas ficam neste navegador.</div></footer>
+<footer><div>Os detalhes da pele usam a malha e os controles da EVE em luz de estudo. O cabelo aparece isolado no Blender, sem rosto nem chifres. A cor e o brilho finais dependem da iluminação do jogo. A íris deve ser conferida no jogo.<br>
+A vista em três quartos é espelhada para acompanhar o conceito. Abra as imagens para ver os originais. As capturas selecionadas ficam neste navegador.</div></footer>
 </main>
 <script>
 const id=k=>document.getElementById(k);
 const tabs=Array.from(document.querySelectorAll('nav button'));
 const angles=[
-  ['frente',772,96,1090,0,'frente','Compare a cor da íris sob a franja e o degradê das escamas. A prévia mostra um detalhe da bochecha.'],
-  ['leve',687,101,1130,0,'leve','Observe as pontas das escamas e a posição delas em relação à pálpebra ao levantar a bochecha.'],
-  ['sorriso',687,101,1130,0,'sorriso','No sorriso aberto da V6.3, a pele cobre quase todo o desenho. Compare o movimento da V6.4 com a pose de repouso.'],
-  ['sorriso-angulo',626,62,1180,1,'sorriso-angulo','Em três quartos, observe a curvatura das escamas conforme o sorriso aproxima a pele do olho.'],
-  ['perfil',753,230,1030,2,'perfil','Observe o encaixe no perfil. A pele controla a visibilidade das escamas.'],
-  ['frente',1090,624,453,0,'batom','Compare o arco do lábio superior, o malva no centro dos lábios e a luz na ponta do nariz. O perfil da EVE foi preservado.']
+  ['frente',784,86,1100,0,'frente','Compare a cor da íris sob a franja e o degradê das escamas. A prévia mostra um detalhe da bochecha.'],
+  ['leve',854,71,1104,0,'leve','Observe as pontas das escamas e a posição delas em relação à pálpebra ao levantar a bochecha.'],
+  ['sorriso',790,96,1156,0,'sorriso','O sorriso da V6.4 já conserva as escamas. Confira o contorno de cada peça na parte iluminada e a transição do azul para o ciano.'],
+  ['angulo',754,80,1200,1,'angulo','Em três quartos, observe a curvatura das escamas e a separação entre as pontas e a pele.'],
+  ['perfil',868,129,1160,2,'perfil','Observe o encaixe no perfil. A pele controla a visibilidade das escamas.'],
+  ['frente',1116,620,453,0,'batom','Compare o arco do lábio superior, o malva no centro dos lábios e a luz na ponta do nariz. O perfil da EVE foi preservado.'],
+  ['frente',840,172,980,0,'franja','Observe a abertura sobre os olhos e as mechas junto às têmporas. A prévia de estúdio mostra só o cabelo.'],
+  ['perfil',990,142,1040,2,'tranca','Os arcos finos acompanham as tranças. A máscara da cauda auxiliar precisa ser conferida no jogo, com o primeiro penteado na cor A.'],
+  ['angulo',606,20,1400,1,'comprimento','O estudo à direita mostra as costas. Confira as pontas, a transição das mechas atrás das orelhas e os fios externos.']
 ];
-let study=false;
+let study=false,same=false;
 const uploads=[];
 let selected=0;
 function crop(link,url,x,y,w,flip){
@@ -80,35 +84,47 @@ function select(i){
   crop(id('ref'),'../concepts/D-face.png',mouth?251:view*724,mouth?340:0,mouth?248:724,false);
   const shot=id('shot');
   const old=shot.firstElementChild;
-  id('study').hidden=mouth||angle==='perfil';
+  const hair=['franja','tranca','comprimento'].includes(angle);
+  id('study').hidden=hair||mouth||angle==='perfil';
+  id('same').hidden=hair;
+  same=same&&!hair;
+  id('same').setAttribute('aria-pressed',String(same));
+  id('same').textContent=same?'Ver captura do jogo':'Comparar versões com a mesma luz';
   study=study&&!id('study').hidden;
   id('study').setAttribute('aria-pressed',String(study));
   id('study').textContent=study?'Ver captura do jogo':'Comparar expressões';
-  shot.classList.toggle('study',study);
-  if(study){
+  shot.classList.toggle('study',study||same);
+  if(same){
     old.onload=old.onerror=null;
     old.removeAttribute('style');
-    old.alt=id('before').textContent='V6.4 · repouso simulado';
+    old.alt=id('before').textContent='V6.4 · prévia local da pele';
+    shot.href=old.src='../build/history/v6.4/study-'+angle+'.bmp';
+    id('bench').textContent=mouth?'Mesma câmera e luz. Compare a intensidade do lilás e a luminosidade no centro dos lábios.':'Mesma expressão, câmera e luz. Compare as bordas e o degradê das escamas nas duas versões.';
+  }else if(study){
+    old.onload=old.onerror=null;
+    old.removeAttribute('style');
+    old.alt=id('before').textContent='V6.5 · repouso simulado';
     shot.href=old.src='../build/face6/study-'+(view===1?'angulo':'frente')+'.bmp';
     id('bench').textContent='A câmera e a luz permanecem fixas. Observe como as escamas sobem e mudam de forma com a bochecha.';
   }else{
-    old.alt=id('before').textContent='V6.3 · captura do jogo';
-    old.onerror=()=>id('before').textContent='V6.3 · captura disponível no PC de teste';
-    crop(shot,'../tests/local/V6.3/'+name+'.jpg',x,y,w,view!==0);
+    old.alt=id('before').textContent='V6.4 · captura do jogo';
+    old.onerror=()=>id('before').textContent='V6.4 · captura disponível no PC de teste';
+    crop(shot,'../tests/local/V6.4/'+name+'.jpg',x,y,w,view===1);
   }
-  const uploaded=!study&&uploads[i];
-  const show=study&&angle==='frente'?'sorriso':angle;
-  const preview=uploaded||'../build/face6/study-'+show+'.bmp';
+  const uploaded=!study&&!same&&uploads[i];
+  const show=study&&angle==='frente'?'sorriso':study&&angle==='angulo'?'sorriso-angulo':angle;
+  const preview=uploaded||('../build/face6/'+(hair?'studio-'+show+'.png':'study-'+show+'.bmp'));
   const pic=id('detail').firstElementChild;
   pic.id=uploaded?'new':'sample';
-  pic.alt=id('after').textContent=uploaded?'V6.4 · captura selecionada':
-    'V6.4 · '+(study?(show==='leve'?'sorriso leve simulado':'sorriso simulado'):'prévia local da pele');
-  pic.onerror=()=>id('after').textContent='V6.4 · prévia disponível após compilar no PC de teste';
+  pic.alt=id('after').textContent=uploaded?'V6.5 · captura selecionada':
+    'V6.5 · '+(hair?'cabelo em estúdio':study?(show==='leve'?'sorriso leve simulado':'sorriso simulado'):'prévia local da pele');
+  pic.onerror=()=>id('after').textContent='V6.5 · prévia disponível após compilar no PC de teste';
   id('back').hidden=!uploaded;
   id('detail').href=pic.src=preview;
 }
 tabs.forEach((t,i)=>t.onclick=()=>select(i));
-id('study').onclick=()=>{study=!study;select(selected)};
+id('study').onclick=()=>{same=false;study=!study;select(selected)};
+id('same').onclick=()=>{study=false;same=!same;select(selected)};
 id('back').onclick=()=>{
   URL.revokeObjectURL(uploads[selected]);
   uploads[selected]=null;
@@ -117,7 +133,7 @@ id('back').onclick=()=>{
 id('file').onchange=event=>{
   const file=event.target.files[0];
   if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))return;
-  study=false;
+  study=same=false;
   if(uploads[selected])URL.revokeObjectURL(uploads[selected]);
   uploads[selected]=URL.createObjectURL(file);
   event.target.value='';

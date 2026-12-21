@@ -31,6 +31,7 @@ static class Face
             if(!JToken.DeepEquals(eyes[0][name],eyes[1][name]))throw new InvalidDataException(name);
         Console.WriteLine("Same native iris, sclera, normals, pupil, refraction and radius in eye parent PASS");
         Skin.Build(game,work);
+        Fibres.Build(game,work);
         Console.WriteLine($"Stock IrisBrightness {eyes[0]["IrisBrightness"]}");
     }
 }

@@ -1,15 +1,21 @@
 param(
-    [ValidateSet('Prepare','Install','Update','Disable','Enable')][string]$Action='Prepare',
+    [ValidateSet('Prepare','Install','Update','Disable','Enable','CheckVariant')][string]$Action='Prepare',
     [string]$Game='C:\GameDev\SteamLibrary\steamapps\common\StellarBlade',
-    [switch]$NativeFace
+    [switch]$NativeFace,
+    [switch]$Motion
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $origin=Join-Path $root 'build\DragonStage\WindowsNoEditor\SB\Content\Paks'
 $release=Join-Path $root 'build\D-Experimental'
+if($Motion){
+    if(!$NativeFace -or $Action -notin 'CheckVariant','Update'){throw 'Use CheckVariant or Update with -NativeFace -Motion'}
+    $release=Join-Path $root 'build\Motion65\D-Experimental'
+}
+if($Action -eq 'CheckVariant' -and !$NativeFace){throw 'CheckVariant requires -NativeFace'}
 $folder=Join-Path $Game 'SB\Content\Paks\~mods\DragonD_Experimental'
 $disabled=Join-Path $root 'build\D-disabled'
-if($Action -ne 'Prepare' -and (Get-Process -Name 'SB-Win64-Shipping','StellarBlade' -ErrorAction SilentlyContinue)){throw 'Close Stellar Blade first.'}
+if($Action -notin 'Prepare','CheckVariant' -and (Get-Process -Name 'SB-Win64-Shipping','StellarBlade' -ErrorAction SilentlyContinue)){throw 'Close Stellar Blade first.'}
 $parts=@{8241='01_Materials';8242='02_Outfit';8243='03_Face';8244='04_Hair'}
 $names=foreach ($chunk in 8241..8244) {
     foreach ($ext in 'pak','ucas','utoc') {
@@ -17,12 +23,15 @@ $names=foreach ($chunk in 8241..8244) {
         if($NativeFace -and $chunk -gt 8241){
             $from=Join-Path $root 'build\FaceStage\WindowsNoEditor\SB\Content\Paks'
         }
+        if($Motion -and $chunk -eq 8244){
+            $from=Join-Path $root 'build\Motion65\Stage\WindowsNoEditor\SB\Content\Paks'
+        }
         $src=Join-Path $from "pakchunk$chunk-WindowsNoEditor.$ext"
         $name="DragonD_$($parts[$chunk])_P.$ext"
-        if($NativeFace -and $Action -eq 'Update'){
+        if($NativeFace -and $Action -in 'Update','CheckVariant'){
             $ready=Join-Path $release $name
             if((Get-FileHash -LiteralPath $ready).Hash -ne (Get-FileHash -LiteralPath $src).Hash){
-                throw "Unexpected build for $name. Run pipeline.ps1 CheckFace before updating."
+                throw "Unexpected build for $name. Revalidate the selected variant before updating."
             }
         }
         if($Action -in 'Prepare','Install'){

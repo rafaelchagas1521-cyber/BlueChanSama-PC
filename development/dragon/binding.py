@@ -118,7 +118,7 @@ def material_counts(objects,names):
             triangles[slots[p.material_index]]+=len(p.vertices)-2
     return dict(triangles)
 
-def export(objects,target,names,hair_space=None):
+def export(objects,target,names,hair_space=None,hair_weights=None):
     meta=json.loads((local/(target+'.json')).read_text())
     info,world,_=skeleton(target)
     reflect=Matrix.Diagonal((1,-1,1,1))
@@ -168,7 +168,9 @@ def export(objects,target,names,hair_space=None):
         for start,end,binding in D[name][-1]:
             for i in range(start,end):
                 p=ob.data.vertices[i].co
-                weights={'Root':1} if is_hair else bind_weights(binding,p)
+                if is_hair:
+                    weights=hair_weights(i,p) if name=='Hair' and hair_weights else {'Root':1}
+                else:weights=bind_weights(binding,p)
                 vals={k:round(v*255) for k,v in weights.items() if v>.002}
                 for key,value in vals.items():buckets[key,value,sum(vals.values())].append(i)
         for (key,value,total),indices in buckets.items():

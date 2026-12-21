@@ -100,8 +100,25 @@ O traje, as botas, a cauda, os chifres e as orelhas apareceram no jogo. Seis cap
 - A íris manteve matiz 0,84, com brilho de 6,78 para 7,18 e pupila de 0,861905 para 0,817. A sobrancelha permanece como na V6.3. Os materiais compilados e os 38 centros do desenho passaram na validação. Dos 169 controles em Jali3 e 53 em 003, 90 e 41 moveram pontos das bochechas, respectivamente.
 - Cinco testes negativos rejeitaram cor verde, perda de uma amostra, bochecha imóvel, relevo plano e cor de batom incorreta. Os 12 arquivos instalados conferem com `build/history/v6.4/D-Experimental.zip`. A instalação da V6.3 ficou em `build/history/installed-20261220-232654-874`. Os 156 outros arquivos de mods preservaram caminho, tamanho e data de modificação.
 
+## V6.5 · pigmento, sorriso e penteado
+
+- Cinco capturas da V6.4 em `tests/local/V6.4` mostram as escamas visíveis no sorriso, reflexos lilases fortes nos lábios e fios castanhos sob os coques. Os estudos de pele da V6.4 permanecem em `build/history/v6.4`.
+- A V6.5 conserva as 5.434 amostras das bochechas. Reforcei as bordas e a variação perolada sobre o azul, reduzi a saturação do malva e aumentei o brilho da íris de 7,18 para 7,63 com pigmento mais rosado. A pupila permaneceu em 0,817.
+- O material local MA_CH_Hair usa MSM_Hair, recorte de opacidade e duas faces. O cabelo de D usa instâncias próprias que herdam a variante do primeiro penteado. Os mapas originais de D têm oito faixas e 732 trajetórias reutilizadas nas mechas. A franja e as laterais usam 82 guias, o comprimento usa 141 e as tranças têm 936 pequenos arcos de acabamento.
+- A máscara transparente ocupa apenas MI_EVE_HR_01_Tail_TypeA. Quatro malhas auxiliares de cabelo comprido e curto da instalação apontam para esse material. Outras variantes e a arma permanecem intactas. O cabelo de D continua preso ao osso Root.
+- Uma primeira passada atingiu o canto de um olho. Afastei o fio lateral. A interpolação das mechas também alterou o aro dourado. Separei a transformação dos adornos e conferi seus 2.970 polígonos contra a V6.4.
+- Os testes verificam as escamas em 21 posições do sorriso, a separação das oito faixas de textura e os 362.320 triângulos com material de fios. A Unreal recria a pose de referência do FBX e registra avisos de normais durante a importação, como na V6.4. A checagem bidirecional compara a geometria final por material.
+
+## V6.5 Motion · movimento da franja e das laterais
+
+- A V6.5 fixa conserva os módulos 01 e 02 da instalação V6.4 byte a byte. O ZIP e os estudos ficaram em `build/history/v6.5`. A instalação V6.4 ficou em `build/history/installed-20261221-035441-412`.
+- A variante Motion usa as quatro cadeias frontais e duas laterais do primeiro penteado. A leitura do pacote encontrou 28.945 vértices móveis e pesos normalizados. Os controles da EVE determinam o movimento final. Os coques, os metais, os chifres, as orelhas e o comprimento posterior continuam presos à cabeça.
+- Em seis poses de teste com rotações de ±3° por articulação nos três eixos, o deslocamento máximo ficou em 9,94 mm. A posição de repouso voltou ao ponto inicial. Os raios de teste sobre os olhos e a comparação das superfícies das orelhas passaram nas seis poses. Essas simulações não cobrem todos os movimentos do jogo.
+- Os oito testes negativos rejeitaram escama verde, batom fora de faixa, sorriso imóvel, perda de amostra, relevo plano, máscara da cauda visível, cabelo inteiramente opaco e raízes invertidas. As nove vistas do comparativo local passaram nos testes de navegação.
+- Instalação ativa verificada contra os 12 arquivos em `build/history/v6.5-motion/D-Experimental-Motion.zip`. Somente os três arquivos de 04 Hair diferem da V6.5 fixa, guardada em `build/history/installed-20261221-040135-153`. Os outros 156 arquivos de mods preservaram caminho, tamanho e data de modificação.
+
 ## Próxima revisão visual
 
-No [comparativo](models/rosto.html), comparar repouso, sorriso leve e sorriso aberto. No jogo, observar se as escamas permanecem legíveis nas duas bochechas. Verificar as íris sob a franja, o malva em diferentes luzes e os cantos dos lábios em três quartos. A confirmação visual da V6.4 no jogo está pendente.
+No [comparativo](models/rosto.html), conferir os estudos sob a mesma luz. A V6.5 ainda precisa de confirmação visual no jogo, incluindo a cauda auxiliar na cor A, mechas em movimento, transparência das pontas contra o céu, brilho da íris sob a franja e batom em luz neutra e quente.
 
 [Referência sobre instâncias de material](https://github.com/Stellar-Blade-Modding-Team/Stellar-Blade-Modding-Guide/wiki/Creating-A-Material-Instance)

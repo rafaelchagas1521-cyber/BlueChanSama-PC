@@ -7,16 +7,17 @@ using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.MappingsProvider.Usmap;
 
-if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "native"))
-    throw new ArgumentException("Expected source|build|maps|fit-face|native, project directory and game path");
-var native = args[0]=="native";
+if (args.Length != 3 || args[0] is not ("source" or "build" or "maps" or "fit-face" or "native" or "motion"))
+    throw new ArgumentException("Expected source|build|maps|fit-face|native|motion, project directory and game path");
+var motion=args[0]=="motion";
+var native = args[0]=="native" || motion;
 var build = args[0]=="build" || native;
 var root = Path.GetFullPath(args[1]);
 if (args[0]=="maps") { Surfaces.Build(root); return; }
 if (args[0]=="source") Surfaces.PreviewMaps(root);
 var local = Path.Combine(root, ".local");
-var work = Path.Combine(root,"build/face6");
-var paks = Path.Combine(build ? Path.Combine(root, native ? "build/FaceStage/WindowsNoEditor" : "build/DragonStage/WindowsNoEditor") : args[2],
+var work = Path.Combine(root,motion?"build/Motion65/face6":"build/face6");
+var paks = Path.Combine(build ? Path.Combine(root, motion ? "build/Motion65/Stage/WindowsNoEditor" : native ? "build/FaceStage/WindowsNoEditor" : "build/DragonStage/WindowsNoEditor") : args[2],
                         "SB/Content/Paks");
 var map = Directory.GetFiles(Path.Combine(local, "Stellar-Blade-Modding-Guide"),
                              "*.usmap", SearchOption.AllDirectories).Single();
@@ -38,9 +39,9 @@ if(native)
     using var source=OpenPaks(Path.Combine(args[2],"SB/Content/Paks"));
     Face.Fit(source,work);
     const string prefix="SB/Content/Art/Character/PC/CH_P_EVE_Head/Textures/";
-    void ReadMap(DefaultFileProvider folder,string id)
+    void ReadMap(DefaultFileProvider folder,string id,string location=prefix)
     {
-        var tex=folder.LoadPackage(prefix+id+".uasset").GetExports().OfType<UTexture2D>().Single();
+        var tex=folder.LoadPackage(location+id+".uasset").GetExports().OfType<UTexture2D>().Single();
         var mip=tex.GetFirstMip() ?? throw new InvalidDataException(id+" has no mip");
         var pixels=mip.BulkData?.Data ?? throw new InvalidDataException(id+" missing colour data");
         File.WriteAllBytes(Path.Combine(work,id+".bin"),pixels);
@@ -51,6 +52,7 @@ if(native)
     }
     ReadMap(provider,"Tex_P_EVE_Head_A");
     ReadMap(provider,"Tex_P_EVE_Head_N");
+    foreach(var id in new[]{"Fibre","Coverage","ClearTail"})ReadMap(provider,"T_"+id+"_M","SB/Content/DragonD/");
 }
 if(build)
 {
@@ -58,7 +60,7 @@ if(build)
         .Where(file => file.IsUePackage && file.Vfs.Name.StartsWith("pakchunk824"))
         .ToDictionary(file => file.Path, file => file.Vfs.Name.Split('-')[0], StringComparer.OrdinalIgnoreCase);
     var instances = new Dictionary<string,JToken>();
-    foreach(var file in files.Where(x => x.Key.Contains("/DragonD/MI_") || (native && (x.Key.EndsWith("/MI_EyeRefractive1.uasset") || x.Key.EndsWith("/MI_EyeBrow1.uasset")))))
+    foreach(var file in files.Where(x => x.Key.Contains("/DragonD/MI_") || (native && (x.Key.EndsWith("/MI_EyeRefractive1.uasset") || x.Key.EndsWith("/MI_EyeBrow1.uasset") || x.Key.EndsWith("/MI_EVE_HR_01_Tail_TypeA.uasset")))))
     {
         var obj = provider.LoadPackage(file.Key).GetExports().Single(x => x.GetType().Name=="UMaterialInstanceConstant");
         instances.Add(obj.Name, JToken.Parse(JsonConvert.SerializeObject(obj))["Properties"]!);
@@ -107,6 +109,29 @@ foreach (var target in targets)
                 : lod.VertsHalf.Select(v => v.UVs[0]);
             using var sw = new BinaryWriter(File.Create(Path.Combine(local, $"uv-{id}.bin")));
             foreach(var uv in uvs) { sw.Write(uv.U); sw.Write(uv.V); }
+        }
+        if(motion && id=="EVE_HR_01")
+        {
+            using var sw = new BinaryWriter(File.Create(Path.Combine(local,"weights.bin")));
+            int mobile=0;
+            foreach(var section in mesh.LODModels[0].Sections)
+            for(int j=(int)section.BaseVertexIndex;j<section.BaseVertexIndex+section.NumVertices;j++)
+            {
+                var inf=(lod.bUseFullPrecisionUVs?lod.VertsFloat[j].Infs:lod.VertsHalf[j].Infs)!;
+                int total=0, count=0;
+                for(int k=0;k<inf.BoneWeight.Length;k++){
+                    int w=inf.BoneWeight[k];
+                    if(w==0)continue;
+                    var bone=section.BoneMap[inf.BoneIndex[k]];
+                    if(bone>20)throw new InvalidDataException("Invalid hair bone");
+                    sw.Write((byte)bone);sw.Write((byte)w);
+                    total+=w;count++;
+                }
+                if(total!=255 || count>4)throw new InvalidDataException($"Invalid hair weights {total}/{count}");
+                for(int k=count;k<4;k++)sw.Write((ushort)0);
+                if(count>1)mobile++;
+            }
+            Console.WriteLine($"{mobile} mobile vertices in the optional hair");
         }
         using var writer = new BinaryWriter(File.Create(Path.Combine(local, $"positions-{id}.bin")));
         foreach (var v in vertices) { writer.Write(v.X); writer.Write(v.Y); writer.Write(v.Z); }

@@ -202,10 +202,10 @@ static partial class Skin
                 if(a>0){
                     double lum=(green-113)*.62+(red-190)*.39;
                     double inside=Ease((170-red)/46.0);
-                    double accent=9*light+5*bottom;
-                    r=Mix(r,150+7*bottom+lum+accent,a);
-                    g=Mix(g,109+5*bottom+lum+accent-9*inside,a);
-                    b=Mix(b,151+6*bottom+lum+1.38*accent-36*inside,a);
+                    double accent=13*light+3*bottom;
+                    r=Mix(r,140+8*bottom+lum+accent,a);
+                    g=Mix(g,108+6*bottom+lum+accent-9*inside,a);
+                    b=Mix(b,135+6*bottom+lum+1.16*accent-29*inside,a);
                     if(a>.5)lips++;
                 }
             }

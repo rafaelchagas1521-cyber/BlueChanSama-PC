@@ -59,7 +59,10 @@ def attach_ear(s):
 def frame():
     import head
     from hair import locks
+    from groom import comb
     locks()
+    bundles=comb()
+    hardware={i for face,slot in zip(D['Hair'][1],D['Hair'][3]) if slot==gold for i in face}
     # V5 eyes were centred at 162.2. The stock lids lie near 159.2.
     # Bring down the crown with them, preserving the length below the collar.
     for name in ['Hair','Crystal']:
@@ -89,16 +92,26 @@ def frame():
                     y+=1.33*smooth((165-z)/6)
                 frame=smooth((a-5.1)/.83)*smooth((-y-4.18)/1.38)*bell(z-156.7,3.427)
                 x+=s*frame*max(0,5.83-abs(x))
-                pocket=smooth((z-151.25)/3.3)*smooth((165.4-z)/3.72)
+                pocket=smooth((z-146.3)/8.1)*smooth((165.9-z)/4.9)
                 if i<36*19:
                     x*=1-.27*pocket
+                elif i in hardware:
+                    # The original fillets follow the bun, not the loose layers.
+                    p=smooth((z-151.25)/3.3)*smooth((165.4-z)/3.72)*smooth((abs(x)-4.21)/1.11)
+                    if i in rear:y+=p*max(0,1.94+.67*(abs(x)-7)-y)
+                    else:y-=p*max(0,y+3.12)
                 elif pocket>0:
                     pocket*=smooth((abs(x)-4.21)/1.11)
-                    if i in rear:y+=pocket*max(0,1.94+.67*(abs(x)-7)-y)
-                    else:y-=pocket*max(0,y+3.12)
+                    # Smooth one-sided clearance, with enough slope to keep
+                    # parallel layers distinct instead of flattening a strip.
+                    back=i in rear
+                    offset=(1.75+.58*(abs(x)-7)-y) if back else (y+3.02)
+                    fade=.5*(offset+sqrt(offset*offset+1.36))
+                    y+=(1 if back else -1)*pocket*.924*fade
             coords[i]=V((x,y,z))
     group('Points','head')
     for s in (-1,1):attach_ear(s)
+    return bundles
 
 def head_space():
     # The socket is unrotated on Bip001-Head. Remove the 4.5 degree rest
@@ -111,7 +124,7 @@ def head_space():
 
 def assemble():
     import make, dress, binding
-    frame()
+    bundles=frame()
     scene=b.context.scene
     # Only link the already approved non-facial parts from the V5 local file.
     body_names=['Torso','Arms','Hands','Legs','Boots','Tail','Corsetry','Skirt']
@@ -149,7 +162,7 @@ def assemble():
     parts=[binding.export(objects,name,outfit) for name in [body,body+'_NoHair']]
     transform=head_space()
     parts.append(binding.export(objects,'EVE_HR_01',hair,hair_space=transform))
-    spec=dict(parts=parts,outfit=outfit,hair=hair,hair_space=[list(row) for row in transform])
+    spec=dict(parts=parts,bundles=bundles,outfit=outfit,hair=hair,hair_space=[list(row) for row in transform])
     (work/'exports.json').write_text(json.dumps(spec,indent=2))
 
 if __name__=='__main__':

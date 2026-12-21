@@ -39,19 +39,19 @@ static partial class Skin
                 double mask=Ease(rim/.136);
                 double grade=Ease((y+Y0-1590)/641.0);
                 double shade=Clamp(.85*grade+.15*(1-t)+.03*Sin(seed),0,1);
-                double edge=Bell((rim-.085)/.06);
-                double glint=Bell((rim-.199)/.073)*(.54+.46*Sin(4*t+seed+f));
+                double edge=Bell((rim-.138)/.099);
+                double glint=Bell((rim-.265)/.078)*(.54+.46*Sin(4*t+seed+f));
                 double center=Bell((f-.12*Sin(seed))/.46)*Bell((t-.47)/.36);
                 double vein=.6*Sin(25*f+4*t+seed+Sin(13*f))+.4*Sin(47*t+8*f*f);
                 double dusk=Ease((t-.63)/.37);
                 double tip=Ease((shade-.47)/.53);
                 double violet=Bell((shade-.32)/.20)*(.51+.49*Cos(seed));
-                double r=68+61*tip+43*violet+7*Sin(seed);
-                double g=90+94*shade+6*Cos(seed)-12*violet;
-                double blue=186+33*Sin(PI*shade)+24*shade;
-                double value=1-.165*edge-.118*dusk+.018*vein+.03*center;
-                double pearl=30*glint+16*center;
-                double alpha=mask*(.92-.24*tip-.095*dusk);
+                double r=56+39*tip+28*violet+6*Sin(seed);
+                double g=97+75*shade+7*Cos(seed)-10*violet;
+                double blue=168+26*Sin(PI*shade)+28*shade;
+                double value=1-.37*edge-.19*dusk+.023*vein+.045*center;
+                double pearl=40*glint+11*center+39*Bell((f+.11-.31*Sin(seed))/.29)*Bell((t-.34)/.068);
+                double alpha=mask*(.956-.094*tip-.055*dusk);
                 ref var pix=ref field[y*W+x];
                 var old=pix;
                 double total=alpha+(1-alpha)*old.Alpha;
@@ -61,7 +61,7 @@ static partial class Skin
                 pix.G=Blend(old.G,g*value+pearl);
                 pix.B=Blend(old.B,blue*value+pearl);
                 pix.Alpha=(float)total;
-                double lift=(.43+.44*center+.11*glint-.13*dusk+.028*vein)*(.72+.28*Sin(t*PI));
+                double lift=(.46+.49*center+.138*glint-.15*dusk-.117*edge+.028*vein)*(.72+.28*Sin(t*PI));
                 pix.Height=(float)Mix(old.Height,lift,mask);
             }
         }

@@ -1,4 +1,4 @@
-param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace)
+param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace,[switch]$Motion)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 # UE 4.26 reimport can reuse an old slot when the FBX material list changes.
@@ -8,6 +8,11 @@ $archive="$root\build\DragonStage"
 if($NativeFace){
     $work="$root\build\NativeFace"
     $archive="$root\build\FaceStage"
+}
+if($Motion){
+    if(!$NativeFace){throw 'Motion needs NativeFace'}
+    $work=Join-Path $work 'Motion65'
+    $archive="$root\build\Motion65\Stage"
 }
 $lastImport=Join-Path $work 'LastImport.txt'
 if ($Mode -ne 'Cook') {

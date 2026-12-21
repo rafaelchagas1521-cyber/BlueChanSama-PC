@@ -1,4 +1,4 @@
-param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace,[switch]$Motion,[switch]$Noble,[switch]$A2,[switch]$Flux682,[switch]$Flux683,[switch]$Outfit683,[switch]$Flux684,[switch]$Flux685,[switch]$Flux686,[switch]$Flux687,[switch]$Flux688,[switch]$Outfit684,[switch]$Outfit689)
+param([ValidateSet('Import','Cook','All')]$Mode='All',[string]$Engine='C:\GameDev\Unreal\UE_4.26',[switch]$NativeFace,[switch]$Motion,[switch]$Noble,[switch]$A2,[switch]$Flux682,[switch]$Flux683,[switch]$Outfit683,[switch]$Flux684,[switch]$Flux685,[switch]$Flux686,[switch]$Flux687,[switch]$Flux688,[switch]$Outfit684,[switch]$Outfit689,[switch]$Outfit690)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 # UE 4.26 reimport can reuse an old slot when the FBX material list changes.
@@ -24,15 +24,15 @@ if($A2){
     $work="$root\build\A268\Project"
     $archive="$root\build\A268\Stage"
 }
-if(([int]$Flux682.IsPresent + [int]$Flux683.IsPresent + [int]$Flux684.IsPresent + [int]$Flux685.IsPresent + [int]$Flux686.IsPresent + [int]$Flux687.IsPresent + [int]$Flux688.IsPresent) -gt 1 -or (([int]$Outfit683.IsPresent + [int]$Outfit684.IsPresent + [int]$Outfit689.IsPresent) -gt 1)){throw 'Choose a single version'}
+if(([int]$Flux682.IsPresent + [int]$Flux683.IsPresent + [int]$Flux684.IsPresent + [int]$Flux685.IsPresent + [int]$Flux686.IsPresent + [int]$Flux687.IsPresent + [int]$Flux688.IsPresent) -gt 1 -or (([int]$Outfit683.IsPresent + [int]$Outfit684.IsPresent + [int]$Outfit689.IsPresent + [int]$Outfit690.IsPresent) -gt 1)){throw 'Choose a single version'}
 $fluxDir=if($Flux688){'Flux688'}elseif($Flux687){'Flux687'}elseif($Flux686){'Flux686'}elseif($Flux685){'Flux685'}elseif($Flux684){'Flux684'}elseif($Flux683){'Flux683'}else{'Flux682'}
 if($Flux682 -or $Flux683 -or $Flux684 -or $Flux685 -or $Flux686 -or $Flux687 -or $Flux688) {
     if($NativeFace -or $Motion -or $Noble -or $A2){throw 'Flux builds only the Noble slot'}
     $work="$root\build\$fluxDir\Project"
     $archive="$root\build\$fluxDir\Stage"
 }
-if($Outfit683 -or $Outfit684 -or $Outfit689){
-    $outfitDir=if($Outfit689){'Outfit689'}elseif($Outfit684){'Outfit684'}else{'Outfit683'}
+if($Outfit683 -or $Outfit684 -or $Outfit689 -or $Outfit690){
+    $outfitDir=if($Outfit690){'Outfit690'}elseif($Outfit689){'Outfit689'}elseif($Outfit684){'Outfit684'}else{'Outfit683'}
     if($NativeFace -or $Motion -or $Noble -or $A2 -or $Flux682 -or $Flux683 -or $Flux684 -or $Flux685 -or $Flux686 -or $Flux687 -or $Flux688){throw 'Outfit builds only the 02 module'}
     $work="$root\build\$outfitDir\Project"
     $archive="$root\build\$outfitDir\Stage"

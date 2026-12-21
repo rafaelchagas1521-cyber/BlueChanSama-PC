@@ -99,7 +99,7 @@ def append_trim(ob):
     ob.data=mesh
     if not old.users:b.data.meshes.remove(old)
 
-def tailoring(objects):
+def tailoring(objects,destination):
     ob=objects['Corsetry']
     mesh=ob.data
     p=coords(mesh.vertices)
@@ -237,24 +237,30 @@ def tailoring(objects):
         wire([stitch(-5.72+.16*j,14.38+.115*cos(j*.488)) for j in range(92)],.038,guipure,5)
         intervals['leaf_'+str(s)]=[begin,count()]
     append_trim(ob)
-    (work/'trim.json').write_text(json.dumps(intervals,indent=2))
+    (destination/'trim.json').write_text(json.dumps(intervals,indent=2))
 
-b.ops.wm.open_mainfile(filepath=str(source/'D-attachments.blend'))
-b.context.preferences.filepaths.save_version=0
-objects={n:b.data.objects[n] for n in spec['outfit']}
-binding.bind_weights=softened_weights(binding.bind_weights)
-outfit684.apply(objects,sculpt=sculpt)
-tuck_sleeves(objects["Arms"])
-tailoring(objects)
-hands689.rebuild(objects)
-b.context.view_layer.update()
-b.ops.wm.save_as_mainfile(filepath=str(work/'D-attachments.blend'))
-if 'export' in sys.argv:
-    binding.out=work
-    names=spec['outfit']
-    parts=[binding.export(objects,n,names) for n in (body,body+'_NoHair')]
-    for part,prior in zip(parts,spec['parts']):
-        assert all(part[k]==prior[k] for k in ('name','path','skeleton','bones'))
-        assert part['triangles'].keys()==prior['triangles'].keys()
-        assert all(n=='Porcelain' or a>=prior['triangles'][n] for n,a in part['triangles'].items())
-    (work/'exports.json').write_text(json.dumps(dict(body_study=True,fit='689',parts=parts,outfit=names),indent=2))
+def prepare(destination=work):
+    destination.mkdir(parents=True,exist_ok=True)
+    b.ops.wm.open_mainfile(filepath=str(source/'D-attachments.blend'))
+    b.context.preferences.filepaths.save_version=0
+    objects={n:b.data.objects[n] for n in spec['outfit']}
+    binding.bind_weights=softened_weights(binding.bind_weights)
+    outfit684.apply(objects,sculpt=sculpt)
+    tuck_sleeves(objects["Arms"])
+    tailoring(objects,destination)
+    hands689.rebuild(objects)
+    return objects
+
+if __name__=='__main__':
+    objects=prepare()
+    b.context.view_layer.update()
+    b.ops.wm.save_as_mainfile(filepath=str(work/'D-attachments.blend'))
+    if 'export' in sys.argv:
+        binding.out=work
+        names=spec['outfit']
+        parts=[binding.export(objects,n,names) for n in (body,body+'_NoHair')]
+        for part,prior in zip(parts,spec['parts']):
+            assert all(part[k]==prior[k] for k in ('name','path','skeleton','bones'))
+            assert part['triangles'].keys()==prior['triangles'].keys()
+            assert all(n=='Porcelain' or a>=prior['triangles'][n] for n,a in part['triangles'].items())
+        (work/'exports.json').write_text(json.dumps(dict(body_study=True,fit='689',parts=parts,outfit=names),indent=2))

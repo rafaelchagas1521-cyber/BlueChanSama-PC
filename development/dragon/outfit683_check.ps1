@@ -1,6 +1,6 @@
-param([switch]$Refit684,[switch]$Refit689,[switch]$BuildOnly)
-if($Refit684 -and $Refit689){throw 'Choose one outfit version'}
-$version=if($Refit689){'Outfit689'}elseif($Refit684){'Outfit684'}else{'Outfit683'}
+param([switch]$Refit684,[switch]$Refit689,[switch]$Refit690,[switch]$BuildOnly)
+if(([int]$Refit684.IsPresent + [int]$Refit689.IsPresent + [int]$Refit690.IsPresent) -gt 1){throw 'Choose one outfit version'}
+$version=if($Refit690){'Outfit690'}elseif($Refit689){'Outfit689'}elseif($Refit684){'Outfit684'}else{'Outfit683'}
 $ErrorActionPreference='Stop'
 $here=Join-Path (Split-Path $PSScriptRoot -Parent) "build\$version\Reader"
 New-Item -ItemType Directory -Path $here -Force | Out-Null

@@ -14,9 +14,10 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 import numpy as np
 
-work=root/'build/Hands689'
+refit690='--refit690' in sys.argv
+work=root/('build/Hands690' if refit690 else 'build/Hands689')
 work.mkdir(exist_ok=True)
-src=root/'build/Outfit689'
+src=root/('build/Outfit690' if refit690 else 'build/Outfit689')
 b.ops.wm.open_mainfile(filepath=str(src/'D-attachments.blend'))
 ob=b.data.objects
 hands=ob['Hands'].data
@@ -26,6 +27,16 @@ arms=ob['Arms'].data
 def check(n,frames=None,sample=None):
     _,_,pos=skeleton('export-'+n,src)
     read=lambda path:json.loads((src/(path+'-'+n+'.json')).read_text())
+    if refit690:
+        # Cooked sections may change order as material counts change.
+        # Check every distal vertex and all eight weights, independent of order.
+        def distal(folder):
+            xyz=np.fromfile(folder/f'positions-{n}.bin','<f4').reshape(-1,3)
+            wt=np.fromfile(folder/f'weights-{n}.bin','u1').reshape(-1,16)
+            values=np.column_stack([xyz,wt])[abs(xyz[:,0])>28]
+            return values[np.lexsort(values.T[::-1])]
+        baseline=distal(root/'build/Outfit689')
+        assert len(baseline)>0 and np.array_equal(baseline,distal(src)),n
     raw=read('export')
     names=[node['name'] for node in raw['bones']]
     vertices=np.fromfile(src/f'positions-{n}.bin','<f').reshape(-1,3)

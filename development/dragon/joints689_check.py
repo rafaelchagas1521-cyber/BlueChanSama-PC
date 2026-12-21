@@ -122,6 +122,9 @@ def authored_regions():
                     label = 'Upper'
                 elif np.ptp(p[:,1]) > 17 and 4.5 < np.ptp(p[:,2]) < 7:
                     label = 'Platform'
+                elif len(p)==88 and np.ptp(p[:,2])>9 and p[:,1].min()>1 and p[:,2].min()<.31:
+                    # V690 has a separate, closed heel behind the raised arch.
+                    label = 'Heel'
                 else:
                     continue
                 label += 'L' if p[:,0].mean() > 0 else 'R'
@@ -307,7 +310,8 @@ def audit(src, part, regions):
         check(s+'-Thigh','garment','Skirt')
         check(s+'-Calf','stocking','Stockings')
         check(s+'-Foot','boot','Upper'+s)
-        check(s+'-Toe0','sole_marker','Platform'+s)
+        marker = 'Heel' if src.name=='Outfit690' else 'Platform'
+        check(s+'-Toe0','sole_marker',marker+s)
 
     # Count only the anatomical joints for the visible body. Other bones
     # include helper controls, attachments, props, clothing and hair chains.
@@ -324,14 +328,14 @@ def audit(src, part, regions):
         summary['passed'] += int(v['passed'])
 
     # Probe both arms and legs in the appropriate shell. The hip-to-thigh
-    # span begins under the skirt, where there is no skin in either build.
+    # span begins under the skirt. The fitted lining belongs to Skirt too.
     segments = {}
     thigh_top = regions['Thighs'][1][:,2].max()
     for s in 'LR':
         for start, end, labels in [
                 ('UpperArm','Forearm',['Torso']), ('Forearm','Hand',['Torso']),
                 ('Thigh','Calf',['Thighs','Stockings']), ('Calf','Foot',['Stockings','Upper'+s]),
-                ('Foot','Toe0',['Upper'+s,'Platform'+s])]:
+                ('Foot','Toe0',['Upper'+s,'Platform'+s]+(['Heel'+s] if src.name=='Outfit690' else []))]:
             a, b = [pos[f'Bip001-{s}-{k}'] for k in (start,end)]
             values, counts = [], {}
             for i in range(1,100):
@@ -362,9 +366,9 @@ def audit(src, part, regions):
 
 def main():
     version, = sys.argv[sys.argv.index('--')+1:]
-    assert version in ('684','689')
+    assert version in ('684','689','690')
     src = root/'build'/('Outfit'+version)
-    out = root/'build'/'Joints689'
+    out = root/'build'/('Joints690' if version=='690' else 'Joints689')
     out.mkdir(parents=True,exist_ok=True)
     spec = read(src,'exports')
     assert str(spec['fit']) == version

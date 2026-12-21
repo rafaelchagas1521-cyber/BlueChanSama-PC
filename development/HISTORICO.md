@@ -1,5 +1,20 @@
 # Histórico curto de implementação
 
+## V6.9.0 · cintura, perfil, cobertura e acabamentos
+
+As vistas da D e as seis capturas em jogo orientaram o ajuste. A frente do espartilho passou de 19,00 para 15,22 cm entre a base do bojo e o recorte central. A cintura subiu, preservando a altura da barra da saia. A amarração ganhou intervalos regulares e os painéis laterais receberam bordados. A gola ficou com 3,28 cm de altura, antes 5,10 cm. A borda superior permaneceu no lugar e a inferior subiu 1,82 cm. A nova curva do tórax acompanha os bojos e as alças. Os pesos junto à axila e a folga local da costura permitem levantar o braço.
+
+A pele agora continua sob os recortes da cintura. A calcinha opaca acompanha o quadril e se une às coxas. As duas camadas da saia têm forro com faces voltadas para dentro e bordas fechadas. As meias ganharam costuras traseiras e acabamento nas ligas. As botas foram alinhadas às pernas e receberam biqueira, plataforma, salto, pespontos, ilhoses e cadarços em relevo. As mãos, o rosto e os módulos de cabelo foram preservados.
+
+A leitura dos dois modelos compilados confirmou 345.951 vértices por variante, com até quatro influências por vértice e soma 255. As verificações locais usam poses simuladas. A física, a iluminação e as combinações de movimentos ainda precisam ser vistas no jogo.
+
+- Em 15 poses de ombro, a menor folga amostrada na lateral do bojo foi de 1,10 mm e na frente foi de 1,05 mm.
+- A cobertura passou em 14.469 raios por variante, distribuídos por 13 poses. Não houve contato da peça interna com o forro nas poses testadas.
+- As 20 verificações dos tornozelos, incluindo flexões a ±32°, passaram sem cruzamento da meia com a parede do cano. A menor folga amostrada foi de 5,62 mm.
+- Os testes de regressão conferiram 51 poses das mãos, 990 amostras dos membros por variante e 110 verificações de compatibilidade com o cabelo. A menor distância amostrada entre mechas frontais e alças foi de 0,91 mm.
+
+Para reproduzir com os arquivos de trabalho locais, use o Blender em segundo plano com `--python-exit-code 1` e `-P` para os scripts de malha. Gere `dragon/outfit690.py -- export` e rode no PowerShell `dragon/outfit683.ps1 -Refit690` e `dragon/outfit683_check.ps1 -Refit690`. No Blender, execute `dragon/outfit684_check.py -- --refit690`, `dragon/coverage690_check.py`, `dragon/boots690_check.py`, `dragon/compatibility690_check.py -- 689` e depois `-- 690`, `dragon/joints689_check.py -- 690` e `dragon/hands689_check.py -- --refit690 lateral`. Use `dragon/compare690.py` para as seis vistas. Consolide com `python -B dragon/approve690.py`. O gerador `python -B dragon/kit690.py` exige uma pasta de saída nova. O teste `dragon/test_kit690.ps1` usa uma instalação simulada.
+
 ## V6.8.9 · mãos, flexão e ajuste do tórax
 
 Na roupa 6.8.4 que acompanhava o conjunto 6.8.8, 24 dos 30 pivôs dos dedos estavam fora da superfície em repouso. A maior distância era de 14,80 mm no polegar. A nova malha ajusta a palma, os nós dos dedos e as pontas ao esqueleto existente. As dez unhas acompanham as falanges distais. A manga e a extremidade do antebraço acompanham o novo alinhamento do punho.

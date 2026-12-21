@@ -1,4 +1,4 @@
-"""Offline quality gate for D V6.8.4 and V6.8.9. Uses cooked triangles and normalized weights."""
+"""Offline quality gate for D V6.8.4, V6.8.9 and V6.9.0. Uses cooked triangles and normalized weights."""
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -8,13 +8,14 @@ from body68 import coords
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 import dress
-refit='--refit689' in sys.argv
-source=root/('build/Outfit684' if refit else 'build/Outfit683')
-work=root/('build/Outfit689' if refit else 'build/Outfit684')
+refit690='--refit690' in sys.argv
+refit=refit690 or '--refit689' in sys.argv
+source=root/('build/Outfit689' if refit690 else 'build/Outfit684' if refit else 'build/Outfit683')
+work=root/('build/Outfit690' if refit690 else 'build/Outfit689' if refit else 'build/Outfit684')
 def read(folder,key):return json.loads((folder/(key+'.json')).read_text())
 b.ops.wm.open_mainfile(filepath=str(work/'D-attachments.blend'))
 spec=read(work,'exports')
-assert spec['fit']==('689' if refit else '684')
+assert spec['fit']==('690' if refit690 else '689' if refit else '684')
 dress.create()
 objects={n:b.data.objects[n] for n in spec['outfit']}
 with b.data.libraries.load(str(source/'D-attachments.blend'),link=True) as (src,dst):
@@ -52,6 +53,22 @@ for prev in dst.objects:
     a=coords(prev.data.vertices)
     c=coords(mesh.vertices)
     assert np.isfinite(c).all()
+    if refit690:
+        if name in ('Hands','Arms','Tail'):
+            assert np.array_equal(a,c),name
+            continue
+        if name in ('Legs','Boots','Skirt'):
+            # Remade shoe fittings and lace have their own radial/pose
+            # tests in boots690_check, the new lining in coverage690_check.
+            assert len(c)>len(a)
+            if name=='Legs':
+                for i in (0,1,111,112):
+                    start,end,_=D[name][-1][i]
+                    assert np.array_equal(a[start:end],c[start:end])
+            if name=='Skirt':
+                quality_data[name]=quality(prev.data,a,c[:len(a)])
+                assert np.array_equal(a[a[:,2]<82],c[:len(a)][a[:,2]<82])
+            continue
     if name=='Hands':
         assert (len(a)==len(c))==refit
         continue
@@ -64,7 +81,9 @@ for prev in dst.objects:
         a[nail]=c[nail]
     frozen=a[:,2]<=108
     if refit and name in ('Torso','Arms'):frozen&=np.abs(a[:,0])<=19.
-    if refit and name=='Corsetry':
+    if refit690 and name=='Corsetry':
+        frozen[:]=False
+    elif refit and name=='Corsetry':
         # Only the bottom crossing of the rear lacing extends below 108.
         for i in (235,277):
             start,end,_=D[name][-1][i]
@@ -77,18 +96,44 @@ for prev in dst.objects:
     if name=='Corsetry':
         new=c.copy()
         end=D[name][-1][26][1]
-        assert np.array_equal(a[:end],c[:end]),'Collar/pendant changed'
+        if refit690:
+            def proportions(v):
+                def region(index):
+                    i,j,_=D[name][-1][index]
+                    return v[i:j]
+                collar=region(0).reshape(-1,64,3)
+                height=collar[:,0,2]
+                waist=region(199).reshape(-1,108,3)
+                underwire=region(31)[:,2].min()
+                levels=[region(i)[:,2].mean() for i in (212,215,218,221,224,227,230,232)]
+                return dict(collar_cm=float(np.ptp(height)),lower_edge_cm=float(height[0]),
+                            flare_cm=float(np.ptp(collar[0,:,0])-np.ptp(collar[-1,:,0])),
+                            bodice_cm=float(underwire-waist[0,0,2]),
+                            eyelet_pitch_std=float(np.std(np.diff(levels))))
+            early,now=proportions(a),proportions(c)
+            measurements['proportions']=dict(before=early,after=now)
+            print('Dimensions',early,now)
+            assert 2.9<now['collar_cm']<early['collar_cm']-1.5
+            assert now['lower_edge_cm']>early['lower_edge_cm']+1.5
+            assert now['flare_cm']<early['flare_cm']*.4
+            assert 13<now['bodice_cm']<early['bodice_cm']-3
+            assert now['eyelet_pitch_std']<.01
+        else:
+            assert np.array_equal(a[:end],c[:end]),'Collar/pendant changed'
     if name=='Arms':continue
     for h in ([137,140,142,144,145,146] if name=='Torso' else [115,120,126,128,130,132]):
         prior,now=cut(prev.data,a,h),cut(mesh,c,h)
         measurements[f'{name}-{h}']=dict(before=prior,after=now)
         print(name,h,'width/front/back cm',prior,now)
-        if not refit or (name=='Corsetry' and h in (120,126,128,130,132)):
+        if not refit or (not refit690 and name=='Corsetry' and h in (120,126,128,130,132)):
             assert now[0]<prior[0]
 if refit:
     for h,ref in [(120,17.76),(128,20.625),(132,22.705)]:
         section=measurements[f'Corsetry-{h}']
-        assert ref<=section['after'][0]<section['before'][0]
+        if refit690:
+            assert ref<=section['after'][0]<section['before'][0]+2.1
+        else:
+            assert ref<=section['after'][0]<section['before'][0]
 assert measurements['Corsetry-132']['after'][0]<24.5
 assert measurements['Torso-145']['after'][0]<21
 assert measurements['Corsetry-120']['after'][2]<5.5

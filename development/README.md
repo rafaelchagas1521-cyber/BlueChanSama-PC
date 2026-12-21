@@ -4,6 +4,12 @@ Projeto pessoal e privado. A direção aprovada combina 70% de C e 30% de B. O o
 
 [Conceito aprovado](concepts/D-Hybrid-70C-30B.png) · [Rosto](concepts/D-face.png) · [Vistas](concepts/D-turnaround.png) · [Ângulos](concepts/D-angles.png) · [Histórico de testes](HISTORICO.md)
 
+## V6.9.0 · cintura, forro e botas
+
+Use **Planet Diving Suit (7th)** e **Noble Elegance**. Com o jogo fechado, abra `build/Teste-V6.9.0/Escolher.cmd`. A opção 1 ativa a V6.9.0 e a opção 4 restaura a V6.8.9. Só o módulo 02 muda. Mantenha as pastas `dados` e `copias` junto ao seletor. Restaure a V6.8.9 antes de usar o seletor anterior.
+
+As comparações locais do Blender em `build/Outfit690` mostram a V6.8.9 à esquerda e a V6.9.0 à direita. Veja `Conjunto.png`, `Frente.png`, `Perfil.png`, `Costas.png`, `Meias.png` e `Botas.png`. No jogo, confira a curva das alças ao levantar os braços e a gola ao virar a cabeça. Ao correr e agachar, observe o encaixe entre o espartilho e a saia, o forro visto de baixo e o cano das botas.
+
 ## V6.8.9 · mãos, articulações e corpete
 
 Use **Planet Diving Suit (7th)** e **Noble Elegance**. Com o jogo fechado, abra `build/Teste-V6.8.9/Escolher.cmd`. A opção 1 ativa o corpo e a roupa novos. A opção 4 restaura a V6.8.8 aprovada. O seletor troca apenas o módulo 02 e conserva os dois módulos de cabelo, o rosto e os materiais. Mantenha `dados` e `copias` junto ao seletor. Para voltar a usar o seletor antigo, restaure antes a V6.8.8.

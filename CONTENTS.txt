@@ -1,0 +1,242 @@
+DRAGON D   /   7.27 RC1   /   CONTENTS
+
+18 files in six Unreal Engine IoStore containers.
+199 Unreal asset packages. Each line lists a virtual game path and its export types.
+ItemTable and EquipmentTable override all rows. Only the starting hair settings differ.
+No executable installer, scripts or DLLs are included.
+
+
+DragonD_01_Materials_P    /    104 packages
+DragonD/DragonD_01_Materials_P.pak    339 bytes
+DragonD/DragonD_01_Materials_P.ucas    25554736 bytes
+DragonD/DragonD_01_Materials_P.utoc    19929 bytes
+
+SB/Content/DragonD/D_Portrait.uasset   |   Texture2D
+SB/Content/DragonD/MI_AntiqueGold.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Auricle.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Blush.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Brocade.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Damask.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Embroidery.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Filament.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Glacier.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Guipure.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Indigo.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Iridescence.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Kohl.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Lace.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Lilac.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Magenta.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Midnight.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Moonstone.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Nightfall.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Onyx.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Opal.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Pearl.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Porcelain.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Portrait.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Prism.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Raven.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Sapphire.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Satin.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Scutes.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Silk.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Tulle.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Veil.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/T_AntiqueGold_A.uasset   |   Texture2D
+SB/Content/DragonD/T_AntiqueGold_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Auricle_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Auricle_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Blush_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Brocade_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Brocade_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Brocade_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Damask_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Damask_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Damask_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Embroidery_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Embroidery_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Filament_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Filament_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Filament_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Flat_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Guipure_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Guipure_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Guipure_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Indigo_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Indigo_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Indigo_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Kohl_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Kohl_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Lace_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Lace_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Lace_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Lilac_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Lilac_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Magenta_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Magenta_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Midnight_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Midnight_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Midnight_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Moonstone_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Moonstone_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Nightfall_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Nightfall_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Nightfall_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Onyx_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Onyx_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Onyx_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Opal_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Opal_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Pearl_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Pearl_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Porcelain_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Porcelain_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Portrait_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Prism_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Prism_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Prism_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Raven_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Raven_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Raven_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Sapphire_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Sapphire_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Satin_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Satin_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Scutes_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Scutes_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Scutes_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Silk_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Silk_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Silk_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Skin_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Tulle_A.uasset   |   Texture2D
+SB/Content/DragonD/T_Tulle_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Tulle_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Veil_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Zero.uasset   |   Texture2D
+
+DragonD_02_Outfit_P    /    63 packages
+DragonD/DragonD_02_Outfit_P.pak    339 bytes
+DragonD/DragonD_02_Outfit_P.ucas    206339040 bytes
+DragonD/DragonD_02_Outfit_P.utoc    48078 bytes
+
+SB/Content/Art/Character/PC/CH_P_EVE_09/CH_P_EVE_09.uasset   |   ClothConfigNv x7, ClothingAssetCommon x7, SkeletalMesh
+SB/Content/Art/Character/PC/CH_P_EVE_09/CH_P_EVE_09_NoHair.uasset   |   ClothConfigNv x7, ClothingAssetCommon x7, SkeletalMesh
+SB/Content/DragonD/ABP_Combo724.uasset   |   Function x3, AnimBlueprintGeneratedClass, ABP_Combo724_C
+SB/Content/DragonD/D75/MI_AntiqueGold.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/D75/MI_Brocade.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/D75/MI_Damask.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/D75/MI_Embroidery.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/D75/MI_Guipure.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/D75/MI_Lace.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/D75/MI_Onyx.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/D75/MI_Satin.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/D75/MI_Scutes.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/D79/MI_Veil.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Beauty78.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Cheek78.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Clasp713.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_EveSkin751.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_EveThigh79.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Jacquard713.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Leather78.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_WhiteLash716.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/T_D75_AntiqueGold_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_AntiqueGold_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_AntiqueGold_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Brocade_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Brocade_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Brocade_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Damask_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Damask_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Damask_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Embroidery_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Embroidery_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Embroidery_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Guipure_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Guipure_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Guipure_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Lace_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Lace_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Lace_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Onyx_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Onyx_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Onyx_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Satin_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Satin_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Satin_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Scutes_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Scutes_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D75_Scutes_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Beauty78_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Beauty78_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Beauty78_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Cheek78_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Cheek78_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Clasp713_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Clasp713_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Clasp713_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Jacquard713_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Jacquard713_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Jacquard713_N.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Leather78_A.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Leather78_M.uasset   |   Texture2D
+SB/Content/DragonD/T_D78_Leather78_N.uasset   |   Texture2D
+SB/Content/DragonD/T_WhiteLash716_A.uasset   |   Texture2D
+
+DragonD_03_Face_P    /    5 packages
+DragonD/DragonD_03_Face_P.pak    339 bytes
+DragonD/DragonD_03_Face_P.ucas    46214640 bytes
+DragonD/DragonD_03_Face_P.utoc    9519 bytes
+
+SB/Content/Art/Character/PC/CH_P_EVE_Head/Materials/MI_EyeBrow1.uasset   |   MaterialInstanceConstant
+SB/Content/Art/Character/PC/CH_P_EVE_Head/Materials/MI_EyeRefractive1.uasset   |   MaterialInstanceConstant
+SB/Content/Art/Character/PC/CH_P_EVE_Head/Textures/Tex_P_EVE_Head_A.uasset   |   Texture2D
+SB/Content/Art/Character/PC/CH_P_EVE_Head/Textures/Tex_P_EVE_Head_N.uasset   |   Texture2D
+SB/Content/DragonD/T_Brow_O.uasset   |   Texture2D
+
+DragonD_04_Hair_P    /    12 packages
+DragonD/DragonD_04_Hair_P.pak    339 bytes
+DragonD/DragonD_04_Hair_P.ucas    58832000 bytes
+DragonD/DragonD_04_Hair_P.utoc    12665 bytes
+
+SB/Content/Art/Character/PC/00_HR/EVE_HR_01/EVE_HR_01.uasset   |   ClothConfigNv x3, ClothingAssetCommon x3, SkeletalMesh
+SB/Content/Art/Character/PC/00_HR/EVE_HR_01/Materials/MI_EVE_HR_01_Tail_TypeA.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_BaseAuricle.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Ink.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_IrisSilk.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/T_BaseAuricle_A.uasset   |   Texture2D
+SB/Content/DragonD/T_BaseAuricle_N.uasset   |   Texture2D
+SB/Content/DragonD/T_ClearTail_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Coverage_M.uasset   |   Texture2D
+SB/Content/DragonD/T_Fibre_M.uasset   |   Texture2D
+SB/Content/Local/Data/EquipmentTable.uasset   |   DataTable
+SB/Content/Local/Data/ItemTable.uasset   |   DataTable
+
+DragonD_05_Noble_P    /    13 packages
+DragonD/DragonD_05_Noble_P.pak    339 bytes
+DragonD/DragonD_05_Noble_P.ucas    55586816 bytes
+DragonD/DragonD_05_Noble_P.utoc    11943 bytes
+
+SB/Content/DLC_2/Art/Character/PC/00_HR/EVE_HR_Nikke_02/EVE_HR_Nikke_02.uasset   |   ClothConfigNv x3, ClothingAssetCommon x3, SkeletalMesh
+SB/Content/DragonD/MI_Cobalt717.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_DCrown722.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_DFringe.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_DLayer0.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_DLayer1.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_DLayer2.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_DTemple723.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_NobleAuricle.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/MI_Poppin78.uasset   |   MaterialInstanceConstant
+SB/Content/DragonD/T_Cobalt717_A.uasset   |   Texture2D
+SB/Content/DragonD/T_NobleAuricle_A.uasset   |   Texture2D
+SB/Content/DragonD/T_NobleAuricle_N.uasset   |   Texture2D
+
+DragonD_06_Lash_P    /    2 packages
+DragonD/DragonD_06_Lash_P.pak    339 bytes
+DragonD/DragonD_06_Lash_P.ucas    25017888 bytes
+DragonD/DragonD_06_Lash_P.utoc    5141 bytes
+
+SB/Content/Art/Character/PC/CH_P_EVE_Head/CH_P_EVE_Face_003.uasset   |   MorphTarget x53, SkeletalMesh
+SB/Content/Art/Character/PC/CH_P_EVE_Head/CH_P_EVE_Face_Jali3.uasset   |   MorphTarget x169, SkeletalMesh

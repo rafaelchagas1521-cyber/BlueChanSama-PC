@@ -1,0 +1,53 @@
+DRAGON D    /    7.27 RC1    /    STELLAR BLADE PARA PC
+Edição para o jogo base • Instalação manual • Versão de teste
+
+INSTALAÇÃO
+1. Feche o jogo. Extraia o ZIP em uma pasta vazia. Se quiser conferir os
+   arquivos, examine a pasta inteira com seu antivírus antes de copiar.
+2. Na Biblioteca Steam, clique com o botão direito em Stellar Blade.
+   Em Gerenciar, escolha Explorar arquivos locais.
+3. Abra SB\Content\Paks. Se necessário, crie a pasta ~mods, com o til.
+4. Copie apenas a pasta DragonD extraída para dentro de ~mods.
+   Ao abrir DragonD, você deve ver 18 arquivos. Exemplo de caminho final
+
+   SB\Content\Paks\~mods\DragonD\DragonD_04_Hair_P.utoc
+
+5. Abra o jogo normalmente. Use o penteado inicial e o traje Planet Diving
+   Suit (7th). O personagem usa os itens selecionados no seu save. O mod
+   não desbloqueia itens. Noble Elegance também muda se estiver disponível.
+   Com o traje equipado, aperte e solte F8 para alternar os cílios.
+   Eles começam pretos. Não há instalador nem gerenciador obrigatório.
+
+ANTES DE ATUALIZAR
+Não instale por cima de outros arquivos Dragon D. Tire da pasta Paks as
+edições antigas, inclusive as pastas DragonD_Experimental,
+DragonD_Noble_Experimental e DragonD_Lash_Experimental, se forem suas.
+Guarde-as fora do jogo para poder voltar. Se você usa o seletor local de
+testes do projeto, mantenha as duas instalações separadas.
+
+O módulo 04 substitui as tabelas ItemTable e EquipmentTable por inteiro.
+Evite outros mods dessas tabelas, do mesmo traje, rosto ou penteado.
+Depois de uma atualização do jogo, confirme a compatibilidade antes de usar.
+
+CONFERÊNCIA E REMOÇÃO
+A pasta DragonD deve conter seis arquivos .pak, seis .utoc e seis .ucas.
+O ZIP inclui também textos de orientação, inventário e SHA-256. Não execute
+programas para instalar. O Blueprint de animação roda dentro do jogo e
+controla a cauda, a colisão e o atalho F8.
+
+Compare o SHA-256 do ZIP com o publicado junto da versão. SHA256SUMS.txt
+lista os arquivos individuais. A verificação de integridade complementa
+a análise com antivírus.
+
+Para remover, feche o jogo e mova somente a pasta DragonD para fora
+da instalação. Preserve os demais mods e os arquivos originais.
+
+SOBRE ESTA EDIÇÃO
+A montagem de teste usou os arquivos da versão Steam 26123051, sem os
+pacotes de DLC pagos nem outros mods. Foram verificadas as dependências
+e as duas malhas do cabelo. O movimento, a colisão com os braços e a
+aparência dos fios ainda precisam ser testados em partida sem DLC.
+O visual do cabelo pode variar em relação à V7.26.
+
+Mod de fã, não oficial. Uso privado para testes. A redistribuição pública
+dos recursos derivados do jogo depende de confirmação de permissões.

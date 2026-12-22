@@ -1,0 +1,64 @@
+BlueChanSama    /    7.27 RC1    /    STELLAR BLADE PARA PC
+Edição para o jogo base • Instalação manual • Versão de teste
+
+Use esta edição se você tem o jogo base ou apenas o DLC NIKKE.
+Se você tem o DLC NieR:Automata, também pode escolher a edição 7.26.
+
+INSTALAÇÃO
+1. Feche o jogo. Extraia o ZIP em uma pasta vazia. Se quiser conferir os
+   arquivos, examine a pasta inteira com seu antivírus antes de copiar.
+2. Na Biblioteca Steam, clique com o botão direito em Stellar Blade.
+   Em Gerenciar, escolha Explorar arquivos locais.
+3. Abra SB\Content\Paks. Se necessário, crie a pasta ~mods, com o til.
+4. Copie apenas a pasta BlueChanSama extraída para dentro de ~mods.
+   Ao abrir BlueChanSama, você deve ver 18 arquivos. Exemplo de caminho final
+
+   SB\Content\Paks\~mods\BlueChanSama\DragonD_04_Hair_P.utoc
+
+5. Abra o jogo normalmente. Use o penteado inicial e o traje Planet Diving
+   Suit (7th). O personagem usa os itens selecionados no seu save. O mod
+   não desbloqueia itens. Noble Elegance também muda se estiver disponível.
+   Com o traje equipado, aperte e solte F8 para alternar os cílios.
+   Eles começam pretos. Não há instalador nem gerenciador obrigatório.
+
+TROCAR DE EDIÇÃO
+Instale uma única edição. Antes de trocar, feche o jogo e mova a pasta
+BlueChanSama antiga para fora de Paks. Faça o mesmo com qualquer versão
+anterior chamada DragonD, DragonD_Experimental, DragonD_Noble_Experimental
+ou DragonD_Lash_Experimental. Guarde essas cópias fora do jogo.
+Os nomes DragonD_01 a DragonD_06 dentro da pasta identificam os módulos
+originais. Preserve os nomes e mantenha os 18 arquivos juntos.
+
+O módulo 04 substitui as tabelas ItemTable e EquipmentTable por inteiro.
+Evite outros mods dessas tabelas, do mesmo traje, rosto ou penteado.
+Depois de uma atualização do jogo, confirme a compatibilidade antes de usar.
+
+CONFERÊNCIA E REMOÇÃO
+A pasta BlueChanSama deve conter seis arquivos .pak, seis .utoc e seis .ucas.
+O ZIP inclui também textos de orientação, inventário e SHA-256. Não execute
+programas para instalar. O Blueprint de animação roda dentro do jogo e
+controla a cauda, a colisão e o atalho F8.
+
+O arquivo .sha256.txt ao lado do download contém o código de verificação
+do ZIP. A conferência é opcional. Para fazê-la, abra o PowerShell na pasta
+do ZIP e execute o comando abaixo antes de instalar.
+
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\BlueChanSama-v7.27-rc1-Base-PC.zip"
+
+Compare os 64 caracteres de Hash com o código no GitHub. Maiúsculas e
+minúsculas são equivalentes. Se houver diferença, descarte o ZIP e baixe
+novamente. O código confirma a integridade e não substitui o antivírus.
+SHA256SUMS.txt contém os códigos de cada arquivo dentro do ZIP.
+
+Para remover, feche o jogo e mova somente a pasta BlueChanSama para fora
+da instalação. Preserve os demais mods e os arquivos originais.
+
+SOBRE ESTA EDIÇÃO
+A montagem de teste usou os arquivos da versão Steam 26123051, sem os
+pacotes de DLC pagos nem outros mods. Foram verificadas as dependências
+e as duas malhas do cabelo. O movimento, a colisão com os braços e a
+aparência dos fios ainda precisam ser testados em partida sem DLC.
+O visual do cabelo pode variar em relação à V7.26.
+
+Mod de fã, não oficial. Uso privado para testes. A redistribuição pública
+dos recursos derivados do jogo depende de confirmação de permissões.

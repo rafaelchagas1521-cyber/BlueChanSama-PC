@@ -103,6 +103,10 @@ Get-FileHash -Algorithm SHA256 -LiteralPath ".\BlueChanSama-v7.26-NieR-PC.zip"
 
 ---
 
+## Desenvolvimento · Development
+
+[Memória técnica e próximos testes](docs/RETOMADA.md) · [Maintenance notes](docs/HANDOVER.md) · [Inventário / File hashes](docs/pc-01.json)
+
 <details>
 <summary>Histórico do projeto · Project history</summary>
 

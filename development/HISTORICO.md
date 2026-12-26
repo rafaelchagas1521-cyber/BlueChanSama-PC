@@ -1,5 +1,11 @@
 # Histórico curto de implementação
 
+## BlueChanSama · série 7 até a PC-01
+
+[Decisões, falhas, correções e roteiro de retomada](docs/RETOMADA.md) · [Inventário dos pacotes](docs/pc-01.json)
+
+A 7.26 NieR segue como referência aprovada em jogo. A 7.27 RC1 Base aguarda validação visual, física e em partida sem DLC. O registro abaixo preserva as etapas anteriores.
+
 ## V6.9.0 · cintura, perfil, cobertura e acabamentos
 
 As vistas da D e as seis capturas em jogo orientaram o ajuste. A frente do espartilho passou de 19,00 para 15,22 cm entre a base do bojo e o recorte central. A cintura subiu, preservando a altura da barra da saia. A amarração ganhou intervalos regulares e os painéis laterais receberam bordados. A gola ficou com 3,28 cm de altura, antes 5,10 cm. A borda superior permaneceu no lugar e a inferior subiu 1,82 cm. A nova curva do tórax acompanha os bojos e as alças. Os pesos junto à axila e a folga local da costura permitem levantar o braço.

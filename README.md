@@ -36,6 +36,12 @@ SB\Content\Paks\~mods\BlueChanSama\DragonD_04_Hair_P.utoc
 
 **Para remover**, feche o jogo e mova somente a pasta do mod para fora de `Paks`. Para voltar à versão anterior, restaure a cópia guardada.
 
+## Como o mod foi criado
+
+[Development Journey](JORNADA.md) · [Código histórico](development/) · [Verificação dos arquivos](SECURITY.md#pt-br)
+
+Os scripts em `development/` são ferramentas de criação. Para jogar, use somente a pasta `BlueChanSama` do ZIP da edição escolhida.
+
 ## SHA-256 · PC-01
 
 Abra o PowerShell na pasta do ZIP e execute a linha da sua edição. Compare todos os 64 caracteres de `Hash`. A correspondência confirma a integridade do arquivo. [Veja a revisão e seus limites](SECURITY.md#pt-br).

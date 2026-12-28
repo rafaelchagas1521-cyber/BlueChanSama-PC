@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personagem D · V6.6 · Estudo do rosto</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1018;color:#eef1fa;font:16px/1.48 "Segoe UI",sans-serif}
+main{max-width:1600px;padding:clamp(18px,3.5vw,50px);margin:auto}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+h1{font-size:clamp(26px,2.45vw,40px);letter-spacing:-.03em;margin:4px 0}
+small{color:#b7b6ee;letter-spacing:.12em;font-size:.75rem}
+button,label{color:inherit;font:inherit;border:1px solid #434960;border-radius:7px;padding:.42em .83em;background:#191e30;cursor:pointer}
+button[aria-pressed=true]{background:#afe3ff;color:#121727;border-color:#afe3ff}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+figure{margin:0;min-width:0}
+figcaption{font-weight:600;padding-bottom:12px}
+.square{position:relative;display:block;overflow:hidden;aspect-ratio:1;background:#191d2a;border-radius:10px}
+img{position:absolute;max-width:none}
+p,footer{color:#bfcae2}
+#bench{margin:18px 0 28px;color:#b4c7eb}
+footer{margin-top:22px;border-top:1px solid #293346;padding-top:18px;font-size:.92rem}
+a{color:#abe7ff}
+#sample,#shot.study img{object-fit:contain;width:100%;height:100%;background:#303030}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:12px 0 22px}
+.controls button,.controls label{font-size:.93rem}
+
+#new{width:100%;height:100%;object-fit:contain}
+#toggle{border-color:#8189ad}
+#after{color:#b9e5ff}
+#bench{min-height:2.9em}
+#shot.study img,#sample{inset:0}
+label:focus-within,:focus-visible{outline:2px solid #baf1ff}
+input{position:absolute;width:1px;height:1px;opacity:0}
+@media(max-width:880px){section{grid-template-columns:repeat(2,minmax(0,1fr))}figure:last-child{grid-column:1/-1;max-width:390px;width:100%;justify-self:center}}
+@media(max-width:620px){section{display:flex;flex-direction:column}figure:last-child{max-width:none}}
+</style>
+<main>
+<header><div><small>STELLAR BLADE &nbsp; / &nbsp; PERSONAGEM D &nbsp; / &nbsp; V6.6</small><h1>Estudo do rosto</h1></div>
+<nav aria-label="Detalhe ou expressão"><button>Nariz e lábios</button><button>Filtro labial</button><button>Luz lateral</button><button>Contorno</button><button>Três quartos</button><button>Perfil</button><button>Sorriso leve</button><button>Sorriso</button><button>Escamas</button><button>Franja</button><button>Coques</button><button>Comprimento</button></nav></header>
+<p id="bench" aria-live="polite"></p>
+<div class="controls">
+<button id="same" aria-pressed="true">Mesma luz</button>
+<button id="study" aria-pressed="false">Comparar expressões</button>
+<button id="toggle" aria-pressed="false">Alternar a versão à direita</button>
+<label>Abrir captura da V6.6<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label>
+<button id="back" hidden>Voltar à prévia</button></div>
+<section>
+<figure><figcaption>Conceito aprovado</figcaption><a class="square" id="ref" href="../concepts/D-face.png" target="_blank"><img alt="Conceito D"></a></figure>
+<figure><figcaption id="before">V6.5 · pele em estúdio</figcaption><a class="square" id="shot" target="_blank"><img alt="Referência anterior"></a></figure>
+<figure><figcaption id="after" aria-live="polite">V6.6 · pele em estúdio</figcaption><a class="square" id="detail" target="_blank"><img id="sample" alt="Prévia da pele"></a></figure>
+</section>
+<footer><div>Os estudos usam a pele da EVE sem os olhos, os dentes e o cabelo. As poses são simuladas. A luz do jogo e os efeitos da pele podem alterar a aparência. O relevo mantém a silhueta original.<br>
+As fotos de perfil, de três quartos e da bochecha aparecem espelhadas para acompanhar o conceito. Clique na imagem para abrir o original. A captura escolhida fica no navegador.<div id="salon" hidden>Referências do salão · <a href="../tests/local/V6.5/noble-frente.jpg" target="_blank">Noble Elegance de frente</a> · <a href="../tests/local/V6.5/noble-costas.jpg" target="_blank">Noble Elegance de costas</a> · <a href="../tests/local/V6.5/salao.jpg" target="_blank">Planet Diving Tail</a> · <a href="../tests/local/V6.5/jogo.jpg" target="_blank">Em jogo</a></div></div></footer>
+</main>
+<script>
+const id=k=>document.getElementById(k);
+const tabs=Array.from(document.querySelectorAll('nav button'));
+const angles=[
+  ['frente',1234,760,204,0,'batom','Observe o arco do lábio superior e o volume do inferior. Alterne a imagem da direita para ver a diferença sem mudar o enquadramento.'],
+  ['frente',1271,808,130,0,'arco','Siga as duas cristas que partem da base do nariz até o arco do cupido. A depressão central se abre suavemente em direção aos lábios.'],
+  ['frente',1234,760,204,0,'relevo','A luz lateral destaca o relevo do filtro labial e das asas do nariz. Confira se a transição continua suave.'],
+  ['frente',1132,702,408,0,'contorno','Compare a passagem da mandíbula para o queixo e a pequena sombra abaixo do lábio inferior.'],
+  ['angulo',1654,351,154,1,'contorno-angulo','Em três quartos, observe a transição da ponta do nariz para as narinas e a projeção aparente da boca.'],
+  ['perfil',1524,827,354,2,'contorno-perfil','A silhueta da EVE continua igual. Observe o relevo em torno da narina e do lábio superior.'],
+  ['leve',1124,689,540,0,'contorno-leve','Confira a definição do arco com o sorriso leve. A foto do sorriso leve é da V6.4.'],
+  ['sorriso',1095,705,540,0,'contorno-sorriso','Compare os cantos da boca e a transição para as bochechas. A foto do sorriso é da V6.4.'],
+  ['frente',1410,720,148,0,'frente','As escamas da V6.5 foram preservadas. Confira as pontas inferiores em repouso e durante o sorriso.'],
+  ['frente',899,77,876,0,'franja','A franja usa o mesmo módulo de cabelo da V6.5. O estudo à direita mostra os fios no Blender.'],
+  ['perfil',806,104,1120,2,'tranca','Observe a direção dos fios ao redor dos coques e o encaixe atrás das orelhas.'],
+  ['costas',712,42,1290,1,'comprimento','A V6.6 mantém o cabelo da V6.5. Use as referências do salão abaixo para estudar a queda do comprimento nas costas.']
+];
+const refs={
+  batom:[309,422,132],arco:[335,440,80],relevo:[309,422,132],
+  contorno:[236,369,278],'contorno-angulo':[876,385,278],'contorno-perfil':[1518,371,260],
+  frente:[218,393,112]
+};
+const expressions={
+  batom:['batom','batom-sorriso'],arco:['arco','arco-sorriso'],relevo:['relevo','relevo-sorriso'],
+  contorno:['contorno','contorno-sorriso'],'contorno-leve':['contorno','contorno-leve'],
+  'contorno-sorriso':['contorno','contorno-sorriso'],'contorno-angulo':['contorno-angulo','contorno-angulo-sorriso'],
+  frente:['frente','sorriso']
+};
+let study=false,same=true,previous=false;
+const uploads=[];
+let selected=0;
+function crop(link,url,x,y,w,flip){
+  const pic=link.firstElementChild;
+  pic.style.transform=flip?'scaleX(-1)':'none';
+  pic.onload=()=>{
+    pic.style.width=(100*pic.naturalWidth/w)+'%';
+    pic.style.left=(-100*(flip?pic.naturalWidth-w-x:x)/w)+'%';
+    pic.style.top=(-100*y/w)+'%';
+  };
+  link.href=pic.src=url;
+}
+function select(i){
+  selected=i;
+  tabs.forEach((t,k)=>t.setAttribute('aria-pressed',String(i===k)));
+  const [name,x,y,w,view,angle,tip]=angles[i];
+  const hair=['franja','tranca','comprimento'].includes(angle);
+  const poses=expressions[angle];
+  const ref=refs[angle]||(angle.startsWith('contorno-')?refs.contorno:[view*724,0,724]);
+  crop(id('ref'),'../concepts/D-face.png',...ref,false);
+  id('salon').hidden=!hair;
+  id('same').hidden=hair;
+  id('study').hidden=!poses;
+  study=study&&!!poses;
+  const compare=same&&!hair;
+  id('same').setAttribute('aria-pressed',String(compare));
+  id('same').textContent=compare?'Ver captura do jogo':'Comparar com a mesma luz';
+  id('study').setAttribute('aria-pressed',String(study));
+  id('study').textContent=study?'Voltar à comparação':'Comparar expressões';
+  id('bench').textContent=study?'As duas imagens usam a pele da V6.6 sob a mesma luz. Observe como o relevo acompanha a expressão.':tip;
+  const shot=id('shot');
+  const old=shot.firstElementChild;
+  const local=key=>'../build/face6/study-'+key+'.bmp';
+  const prior='../build/history/v6.5/comparativo/study-'+angle+'.bmp';
+  shot.classList.toggle('study',study||compare);
+  if(compare||study){
+    old.onload=null;
+    old.removeAttribute('style');
+    old.alt=id('before').textContent=study?'V6.6 · repouso simulado':'V6.5 · pele em estúdio';
+    old.onerror=()=>id('before').textContent='Estudo disponível no PC de teste';
+    shot.href=old.src=study?local(poses[0]):prior;
+  }else{
+    const v=['leve','sorriso'].includes(name)?'V6.4':'V6.5';
+    old.alt=id('before').textContent=v+' · captura do jogo';
+    old.onerror=()=>id('before').textContent=v+' · captura disponível no PC de teste';
+    crop(shot,'../tests/local/'+v+'/'+name+'.jpg',x,y,w,name==='angulo'||name==='perfil'||angle==='frente');
+  }
+  const uploaded=!study&&!compare&&uploads[i];
+  const pic=id('detail').firstElementChild;
+  id('toggle').hidden=hair||study||!!uploaded;
+  previous=previous&&!id('toggle').hidden;
+  id('toggle').setAttribute('aria-pressed',String(previous));
+  id('toggle').textContent=previous?'Restaurar V6.6 à direita':'Ver V6.5 à direita';
+  pic.id=uploaded?'new':'sample';
+  pic.alt=id('after').textContent=uploaded?'V6.6 · captura selecionada':
+    hair?'V6.5 e V6.6 · cabelo em estúdio':previous?'V6.5 · pele em estúdio':
+    study?(angle==='contorno-leve'?'V6.6 · sorriso leve simulado':'V6.6 · sorriso simulado'):'V6.6 · pele em estúdio';
+  pic.onerror=()=>id('after').textContent='Prévia disponível no PC de teste';
+  id('back').hidden=!uploaded;
+  id('detail').href=pic.src=uploaded||(previous?prior:hair?'../build/face6/studio-'+angle+'.png':local(study?poses[1]:angle));
+}
+tabs.forEach((t,i)=>t.onclick=()=>{previous=false;select(i)});
+id('study').onclick=()=>{study=!study;same=!study;select(selected)};
+id('same').onclick=()=>{study=false;same=!same;previous=false;select(selected)};
+id('toggle').onclick=()=>{previous=!previous;select(selected)};
+id('back').onclick=()=>{
+  URL.revokeObjectURL(uploads[selected]);
+  uploads[selected]=null;
+  select(selected);
+};
+id('file').onchange=event=>{
+  const file=event.target.files[0];
+  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))return;
+  study=same=false;
+  if(uploads[selected])URL.revokeObjectURL(uploads[selected]);
+  uploads[selected]=URL.createObjectURL(file);
+  event.target.value='';
+  select(selected);
+};
+select(0);
+</script>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D · Estudo de movimento e expressão · V6.7</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:40px 5vw 80px;background:#101019;color:#f7f3fa;font:16px/1.55 system-ui,sans-serif}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.06;letter-spacing:-.02em;margin:12px 0}
+h1{font-size:clamp(2.2rem,6vw,4.4rem)}h2{font-size:clamp(1.9rem,4vw,2.75rem)}
+header,section{padding:24px 0 38px;border-bottom:1px solid #393747}
+p,figcaption{color:#c1bed3;max-width:75ch}small,figcaption{font-size:.84rem}
+small,nav a{color:#90dcf5}small{letter-spacing:.13em;text-transform:uppercase}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px}a{color:#9fe1f7;text-underline-offset:.3em}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+figure{margin:0}img,video{display:block;width:100%;border-radius:6px;background:#262431;object-fit:contain}
+figcaption{padding:.65em 0}video{max-height:560px}strong{color:#f9efff}
+button{padding:9px 14px;border-radius:18px;background:#242333;color:inherit;font:inherit;font-size:.9rem;border:1px solid #504964;cursor:pointer}
+button[aria-pressed=true]{background:#dfd4ff;color:#1c1428;border-color:#dfd4ff}
+button:focus-visible{outline:3px solid #96e4f9}details{margin-top:14px}summary{cursor:pointer;color:#c7b9f0;margin:5px 0 12px}
+@media(max-width:580px){body{padding:18px 4vw 45px}.row{gap:8px}.wide{grid-template-columns:1fr}figcaption{font-size:.78rem}header,section{padding:19px 0 24px}}
+</style>
+</head>
+<body>
+<header>
+<small>Projeto D · 6.7 &nbsp; / &nbsp; Estudo local</small>
+<h1>Da nuca às pontas</h1>
+<p>O penteado <strong>Noble Elegance</strong> usa a física do próprio jogo. As imagens abaixo mostram testes do modelo, com movimentos simulados no Blender. A resposta durante a corrida pode variar.</p>
+<nav><a href="#nuca">Corrida</a><a href="#lateral">Têmporas</a><a href="#rosto">Maquiagem</a><a href="#estudo">Proporções</a></nav>
+</header>
+<section id="nuca">
+<small>01 &nbsp; / &nbsp; Perfil</small>
+<h2>A curva atrás da cabeça</h2>
+<p>Compare a linha de cima do cabelo, logo abaixo do coque. As duas versões receberam o mesmo impulso de 30° na primeira articulação, com compensação nas seguintes. A câmera, as luzes e as mechas das têmporas são iguais nos dois testes.</p>
+<div class="row">
+<figure><img src="../build/history/v6.7/nape-before.png" alt="A curva anterior forma um patamar atrás da nuca."><figcaption><strong>Primeiro teste</strong> · transição curta</figcaption></figure>
+<figure><img src="../build/history/v6.7/nape-after.png" alt="A linha superior das mechas agora desce mais gradualmente."><figcaption><strong>V6.7</strong> · transição gradual</figcaption></figure>
+</div>
+<details open><summary>Movimento lateral das pontas</summary>
+<video controls playsinline loop muted preload="metadata" src="../build/history/v6.7-noble/Movimento-D.mp4"></video>
+<p>Vista traseira · 60 quadros simulados com os pesos do pacote final. Este exercício mostra o balanço lateral. A prova de corrida está nas duas imagens acima.</p>
+</details>
+</section>
+<section id="lateral">
+<small>02 &nbsp; / &nbsp; Silhueta</small>
+<h2>Encaixe das orelhas</h2>
+<div class="row wide">
+<figure><img src="../build/history/v6.7/side.png" alt="Mechas penteadas sob o coque, contornando a orelha."><figcaption>As novas faixas de fios passam por cima e pela frente da orelha.</figcaption></figure>
+<figure><img src="../build/history/v6.7/final-angle.png" alt="Ponta da orelha com a borda externa e as dobras internas."><figcaption>A extensão deixa o lóbulo da EVE visível. A luz e os materiais aqui são de estudo.</figcaption></figure>
+</div>
+</section>
+<section id="rosto">
+<small>03 &nbsp; / &nbsp; Expressão</small>
+<h2>Contorno da boca</h2>
+<p>A cor se dissipa um pouco antes dos cantos. A posição da boca e do queixo continua a mesma.</p>
+<p id="control"><button data-pose="" aria-pressed="true">Repouso</button> <button data-pose="-leve" aria-pressed="false">Sorriso leve</button> <button data-pose="-sorriso" aria-pressed="false">Sorriso</button></p>
+<div class="row">
+<figure><img data-look="6" src="../build/history/v6.6/study-batom.bmp" alt="Contorno do batom da versão anterior."><figcaption>V6.6</figcaption></figure>
+<figure><img data-look="7" src="../build/history/v6.7/study-batom.bmp" alt="Batom novo com os cantos suavizados."><figcaption>V6.7</figcaption></figure>
+</div>
+<details><summary>Desenho dos fios das sobrancelhas</summary>
+<p>Projeção técnica sobre a pele da EVE, com os olhos e os cílios ocultos. O contraste dos fios depende da iluminação no jogo.</p>
+<div class="row">
+<figure><img src="../build/history/v6.7/study-sobrancelha.bmp" alt="Sobrancelha no modelo sem expressão."><figcaption>Repouso</figcaption></figure>
+<figure><img src="../build/history/v6.7/study-sobrancelha-sorriso.bmp" alt="O arco acompanha a expressão."><figcaption>Sorriso</figcaption></figure>
+</div></details>
+</section>
+<section id="estudo">
+<small>04 &nbsp; / &nbsp; Estudo separado · fora do jogo</small>
+<h2>Proporções da silhueta</h2>
+<p>O estudo usa a cabeça anterior nas duas figuras. À esquerda está o corpo que continua instalado. À direita, o ajuste de corpo e roupa orientado pelas medidas da EVE vestida.</p>
+<p id="angles"><button aria-pressed="true" data-angle="frente">Frente</button> <button aria-pressed="false" data-angle="tres-quartos">Três quartos</button> <button aria-pressed="false" data-angle="perfil">Perfil</button></p>
+<img id="body" src="../build/BodyStudy67/frente.png" loading="lazy" alt="Comparação de corpo vestido antes e depois do estudo.">
+<p><a href="../build/BodyStudy67/D-estudo.blend">Abrir o estudo do Blender</a></p>
+</section>
+<script>
+function select(group,fn){
+  const buttons=document.querySelectorAll(group+' button');
+  for(const button of buttons)button.onclick=()=>{
+    for(const other of buttons)other.setAttribute('aria-pressed',String(other===button));
+    fn(button.dataset);
+  };
+}
+select('#control',({pose})=>{
+  for(const img of document.querySelectorAll('[data-look]'))img.src='../build/history/v6.'+img.dataset.look+'/study-batom'+pose+'.bmp';
+});
+select('#angles',({angle})=>{document.getElementById('body').src='../build/BodyStudy67/'+angle+'.png'});
+</script>
+</body>
+</html>

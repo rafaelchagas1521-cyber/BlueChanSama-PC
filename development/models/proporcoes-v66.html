@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D · Proporções da V6.6</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#eef1fa;background:#0d1018;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1340px,95%);margin:22px auto 45px}
+header,nav,.controls,.label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{margin-bottom:20px}h1{font:500 clamp(26px,3vw,38px)/1.15 Georgia,serif;letter-spacing:-.025em;margin:6px 0}
+small,.label{color:#a1b0cf;font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:700}
+button,a{font:inherit;color:inherit}button{border:1px solid #354157;background:#171c28;border-radius:8px;padding:.46em .84em;cursor:pointer}
+button[aria-pressed=true]{color:#f7f4ff;background:#413663;border-color:#ab94ef}
+button:hover,button:focus-visible{border-color:#c7caff}a{color:#bfcbf0;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(292px,.85fr);gap:24px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+figure{margin:0;min-width:0}.label{padding:7px 3px}.label a{letter-spacing:0;text-transform:none;font-size:13px;font-weight:500}
+.view{display:block;width:100%;background:#191d2a;border-radius:7px;overflow:hidden}
+.controls{margin:13px 0;font-size:14px}.controls label{display:flex;align-items:center;gap:7px}
+input{accent-color:#93dcff;width:16px;height:16px}
+aside{border-left:1px solid #30394e;padding:7px 0 0 22px;margin-top:22px}
+h2{font-size:21px;line-height:1.35;font-weight:550;margin:.5em 0}
+p{color:#c5ccdf;font-size:15px;margin:.5em 0 1.1em}strong{color:#f2f6ff}
+table{font-size:14px;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;margin:10px 0 16px}
+td,th{border-bottom:1px solid #30384b;padding:9px 5px;text-align:right}td:first-child,th:first-child{text-align:left;padding-left:0}th{color:#99accc;font-weight:500}
+td:nth-child(2),.ref{color:#95f3eb}td:nth-child(3),.game{color:#f8cb94}
+.note,details{font-size:13px;color:#a8b1c6}summary{cursor:pointer;color:#cfdaef;margin-bottom:7px}
+[hidden]{display:none!important}.warn{background:#3b2830;padding:15px;border-radius:8px}
+@media(max-width:950px){.grid{grid-template-columns:1fr;gap:6px}aside{border:0;padding:0;margin:0}}
+@media(max-width:520px){button{font-size:13px}nav{gap:5px}.label{font-size:10px;letter-spacing:.05em}.label a{font-size:11px}}
+</style>
+<main>
+<header><div><small>D &nbsp; / &nbsp; Estudo do rosto &nbsp; · &nbsp; V6.6</small><h1>Proporções e expressão</h1></div>
+<nav aria-label="Vista">
+<button data-view="front" aria-pressed="true">Frente</button><button data-view="mouth">Boca e queixo</button>
+<button data-view="brows">Sobrancelhas</button><button data-view="angle">¾</button><button data-view="side">Perfil</button>
+</nav></header>
+<div id="missing" class="warn" hidden>As capturas ficam no computador de teste, em tests/local/V6.6.</div>
+<div class="grid">
+<section>
+<div class="pair">
+<figure><figcaption class="label"><span class="ref">Referência D</span><a id="source0">Original ↗</a></figcaption><svg class="view" role="img" aria-label="Referência aprovada"></svg></figure>
+<figure><figcaption class="label"><span class="game">Jogo · V6.6</span><a id="source1">Original ↗</a></figcaption><svg class="view" role="img" aria-label="Captura do jogo"></svg></figure>
+</div>
+<div class="controls"><label><input type="checkbox" id="marks" checked>Mostrar medidas</label>
+<label><input type="checkbox" id="contour">Sobrepor guias da referência</label><a href="rosto.html">Estudos anteriores ↗</a></div>
+<p id="caption" class="note"></p>
+</section>
+<aside>
+<small>Leitura visual</small>
+<h2 id="title"></h2><p id="reading"></p>
+<div id="numbers">
+<table><thead><tr><th>Medida frontal</th><th>Conceito</th><th>V6.6</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note">Valores aproximados em uma escala na qual a distância entre os centros das pupilas vale 100. As guias marcam a abertura da boca e a base do queixo, sem seguir as sombras do batom.</p>
+<details><summary>Como conferir os pontos</summary>
+Posições manuais em pixels na imagem original. A distância entre os olhos define a escala e a inclinação. O rosto é exibido sem esticar os eixos. A luz lateral, a perspectiva e a boca entreaberta do conceito limitam a comparação.
+<table><thead><tr><th>Ponto</th><th>Conceito</th><th>V6.6</th></tr></thead><tbody id="coords"></tbody></table>
+</details></div>
+</aside></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),folder='../tests/local/V6.6/'
+const data=[
+ {img:'referencia.png',w:2172,h:724,color:'#95f3eb',p:[[302,382],[448,383],[332,520],[416,520],[375,520],[375,592],[273,520],[475,520],[289,546],[460,546]]},
+ {img:'frente.jpg',w:2560,h:1440,color:'#f8cb94',p:[[1321,677],[1593,672],[1360,938],[1553,934],[1457,941],[1455,1082],[1292,945],[1635,939],[1334,995],[1595,989]]}
+]
+const readings={
+ front:['Boca mais estreita, queixo parecido','A boca da referência ocupa menos espaço entre as bochechas. A mandíbula da V6.6 afunila um pouco antes. Na referência há mais largura abaixo da boca e uma curva mais curta até o queixo.','As pupilas estão na mesma escala. Compare a largura dos lábios e a linha inferior do queixo. A referência tem a boca entreaberta.'],
+ mouth:['A largura faz mais diferença','A referência tem cantos mais próximos, arco do cupido definido e volume central no lábio inferior. O intervalo da boca ao queixo é só um pouco menor. A foto dá pouca base para subir a mandíbula.','Mesmo alinhamento da vista frontal, com ampliação igual dos dois lados. A linha tracejada mostra a largura aparente da mandíbula.'],
+ brows:['Arco mais limpo no conceito','A sobrancelha da D tem a borda inferior mais contínua, o corpo preenchido e a cauda fina. Na EVE os fios do início ficam mais soltos. A franja e a sombra escondem parte do arco.','A comparação aproveita os mesmos pontos dos olhos. A franja cobre trechos diferentes em cada vista.'],
+ angle:['Volume dos lábios','A referência mostra mais do outro lado da boca. A diferença de rotação muda a largura aparente. Esta vista ajuda a ler o volume central e o relevo entre o nariz e o lábio.','Os ângulos são diferentes. A escala é apenas visual e as medidas ficam restritas à vista de frente.'],
+ side:['Projeção do queixo','A mandíbula da referência chega ao queixo com uma curva mais cheia. A cabeça da V6.6 está mais inclinada, o que impede concluir que a ponta precisa avançar ou subir.','A captura aparece espelhada para facilitar a leitura do perfil. O arquivo original permanece intacto.']
+}
+function prepare(d){
+ const [a,b]=d.p, dx=b[0]-a[0],dy=b[1]-a[1],dist=Math.hypot(dx,dy)
+ const c=100*dx/(dist*dist),s=100*dy/(dist*dist),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2
+ d.map='matrix('+[c,-s,s,c,-c*x-s*y,s*x-c*y].join(' ')+')'
+ d.q=d.p.map(([i,j])=>[c*(i-x)+s*(j-y),c*(j-y)-s*(i-x)])
+}
+data.forEach(prepare)
+const pairs=[['Largura da boca',2,3],['Boca ao queixo',4,5],['Olhos ao queixo',null,5],['Rosto na linha da boca',6,7],['Mandíbula abaixo da boca',8,9]]
+$('#rows').innerHTML=pairs.map(([k,a,b])=>'<tr><td>'+k+'</td>'+data.map(({q})=>'<td>'+Math.round(a===null?q[b][1]:Math.hypot(q[a][0]-q[b][0],q[a][1]-q[b][1]))+'</td>').join('')+'</tr>').join('')
+$('#coords').innerHTML=['Pupila 1','Pupila 2','Canto 1','Canto 2','Centro labial','Queixo','Face 1','Face 2','Mandíbula 1','Mandíbula 2'].map((name,i)=>'<tr><td>'+name+'</td>'+data.map(d=>'<td>'+d.p[i].join(', ')+'</td>').join('')+'</tr>').join('')
+let view='front'
+function guide(d,dash){
+ const q=d.q
+ const line=(a,b,dim=false)=>'<path d="M '+a.join(' ')+' L '+b.join(' ')+'" stroke-width=".75" '+(dim||dash?'stroke-dasharray="2 2"':'')+'/>'
+ const dot=p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.35" fill="'+d.color+'" stroke="#172033" stroke-width=".38"/>'
+ return '<g fill="none" stroke="'+d.color+'">'+line(q[0],q[1],true)+line(q[2],q[3])+line(q[8],q[9],true)+line([-18,q[5][1]],[18,q[5][1]])+[0,1,2,3,5,6,7,8,9].map(i=>dot(q[i])).join('')+'</g>'
+}
+function draw(){
+ const side=view==='side',angle=view==='angle',measured=!side&&!angle
+ $('#numbers').hidden=!measured
+ for(const input of document.querySelectorAll('input'))input.parentNode.hidden=!measured
+ document.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view))
+ const [title,reading,caption]=readings[view]
+ $('#title').textContent=title
+ $('#reading').textContent=reading
+ $('#caption').textContent=caption
+ document.querySelectorAll('.view').forEach((el,i)=>{
+    const d=data[i]
+    let map=d.map,src=folder+d.img,box='-102 -66 204 232'
+    if(view==='mouth')box='-80 40 160 125'
+    if(view==='brows')box='-93 -60 186 97'
+    if(!measured){
+      if(i)src=folder+(side?'perfil':'tres-quartos')+'.jpg'
+      const [x,y,f]=side?(i?[1638,754,1.56]:[1680,376,1]):(i?[1340,730,1.39]:[978,388,1])
+      map='scale('+((side&&i?-1:1)/f)+' '+(1/f)+') translate('+(-x)+' '+(-y)+')'
+      box='-164 -105 328 356'
+    }
+    $('#source'+i).href=src
+    el.setAttribute('viewBox',box)
+    el.innerHTML='<image width="'+d.w+'" height="'+d.h+'" href="'+src+'" transform="'+map+'"/>'+
+      (measured&&$('#marks').checked?guide(d,false):'')+
+      (measured&&i&&$('#contour').checked?guide(data[0],true):'')
+    el.querySelector('image').addEventListener('error',()=>$('#missing').hidden=false)
+ })
+}
+document.querySelectorAll('button').forEach(el=>el.onclick=()=>{view=el.dataset.view;draw()})
+document.querySelectorAll('input').forEach(el=>el.onchange=draw)
+draw()
+</script>
+</html>

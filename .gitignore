@@ -1,4 +1,4 @@
-*
+/*
 !/.gitignore
 !/.gitattributes
 !/README.md
@@ -6,9 +6,14 @@
 !/LEIA-ME.md
 !/SECURITY.md
 !/images/
+/images/*
 !/images/bluechansama-portrait.jpg
 !/images/bluechansama-outfit.jpg
 !/verification/
+/verification/*
 !/verification/*.sha256
 !/verification/*-contents.txt
 !/verification/pc-01.json
+!/JORNADA.md
+!/JOURNEY.md
+!/development/

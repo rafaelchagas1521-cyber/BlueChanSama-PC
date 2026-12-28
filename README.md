@@ -1,7 +1,7 @@
 # BlueChanSama
 **Stellar Blade  /  PC · Steam**　 [Português](README.md) · [English](English.md) · [Verificação](SECURITY.md) · [Versões](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases)
 
-[![BAIXAR MOD · 7.26 PC-02](images/pt-pc02.svg)](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases/download/bluechansama-pc-02/BlueChanSama-v7.26-PC-02.zip)
+**Prévia da PC-02** · O ZIP ainda não foi publicado. As instruções abaixo valem apenas para a PC-02. [Versões anteriores e instruções](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/blob/b57bcb165ed2464c37e43c85a0e6fb8eb65e822e/README.md)
 
 Jogo base · Sem DLC · 199 MB · [SHA-256](verification/PC-02.sha256)
 

@@ -1,9 +1,13 @@
 # BlueChanSama
 **Stellar Blade  /  PC · Steam**　 [Português](README.md) · [English](English.md) · [Verificação](SECURITY.md) · [Versões](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases)
 
+[![BAIXAR MOD — Jogo base  ·  7.27 RC1](images/pt-base.svg)](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases/download/bluechansama-pc-01/BlueChanSama-v7.27-rc1-Base-PC.zip) [![BAIXAR NIER — Requer DLC  ·  7.26](images/pt-nier.svg)](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases/download/bluechansama-pc-01/BlueChanSama-v7.26-NieR-PC.zip)
+
+**Escolha apenas uma edição** · ZIP de 193 MB · [Verificar arquivos](SECURITY.md#pt-br)
+
 Um visual de dragão para Eve com cabelo azul-marinho, chifres de cristal, orelhas pontudas, vestido e cauda animada com colisão.
 
-> **Prévia de distribuição.** Os downloads públicos estão pendentes de autorização de redistribuição. Os arquivos automáticos *Source code* do GitHub não instalam o mod.
+A Base ainda precisa de teste em partida sem DLC. A 7.26 exige o DLC NieR:Automata.
 
 | ![Rosto e chifres](images/bluechansama-portrait.jpg) | ![Traje e cauda](images/bluechansama-outfit.jpg) |
 |:---:|:---:|

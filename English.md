@@ -11,10 +11,11 @@ A dragon-inspired look for Eve with navy hair, crystal horns, pointed ears, a dr
 
 To find the game folder, right-click **Stellar Blade → Manage → Browse local files** in Steam.
 
-Close the game, extract the ZIP and check the folder name. Move any previous BlueChanSama or DragonD installation outside the game folder first.
+**Copy the `SB` folder from the PC-02 ZIP directly into the `StellarBlade` game folder.** If Windows prompts you, merge it with the existing `SB` folder.
 
-- **`BlueChanSama` folder in the downloads above (PC-01)** — copy it into `StellarBlade\SB\Content\Paks\~mods`. Create `~mods` if needed.
-- **`SB` folder in PC-02** — copy it directly into `StellarBlade` and merge folders. PC-02 was tested without DLC and is pending public release. [Verify PC-02](verification/PC-02.sha256)
+> **Public downloads (PC-01)** — The ZIPs above contain the `BlueChanSama` folder. Copy it into `StellarBlade\SB\Content\Paks\~mods`. Create `~mods` if needed. [PC-02](verification/PC-02.sha256) is pending public release.
+
+Before installing, close the game and move any previous version of BlueChanSama or DragonD outside the game folder.
 
 ## Uninstall
 

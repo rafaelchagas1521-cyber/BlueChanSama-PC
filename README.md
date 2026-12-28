@@ -11,10 +11,11 @@ Um visual de dragão para Eve com cabelo azul-marinho, chifres de cristal, orelh
 
 Para localizar a pasta do jogo na Steam, clique com o botão direito em **Stellar Blade → Gerenciar → Explorar arquivos locais**.
 
-Feche o jogo, extraia o ZIP e confira qual pasta aparece. Se já usa BlueChanSama ou DragonD, mova a versão anterior para fora do jogo antes de instalar.
+**Copie a pasta `SB` do ZIP da PC-02 e cole diretamente na pasta raiz `StellarBlade`.** Se o Windows perguntar, aceite a mesclagem com a pasta `SB` existente.
 
-- **Pasta `BlueChanSama` nos downloads acima (PC-01)** — copie-a para `StellarBlade\SB\Content\Paks\~mods`. Crie `~mods` se necessário.
-- **Pasta `SB` na PC-02** — copie-a diretamente para `StellarBlade` e aceite a mesclagem das pastas. A PC-02 foi testada sem DLC e ainda não está disponível para download público. [Verificar PC-02](verification/PC-02.sha256)
+> **Downloads públicos (PC-01)** — Os ZIPs acima contêm a pasta `BlueChanSama`. Copie-a para `StellarBlade\SB\Content\Paks\~mods`. Crie `~mods` se necessário. A [PC-02](verification/PC-02.sha256) ainda não está disponível para download público.
+
+Antes de instalar, feche o jogo e mova qualquer versão anterior de BlueChanSama ou DragonD para fora da pasta do jogo.
 
 ## Desinstalação
 

@@ -1,19 +1,20 @@
 # BlueChanSama
 **Stellar Blade  /  PC · Steam**　 [Português](README.md) · [English](English.md) · [Verificação](SECURITY.md) · [Versões](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases)
 
-**Prévia da PC-02** · O ZIP ainda não foi publicado. As instruções abaixo valem apenas para a PC-02. [Versões anteriores e instruções](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/blob/b57bcb165ed2464c37e43c85a0e6fb8eb65e822e/README.md)
+[![BAIXAR MOD — Jogo base  ·  7.27 RC1](images/pt-base.svg)](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases/download/bluechansama-pc-01/BlueChanSama-v7.27-rc1-Base-PC.zip) [![BAIXAR NIER — Requer DLC  ·  7.26](images/pt-nier.svg)](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases/download/bluechansama-pc-01/BlueChanSama-v7.26-NieR-PC.zip)
 
-Jogo base · Sem DLC · 199 MB · [SHA-256](verification/PC-02.sha256)
+**Downloads PC-01** · Escolha uma edição. A 7.26 exige a DLC NieR. A 7.27 RC1 pode apresentar uma dobra no cabelo sem a DLC. [Verificar downloads](PC-01.md)
 
 Um visual de dragão para Eve com cabelo azul-marinho, chifres de cristal, orelhas pontudas, vestido e cauda animada com colisão.
 
 ## Instalação simplificada
 
-Com o jogo fechado, **extraia o ZIP e copie a pasta `SB` para dentro da pasta `StellarBlade`**, junto da pasta `SB` que já existe. Aceite a mesclagem das pastas.
-
 Para localizar a pasta do jogo na Steam, clique com o botão direito em **Stellar Blade → Gerenciar → Explorar arquivos locais**.
 
-Se já usa BlueChanSama ou DragonD, mova a versão antiga para fora do jogo antes de copiar a nova.
+Feche o jogo, extraia o ZIP e confira qual pasta aparece. Se já usa BlueChanSama ou DragonD, mova a versão anterior para fora do jogo antes de instalar.
+
+- **Pasta `BlueChanSama` nos downloads acima (PC-01)** — copie-a para `StellarBlade\SB\Content\Paks\~mods`. Crie `~mods` se necessário.
+- **Pasta `SB` na PC-02** — copie-a diretamente para `StellarBlade` e aceite a mesclagem das pastas. A PC-02 foi testada sem DLC e ainda não está disponível para download público. [Verificar PC-02](verification/PC-02.sha256)
 
 ## Desinstalação
 

@@ -1,22 +1,11 @@
-# PC-01 · Verification / Verificação
+# PC-01 · Verificação / Verification
 
-[English guide](README.md) · [Guia em português](LEIA-ME.md) · [ZIP and module hashes](verification/pc-01.json)
+[Guia em português](README.md) · [English guide](English.md) · [Hashes dos ZIPs e módulos](verification/pc-01.json)
 
-| Edition | All 22 files / Todos os arquivos | 199 Unreal packages / Pacotes Unreal |
+| Edição / Edition | Todos os arquivos / All 22 files | 199 pacotes Unreal / Unreal packages |
 | --- | --- | --- |
-| Base 7.27 RC1 | [SHA-256](verification/Base.sha256) | [CONTENTS](verification/Base-contents.txt) |
-| NieR 7.26 | [SHA-256](verification/NieR.sha256) | [CONTENTS](verification/NieR-contents.txt) |
-
-## English
-
-**Review on 2026-12-28.** Microsoft Defender Antivirus reported no threats during a custom scan of both ZIPs and their extracted copies. Engine 1.1.26110.12, security intelligence 1.469.4.0. This is a dated local result for the listed hashes. It cannot rule out every risk. Keep protection enabled and scan your own copy.
-
-- Both ZIP hashes matched the original private release. All internal checksums matched. The external manifests above cover the internal checksum file too. Inspection found no duplicate paths, traversal entries, symbolic links, encrypted entries or Windows executable headers at the start of the files.
-- Each ZIP has four text files at its root and 18 game files under `BlueChanSama`. Only the `.ucas` and `.utoc` files for modules 04 and 05 differ between editions among the installed files.
-- **Runtime behavior.** The outfit includes the compiled animation Blueprint `ABP_Combo724`. It uses character motion and sphere traces for the tail and checks F8 in game to change eyelash materials. The starter hair module replaces two complete data tables. Conflicts may affect equipment beyond the hairstyle.
-- **Scope.** The review covered archive structure, hashes, asset inventories and selected animation logic. This repository contains documentation and verification data. It does not provide a reproducible build or a comprehensive runtime audit. A matching checksum alone cannot establish safety or author identity.
-
-**If anything differs**, stop, keep the ZIP out of the game and record the filename, SHA-256 and exact antivirus detection. Use GitHub private vulnerability reporting if available. Avoid posting saves, credentials or personal paths. No installation step requires disabling antivirus or granting a mod installer administrator access.
+| Base 7.27 RC1 | [SHA-256](verification/Base.sha256) | [Conteúdo / Contents](verification/Base-contents.txt) |
+| NieR 7.26 | [SHA-256](verification/NieR.sha256) | [Conteúdo / Contents](verification/NieR-contents.txt) |
 
 ## PT-BR
 
@@ -29,13 +18,24 @@
 
 **Se houver divergência**, interrompa a instalação, mantenha o ZIP fora do jogo e registre nome, SHA-256 e alerta exato do antivírus. Use o canal privado de vulnerabilidades do GitHub se disponível. Evite publicar saves, credenciais ou caminhos pessoais. Nenhuma etapa pede para desativar o antivírus ou conceder acesso de administrador a um instalador do mod.
 
-## File check / Conferência por arquivo
+## English
+
+**Review on 2026-12-28.** Microsoft Defender Antivirus reported no threats during a custom scan of both ZIPs and their extracted copies. Engine 1.1.26110.12, security intelligence 1.469.4.0. This is a dated local result for the listed hashes. It cannot rule out every risk. Keep protection enabled and scan your own copy.
+
+- Both ZIP hashes matched the original private release. All internal checksums matched. The external manifests above cover the internal checksum file too. Inspection found no duplicate paths, traversal entries, symbolic links, encrypted entries or Windows executable headers at the start of the files.
+- Each ZIP has four text files at its root and 18 game files under `BlueChanSama`. Only the `.ucas` and `.utoc` files for modules 04 and 05 differ between editions among the installed files.
+- **Runtime behavior.** The outfit includes the compiled animation Blueprint `ABP_Combo724`. It uses character motion and sphere traces for the tail and checks F8 in game to change eyelash materials. The starter hair module replaces two complete data tables. Conflicts may affect equipment beyond the hairstyle.
+- **Scope.** The review covered archive structure, hashes, asset inventories and selected animation logic. This repository contains documentation and verification data. It does not provide a reproducible build or a comprehensive runtime audit. A matching checksum alone cannot establish safety or author identity.
+
+**If anything differs**, stop, keep the ZIP out of the game and record the filename, SHA-256 and exact antivirus detection. Use GitHub private vulnerability reporting if available. Avoid posting saves, credentials or personal paths. No installation step requires disabling antivirus or granting a mod installer administrator access.
+
+## Conferência por arquivo / File check
 
 [Microsoft Get-FileHash](https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/get-filehash) · [Microsoft Defender scan options](https://learn.microsoft.com/defender-endpoint/command-line-arguments-microsoft-defender-antivirus)
 
-Run in the extracted folder beside `LEIA-ME.txt`. Compare the output to the matching external manifest above. This optional command only lists files and calculates hashes.
-
 Execute na pasta extraída, ao lado de `LEIA-ME.txt`. Compare o resultado com a lista externa da edição no topo desta página. Este comando opcional apenas lista os arquivos e calcula os hashes.
+
+Run in the extracted folder beside `LEIA-ME.txt`. Compare the output to the matching external manifest above. This optional command only lists files and calculates hashes.
 
 ```powershell
 $root = (Get-Location).Path

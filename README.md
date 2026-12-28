@@ -1,57 +1,57 @@
 # BlueChanSama
-**Stellar Blade  /  PC · Steam**　 [English](README.md) · [Português](LEIA-ME.md) · [Verification](SECURITY.md) · [Releases](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases)
+**Stellar Blade  /  PC · Steam**　 [Português](README.md) · [English](English.md) · [Verificação](SECURITY.md) · [Versões](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases)
 
-A dragon-inspired look for Eve with navy hair, crystal horns, pointed ears, a dress and an animated tail with collision.
+Um visual de dragão para Eve com cabelo azul-marinho, chifres de cristal, orelhas pontudas, vestido e cauda animada com colisão.
 
-> **Distribution preview.** Public downloads are pending redistribution clearance. GitHub’s automatic *Source code* archives do not install the mod.
+> **Prévia de distribuição.** Os downloads públicos estão pendentes de autorização de redistribuição. Os arquivos automáticos *Source code* do GitHub não instalam o mod.
 
-| ![Face and horns](images/bluechansama-portrait.jpg) | ![Outfit and tail](images/bluechansama-outfit.jpg) |
+| ![Rosto e chifres](images/bluechansama-portrait.jpg) | ![Traje e cauda](images/bluechansama-outfit.jpg) |
 |:---:|:---:|
-| Face and horns | Outfit and tail |
+| Rosto e chifres | Traje e cauda |
 
-Original Steam screenshots from 7.25, before the starter hairstyle’s ponytail and motion fixes. Hair shading may vary in Base. Click to enlarge.
+Capturas originais da Steam da versão 7.25, antes da correção da trança e do movimento do cabelo inicial. A aparência dos fios pode variar na Base. Clique para ampliar.
 
-## Before installing
+## Antes de instalar
 
-Choose **one edition**. Both install manually with no installer, EXE, DLL or external script. Unreal runs the included animation logic in the game.
+Escolha **uma edição**. As duas usam instalação manual, sem instalador, EXE, DLL ou script externo. O mod inclui lógica de animação executada pelo Unreal dentro do jogo.
 
-| Edition | Compatibility | Inspect |
+| Edição | Compatibilidade | Inspecionar |
 | --- | --- | --- |
-| **Base 7.27 RC1** | Base game, with or without NIKKE. Gameplay without DLC still needs testing. | [Files](verification/Base.sha256) · [Assets](verification/Base-contents.txt) |
-| **NieR 7.26** | Requires NieR:Automata. Playtested by the author. | [Files](verification/NieR.sha256) · [Assets](verification/NieR-contents.txt) |
+| **Base 7.27 RC1** | Jogo base, com ou sem NIKKE. Teste em partida sem DLC pendente. | [Arquivos](verification/Base.sha256) · [Recursos](verification/Base-contents.txt) |
+| **NieR 7.26** | Requer NieR:Automata. Testada em jogo pelo autor. | [Arquivos](verification/NieR.sha256) · [Recursos](verification/NieR-contents.txt) |
 
-Checked against Steam build **26123051**. The hair module replaces the complete `ItemTable` and `EquipmentTable`. Avoid mods that replace those tables or the same face, outfit or hairstyles. Recheck compatibility after updates.
+Verificações feitas na build Steam **26123051**. O módulo de cabelo substitui as tabelas inteiras `ItemTable` e `EquipmentTable`. Evite mods das mesmas tabelas, rosto, roupas ou penteados. Confira a compatibilidade após atualizações.
 
-## Manual installation
+## Instalação manual
 
-1. Close the game. Check the ZIP name and SHA-256 below. Scan the archive with your antivirus and extract it into an empty folder.
-2. Expect four text files and a `BlueChanSama` folder containing exactly six files each of `.pak`, `.utoc` and `.ucas`. Stop if the hash differs or extra files appear.
-3. In Steam, open **Stellar Blade → Manage → Browse local files**. Open `SB\Content\Paks` and create `~mods` if needed.
-4. Move previous BlueChanSama or DragonD versions outside `Paks`. Copy only the extracted `BlueChanSama` folder into `~mods`. Check the path below.
-5. Launch the game with **Planet Diving Suit (7th)** and the **starter hairstyle**. Noble Elegance also changes if available. Unlock requirements still apply. With the outfit equipped, press and release **F8** to switch eyelashes.
+1. Feche o jogo. Confira o nome e o SHA-256 do ZIP abaixo. Examine o arquivo com seu antivírus e extraia em uma pasta vazia.
+2. Confira os quatro textos e a pasta `BlueChanSama`. Dentro dela devem existir exatamente seis arquivos de cada extensão `.pak`, `.utoc` e `.ucas`. Se houver arquivos extras ou o hash divergir, interrompa a instalação.
+3. Na Steam, abra **Stellar Blade → Gerenciar → Explorar arquivos locais**. Entre em `SB\Content\Paks` e crie `~mods` se necessário.
+4. Mova versões anteriores de BlueChanSama ou DragonD para fora de `Paks`. Copie apenas a pasta `BlueChanSama` extraída para `~mods`. Confira o caminho abaixo.
+5. Abra o jogo com **Planet Diving Suit (7th)** e o **penteado inicial**. Noble Elegance também muda quando disponível. O mod preserva os requisitos de desbloqueio. Com o traje equipado, pressione e solte **F8** para alternar os cílios.
 
 ```text
 SB\Content\Paks\~mods\BlueChanSama\DragonD_04_Hair_P.utoc
 ```
 
-**To uninstall**, close the game and move only the mod folder outside `Paks`. To roll back, restore your previous copy.
+**Para remover**, feche o jogo e mova somente a pasta do mod para fora de `Paks`. Para voltar à versão anterior, restaure a cópia guardada.
 
 ## SHA-256 · PC-01
 
-Open PowerShell in the download folder and run the line for your edition. Compare all 64 characters of `Hash`. A match confirms file integrity. [Read the review and its limits](SECURITY.md#english).
+Abra o PowerShell na pasta do ZIP e execute a linha da sua edição. Compare todos os 64 caracteres de `Hash`. A correspondência confirma a integridade do arquivo. [Veja a revisão e seus limites](SECURITY.md#pt-br).
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath ".\BlueChanSama-v7.27-rc1-Base-PC.zip"
 Get-FileHash -Algorithm SHA256 -LiteralPath ".\BlueChanSama-v7.26-NieR-PC.zip"
 ```
 
-**BlueChanSama-v7.27-rc1-Base-PC.zip** · 192,986,804 bytes
+**BlueChanSama-v7.27-rc1-Base-PC.zip** · 192.986.804 bytes
 
 ```text
 3cd7cf78e05e338eda00c9e3a1a8e7fc3533998004eb457fcf6a18d10eaa80a0
 ```
 
-**BlueChanSama-v7.26-NieR-PC.zip** · 192,985,141 bytes
+**BlueChanSama-v7.26-NieR-PC.zip** · 192.985.141 bytes
 
 ```text
 c5dbd85180560d24d6de226285f29d0c59d2384f0512ede0868244615e9e7dd0
@@ -59,4 +59,4 @@ c5dbd85180560d24d6de226285f29d0c59d2384f0512ede0868244615e9e7dd0
 
 ---
 
-Independent fan project. Unaffiliated with the creators or publishers of Stellar Blade.
+Projeto de fã independente. Sem vínculo oficial com os criadores ou distribuidores de Stellar Blade.

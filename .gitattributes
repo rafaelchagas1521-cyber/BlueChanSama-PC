@@ -1,0 +1,5 @@
+*.jpg binary
+*.txt -text
+*.sha256 text eol=lf
+*.json text eol=lf
+*.md text eol=lf

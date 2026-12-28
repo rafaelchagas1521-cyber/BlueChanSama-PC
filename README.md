@@ -1,7 +1,7 @@
 # BlueChanSama
 **Stellar Blade  /  PC · Steam**　 [Português](README.md) · [English](English.md)
 
-[![BAIXAR MOD](images/pt-download.svg)](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases/download/instalacao-sb/BlueChanSama-Base.zip)
+[![BAIXAR MOD](images/pt-download.svg)](https://github.com/shokunin-karasu/BlueChanSama-PC/releases/download/bluechansama-final-726/BlueChanSama-v7.26-PC-02.zip)
 
 Um visual de dragão para Eve com cabelo azul-marinho, chifres de cristal, orelhas pontudas, vestido e cauda animada com colisão.
 
@@ -27,10 +27,10 @@ Feche o jogo e remova apenas a pasta `SB\Content\Paks\~mods\BlueChanSama`.
 
 ## Compatibilidade e segurança
 
-- O download é para o jogo base na Steam. A versão 7.27 RC1 pode apresentar uma dobra no cabelo nas costas sem DLC.
+- **Não requer DLC.** A versão 7.26 foi testada no jogo base com o penteado inicial e a colisão dos braços com o cabelo.
 - Se já usa BlueChanSama ou DragonD, mova a cópia antiga para fora do jogo antes de instalar. Outros mods que alteram o mesmo traje, rosto, cabelo ou as tabelas `ItemTable` e `EquipmentTable` podem causar conflitos.
-- O ZIP contém 18 arquivos de jogo, sem instalador, EXE ou DLL. [Confira o SHA-256 e o conteúdo do pacote](SECURITY.md#pt-br).
+- O ZIP contém 21 arquivos de jogo, sem instalador, EXE ou DLL. [Confira o SHA-256 e o conteúdo do pacote](SECURITY.md#pt-br).
 
-[Como o mod foi criado](JORNADA.md) · [Código histórico](development/) · [Versões anteriores](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases)
+[Como o mod foi criado](JORNADA.md) · [Código histórico](development/) · [Versões anteriores](https://github.com/shokunin-karasu/BlueChanSama-PC/releases)
 
 Projeto de fã independente.

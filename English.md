@@ -26,7 +26,21 @@ Choose **one edition**. Both install manually with no installer, EXE, DLL or ext
 
 Checked against Steam build **26123051**. The hair module replaces the complete `ItemTable` and `EquipmentTable`. Avoid mods that replace those tables or the same face, outfit or hairstyles. Recheck compatibility after updates.
 
-## Manual installation
+<a name="manual-installation"></a>
+
+## Quick installation
+
+Copy and paste the `BlueChanSama` folder into `C:\Program Files (x86)\Steam\steamapps\common\StellarBlade\SB\Content\Paks\~mods`.
+
+## Detailed installation
+
+The path above assumes the default Steam installation. If you use another drive or library, follow step 3 to find your game folder.
+
+[**▶ Download the installation video** · Portuguese · MP4 · 1080p · 29 s](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases/download/bluechansama-pc-01/BlueChanSama-Instalacao.mp4)
+
+[![Animated BlueChanSama installation walkthrough on Windows](images/instalacao.gif)](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/releases/download/bluechansama-pc-01/BlueChanSama-Instalacao.mp4)
+
+The walkthrough starts with the ZIP already extracted. If `~mods` already exists, open it directly.
 
 1. Close the game. Check the ZIP name and SHA-256 below. Scan the archive with your antivirus and extract it into an empty folder.
 2. Expect four text files and a `BlueChanSama` folder containing exactly six files each of `.pak`, `.utoc` and `.ucas`. Stop if the hash differs or extra files appear.

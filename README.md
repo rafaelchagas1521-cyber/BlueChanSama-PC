@@ -7,7 +7,7 @@
 
 Um visual de dragão para Eve com cabelo azul-marinho, chifres de cristal, orelhas pontudas, vestido e cauda animada com colisão.
 
-A Base ainda precisa de teste em partida sem DLC. A 7.26 exige o DLC NieR:Automata.
+> **Aviso da 7.27 RC1** — Em partida sem DLC, o cabelo apresentou uma dobra acentuada nas costas. A causa está em investigação. A 7.26 requer o DLC NieR:Automata.
 
 | ![Rosto e chifres](images/bluechansama-portrait.jpg) | ![Traje e cauda](images/bluechansama-outfit.jpg) |
 |:---:|:---:|
@@ -21,7 +21,7 @@ Escolha **uma edição**. As duas usam instalação manual, sem instalador, EXE,
 
 | Edição | Compatibilidade | Inspecionar |
 | --- | --- | --- |
-| **Base 7.27 RC1** | Jogo base, com ou sem NIKKE. Teste em partida sem DLC pendente. | [Arquivos](verification/Base.sha256) · [Recursos](verification/Base-contents.txt) |
+| **Base 7.27 RC1** | Jogo base, com ou sem NIKKE. Defeito visual no cabelo relatado sem DLC. | [Arquivos](verification/Base.sha256) · [Recursos](verification/Base-contents.txt) |
 | **NieR 7.26** | Requer NieR:Automata. Testada em jogo pelo autor. | [Arquivos](verification/NieR.sha256) · [Recursos](verification/NieR-contents.txt) |
 
 Verificações feitas na build Steam **26123051**. O módulo de cabelo substitui as tabelas inteiras `ItemTable` e `EquipmentTable`. Evite mods das mesmas tabelas, rosto, roupas ou penteados. Confira a compatibilidade após atualizações.
@@ -38,7 +38,28 @@ Verificações feitas na build Steam **26123051**. O módulo de cabelo substitui
 SB\Content\Paks\~mods\BlueChanSama\DragonD_04_Hair_P.utoc
 ```
 
-**Para remover**, feche o jogo e mova somente a pasta do mod para fora de `Paks`. Para voltar à versão anterior, restaure a cópia guardada.
+## Desinstalação
+
+1. Feche Stellar Blade. Na Steam, abra **Gerenciar → Explorar arquivos locais** e entre em `SB\Content\Paks\~mods`.
+2. Mova a pasta **BlueChanSama** para fora da pasta do jogo. Guarde-a se quiser reinstalar depois.
+3. Se os arquivos estiverem soltos em `~mods`, mova apenas os 18 arquivos da lista abaixo para uma pasta de backup fora do jogo. Preserve os outros mods, os arquivos `global` e `pakchunk` e os saves.
+4. Abra o jogo e confira o traje e o cabelo originais. Para trocar de edição, feche o jogo e instale apenas uma cópia.
+
+<details>
+<summary>Como identificar os 18 arquivos soltos</summary>
+
+Cada nome abaixo aparece com três extensões, `.pak`, `.ucas` e `.utoc`.
+
+```text
+DragonD_01_Materials_P
+DragonD_02_Outfit_P
+DragonD_03_Face_P
+DragonD_04_Hair_P
+DragonD_05_Noble_P
+DragonD_06_Lash_P
+```
+
+</details>
 
 ## Como o mod foi criado
 

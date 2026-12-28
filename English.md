@@ -7,7 +7,7 @@
 
 A dragon-inspired look for Eve with navy hair, crystal horns, pointed ears, a dress and an animated tail with collision.
 
-Base still needs a gameplay test without DLC. Version 7.26 requires the NieR:Automata DLC.
+> **7.27 RC1 known issue** — A sharp bend in the hair was observed during gameplay without DLC. The cause is under investigation. Version 7.26 requires the NieR:Automata DLC.
 
 | ![Face and horns](images/bluechansama-portrait.jpg) | ![Outfit and tail](images/bluechansama-outfit.jpg) |
 |:---:|:---:|
@@ -21,7 +21,7 @@ Choose **one edition**. Both install manually with no installer, EXE, DLL or ext
 
 | Edition | Compatibility | Inspect |
 | --- | --- | --- |
-| **Base 7.27 RC1** | Base game, with or without NIKKE. Gameplay without DLC still needs testing. | [Files](verification/Base.sha256) · [Assets](verification/Base-contents.txt) |
+| **Base 7.27 RC1** | Base game, with or without NIKKE. Hair deformation reported without DLC. | [Files](verification/Base.sha256) · [Assets](verification/Base-contents.txt) |
 | **NieR 7.26** | Requires NieR:Automata. Playtested by the author. | [Files](verification/NieR.sha256) · [Assets](verification/NieR-contents.txt) |
 
 Checked against Steam build **26123051**. The hair module replaces the complete `ItemTable` and `EquipmentTable`. Avoid mods that replace those tables or the same face, outfit or hairstyles. Recheck compatibility after updates.
@@ -38,7 +38,28 @@ Checked against Steam build **26123051**. The hair module replaces the complete 
 SB\Content\Paks\~mods\BlueChanSama\DragonD_04_Hair_P.utoc
 ```
 
-**To uninstall**, close the game and move only the mod folder outside `Paks`. To roll back, restore your previous copy.
+## Uninstallation
+
+1. Close Stellar Blade. In Steam, select **Manage → Browse local files** and open `SB\Content\Paks\~mods`.
+2. Move the **BlueChanSama** folder outside the game directory. Keep it for reinstallation if desired.
+3. If you copied loose files directly into `~mods`, move only the 18 files listed below to a backup folder outside the game. Leave other mods, `global`, `pakchunk` and saves untouched.
+4. Launch the game and check the original outfit and hairstyle. To switch editions, close the game and install just one copy.
+
+<details>
+<summary>How to identify the 18 loose files</summary>
+
+Each name below has three extensions, `.pak`, `.ucas` and `.utoc`.
+
+```text
+DragonD_01_Materials_P
+DragonD_02_Outfit_P
+DragonD_03_Face_P
+DragonD_04_Hair_P
+DragonD_05_Noble_P
+DragonD_06_Lash_P
+```
+
+</details>
 
 ## How the mod was made
 

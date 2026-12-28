@@ -46,7 +46,7 @@ In 7.25, copying the mesh left the sword attachment visible and changed hair mot
 
 ## 6 · Base 7.27 RC1
 
-To remove the NieR dependency, Base uses resources present in the standard game. Each hairstyle retains 239,095 vertices. Four of the 18 installed files differ. Shading, movement and collision still need gameplay testing without DLC.
+To remove the NieR dependency, Base uses resources present in the standard game. Each hairstyle retains 239,095 vertices. Four of the 18 installed files differ. Testing without DLC revealed a sharp bend in the hair. A fix and further motion tests are pending.
 
 [Base RC1](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/commit/cd547f93eacbd6b8e4b765078bf7b1c3bd689120) · [PC-01](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/commit/064594aabc31cba591d63ee3c2467c58911755e7) · [SHA-256](verification/pc-01.json)
 

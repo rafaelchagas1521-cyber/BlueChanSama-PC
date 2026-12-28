@@ -46,7 +46,7 @@ Na 7.25, copiar a malha deixou a trança da espada visível e alterou a física.
 
 ## 6 · Base 7.27 RC1
 
-Para retirar a dependência de NieR, a Base usa recursos presentes no jogo padrão. O cabelo mantém 239.095 vértices por penteado. Quatro dos 18 arquivos instalados mudam. Ainda falta validar o brilho, o movimento e as colisões em partida sem DLC.
+Para retirar a dependência de NieR, a Base usa recursos presentes no jogo padrão. O cabelo mantém 239.095 vértices por penteado. Quatro dos 18 arquivos instalados mudam. O teste sem DLC revelou uma dobra no comprimento do cabelo. A correção e a validação do movimento seguem pendentes.
 
 [Base RC1](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/commit/cd547f93eacbd6b8e4b765078bf7b1c3bd689120) · [PC-01](https://github.com/rafaelchagas1521-cyber/BlueChanSama-PC/commit/064594aabc31cba591d63ee3c2467c58911755e7) · [SHA-256](verification/pc-01.json)
 
